@@ -284,6 +284,8 @@ export const t = {
       fromMuseum: "Suunnittele museopäivä",
       openOn: (hours: string) => `Avoinna ${hours}`,
       closedOn: "Suljettu tänä päivänä",
+      unavailable:
+        "Kaikki valitut näyttelyt eivät ole saatavilla tässä kaupungissa tänä päivänä.",
       closedStops: "Suljettu valittuna päivänä, joten jätimme pois reitiltä:",
       tooLate: (close: string) => `Ei ehdi: museo sulkeutuu klo ${close}`,
       cutShort: (close: string) => `Museo sulkeutuu klo ${close}`,
@@ -343,6 +345,7 @@ export const t = {
       today: "tänään",
       label: "Tänään",
       openToday: (hours: string) => `Avoinna tänään ${hours}`,
+      unknown: "Kaikkia aukioloaikoja ei tiedetä. Tarkista ne museolta.",
       closedToday: "Suljettu tänään",
       nextFreeDay: (date: string) => `Seuraava ilmaispäivä ${date}`,
     },
@@ -434,6 +437,23 @@ export const t = {
         "hidden-newest": "Piilotettu viimeksi",
       },
       ended: "Päättyneet",
+      savedDay: {
+        saturday: "Ensi lauantai",
+        pickDate: "Valitse tämä päivä tai myöhempi ajankohta.",
+        matches: (n: number) =>
+          n === 1
+            ? "1 näyttely omalta listalta"
+            : `${n} näyttelyä omalta listalta`,
+        closed: (n: number) =>
+          n === 1
+            ? "Yksi näyttely jää pois, sillä museo on suljettu."
+            : `Suljettujen museoiden näyttelyitä jää pois ${n}.`,
+        limit: (max: number) =>
+          `Valitsimme listan ensimmäiset ${max}. Voit vaihtaa niitä reitillä.`,
+        addMore: "Vaihda päivää tai lisää muita näyttelyitä suunnittelussa.",
+        choose: "Valitse lisää",
+        route: "Katso reitti",
+      },
       emptyInterested: "Ei kiinnostavia näyttelyitä vielä.",
       emptyVisited: "Ei käytyjä näyttelyitä vielä.",
       emptyHidden: "Ei piilotettuja näyttelyitä.",

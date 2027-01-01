@@ -1,3 +1,4 @@
+import { SavedDay } from "~/app/my/interested/SavedDay";
 import { CalendarPrompt } from "~/app/my/interested/CalendarPrompt";
 import { MyStatusPage } from "~/app/my/_status-page";
 import { getI18n } from "~/i18n/server";
@@ -16,13 +17,27 @@ export default async function MyInterestedPage({
     : null;
 
   return (
-    <>
-      {feed && <CalendarPrompt token={feed.token} />}
-      <MyStatusPage
-        status="interested"
-        emptyMessage={t.pages.my.emptyInterested}
-        searchParams={searchParams}
-      />
-    </>
+    <MyStatusPage
+      status="interested"
+      emptyMessage={t.pages.my.emptyInterested}
+      searchParams={searchParams}
+      renderHeader={(items, today) => (
+        <>
+          {items.length > 0 && (
+            <SavedDay
+              today={today}
+              items={items.map(({ id, startDate, endDate, museum }) => ({
+                id,
+                startDate,
+                endDate,
+                city: museum.city,
+                hours: museum.openingHours?.days ?? null,
+              }))}
+            />
+          )}
+          {feed && <CalendarPrompt token={feed.token} />}
+        </>
+      )}
+    />
   );
 }

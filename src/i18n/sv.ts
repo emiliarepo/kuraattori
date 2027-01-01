@@ -282,6 +282,8 @@ export const t = {
       fromMuseum: "Planera en museidag",
       openOn: (hours: string) => `Öppet ${hours}`,
       closedOn: "Stängt den här dagen",
+      unavailable:
+        "Alla valda utställningar är inte tillgängliga i den här staden den dagen.",
       closedStops: "Stängt den valda dagen, så vi lämnade dem utanför rutten:",
       tooLate: (close: string) => `Hinns inte: museet stänger kl. ${close}`,
       cutShort: (close: string) => `Museet stänger kl. ${close}`,
@@ -341,6 +343,7 @@ export const t = {
       today: "i dag",
       label: "I dag",
       openToday: (hours: string) => `Öppet i dag ${hours}`,
+      unknown: "Vissa öppettider saknas. Kontrollera med museet.",
       closedToday: "Stängt i dag",
       nextFreeDay: (date: string) => `Nästa gratisdag ${date}`,
     },
@@ -432,6 +435,21 @@ export const t = {
         "hidden-newest": "Senast dold",
       },
       ended: "Avslutade",
+      savedDay: {
+        saturday: "Nästa lördag",
+        pickDate: "Välj i dag eller ett senare datum.",
+        matches: (n: number) =>
+          n === 1
+            ? "1 utställning från din lista"
+            : `${n} utställningar från din lista`,
+        closed: (n: number) =>
+          `Antal som utgår för att museet är stängt: ${n}.`,
+        limit: (max: number) =>
+          `Vi valde de första ${max} på listan. Du kan byta dem i planeraren.`,
+        addMore: "Byt dag eller lägg till utställningar i planeraren.",
+        choose: "Välj fler",
+        route: "Visa rutten",
+      },
       emptyInterested: "Inga intressanta utställningar än.",
       emptyVisited: "Inga besökta utställningar än.",
       emptyHidden: "Inga dolda utställningar.",

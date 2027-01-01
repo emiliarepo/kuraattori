@@ -19,7 +19,7 @@ export async function MyStatusPage({
   status: MyStatus;
   emptyMessage: string;
   searchParams: Promise<{ sort?: string | string[] }>;
-  renderHeader?: (items: MyListItem[]) => React.ReactNode;
+  renderHeader?: (items: MyListItem[], today: string) => React.ReactNode;
 }) {
   const i18n = await getI18n();
   const { t, locale } = i18n;
@@ -36,7 +36,7 @@ export async function MyStatusPage({
 
   return (
     <>
-      {renderHeader?.(items)}
+      {renderHeader?.(items, today)}
       {endedAt !== 0 && (
         <ExhibitionList
           items={items

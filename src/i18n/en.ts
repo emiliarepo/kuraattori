@@ -282,6 +282,8 @@ export const t = {
       fromMuseum: "Plan a museum day",
       openOn: (hours: string) => `Open ${hours}`,
       closedOn: "Closed on this day",
+      unavailable:
+        "Some selected exhibitions are unavailable in this city on this date.",
       closedStops: "Closed on the chosen day, so we left these off the route:",
       tooLate: (close: string) => `No time: the museum closes at ${close}`,
       cutShort: (close: string) => `The museum closes at ${close}`,
@@ -341,6 +343,7 @@ export const t = {
       today: "today",
       label: "Today",
       openToday: (hours: string) => `Open today ${hours}`,
+      unknown: "Some opening hours are unknown. Check with the museum.",
       closedToday: "Closed today",
       nextFreeDay: (date: string) => `Next free day ${date}`,
     },
@@ -431,6 +434,20 @@ export const t = {
         "hidden-newest": "Recently hidden",
       },
       ended: "Ended",
+      savedDay: {
+        saturday: "Next Saturday",
+        pickDate: "Choose today or a later date.",
+        matches: (n: number) =>
+          n === 1
+            ? "1 exhibition from your list"
+            : `${n} exhibitions from your list`,
+        closed: (n: number) => `Excluded because the museum is closed: ${n}.`,
+        limit: (max: number) =>
+          `We selected the first ${max} on your list. You can swap them in the planner.`,
+        addMore: "Change the date or add exhibitions in the planner.",
+        choose: "Choose more",
+        route: "View route",
+      },
       emptyInterested: "No exhibitions you're interested in yet.",
       emptyVisited: "No visited exhibitions yet.",
       emptyHidden: "No hidden exhibitions.",

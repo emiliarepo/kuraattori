@@ -142,10 +142,15 @@ export default async function DayPage({
   const picker = (
     <PendingGetForm
       key={`${plan.city}|${plan.date}`}
-
       className="border-rule-soft mb-8 flex flex-col gap-4 border-b pb-8 font-sans sm:flex-row sm:flex-wrap sm:items-end"
     >
       <TripFields trip={plan.trip} />
+      {plan.ids.length > 0 && (
+        <input type="hidden" name="ids" value={plan.ids.join(",")} />
+      )}
+      {plan.start !== DEFAULT_START && (
+        <input type="hidden" name="start" value={plan.start} />
+      )}
       <label className="text-kicker flex flex-col gap-1.5 sm:min-w-[12rem]">
         {t.pages.day.city}
         <select
@@ -274,6 +279,19 @@ export default async function DayPage({
         </span>
       </h2>
 
+      {chosen.length < plan.ids.length && (
+        <p role="status" className="text-signal mb-4 text-sm">
+          {t.pages.day.unavailable}
+        </p>
+      )}
+      {chosen.length > 0 && !validCount && (
+        <p role="status" className="mb-4 text-sm font-bold">
+          {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
+        </p>
+      )}
+      {openChosen.some((candidate) => !candidate.openingHours) && (
+        <p className="text-muted mb-4 text-sm">{t.pages.hours.unknown}</p>
+      )}
       {closedChosen.length > 0 && (
         <p role="status" className="mb-6 font-sans text-sm">
           <span className="font-semibold">{t.pages.day.closedStops}</span>{" "}
@@ -463,7 +481,10 @@ export default async function DayPage({
       {candidates.length === 0 ? (
         <EmptyState message={t.pages.day.empty} />
       ) : (
-        <PendingGetForm key={plan.ids.join(",")} className="font-sans">
+        <PendingGetForm
+          key={`${city}|${date}|${plan.ids.join(",")}`}
+          className="font-sans"
+        >
           <TripFields trip={plan.trip} />
           <input type="hidden" name="city" value={city} />
           <input type="hidden" name="date" value={date} />
@@ -497,7 +518,7 @@ export default async function DayPage({
               className="border-rule-soft mt-2 border-t"
               open={
                 others.some(({ candidate }) => chosenIds.has(candidate.id)) ||
-                interested.length === 0
+                interested.length < MIN_DAY_STOPS
               }
             >
               <summary className="text-kicker flex min-h-11 cursor-pointer items-center">
@@ -522,11 +543,11 @@ export default async function DayPage({
             >
               {t.pages.day.plan}
             </PendingSubmit>
-            <p
-              className={`text-sm ${plan.ids.length > 0 && !validCount ? "text-signal font-semibold" : "text-muted"}`}
-            >
-              {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
-            </p>
+            {(chosen.length === 0 || validCount) && (
+              <p className="text-muted text-sm">
+                {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
+              </p>
+            )}
           </div>
         </PendingGetForm>
       )}
