@@ -100,7 +100,7 @@ export async function HomeFeed() {
           ),
         )
     : publicPosters(
-        [...freshest, ...endingSoonSorted, ...upcoming.items],
+        [...freshest, ...endingSoon.items, ...upcoming.items],
         today,
         i18n,
       );

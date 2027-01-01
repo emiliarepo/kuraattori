@@ -162,6 +162,7 @@
 }
 
 .burst strong {
+  display: block;
   font: 800 clamp(42px, 5.8vw, 90px)/0.95 var(--font-display);
 }
 

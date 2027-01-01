@@ -180,8 +180,10 @@ export function LeadStory({
       </HoverPrefetchLink>
       {days !== null && (
         <div className={styles.burst}>
-          {days > 0 && <strong>{days}</strong>}
-          <span>{dayLabel}</span>
+          <span>
+            {days > 0 && <strong>{days}</strong>}
+            {dayLabel}
+          </span>
         </div>
       )}
     </section>

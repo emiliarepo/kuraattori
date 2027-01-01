@@ -1,3 +1,4 @@
+import { devSignIn, uniqueEmail } from "./dev-sign-in";
 import { expect, test } from "./fixtures";
 import { t } from "../src/i18n/fi";
 
@@ -88,4 +89,25 @@ test("swiping the poster changes the sign-in return destination", async ({
       url.pathname === "/sign-in" &&
       url.searchParams.get("callbackUrl") === destination,
   );
+});
+
+test("a saved poster stays marked when returning to the feed", async ({
+  page,
+}) => {
+  await devSignIn(page, uniqueEmail("saved-poster"), "/feed");
+  const poster = page.getByRole("region", { name: t.pages.home.featured });
+  const heart = poster.getByRole("button", {
+    name: new RegExp(t.ui.status.interested),
+  });
+  await expect(heart).toHaveAttribute("aria-pressed", "false");
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().includes("userExhibition.setStatus") && response.ok(),
+    ),
+    heart.click(),
+  ]);
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
 });
