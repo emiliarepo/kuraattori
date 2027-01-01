@@ -161,9 +161,10 @@ it("records yesterday once, keeps notes and ratings and compares the museum to t
   const visit = { action: "visit", exhibitionId: 1, visitedOn: yesterday };
   for (const body of [watch, watch, { ...visit, rating: "up" }])
     expect((await call(body)).status).toBe(200);
-  await db.run(
-    "update kuraattori_user_exhibition set note='secret' where userId='me'",
-  );
+  for (const note of ["   ", "x".repeat(501)]) {
+    expect((await call({ ...visit, rating: "down", note })).status).toBe(400);
+  }
+  expect((await call({ ...visit, note: "  secret  " })).status).toBe(200);
   expect(await (await call(visit)).json()).toMatchObject({
     result: { rating: "up" },
   });
@@ -275,7 +276,25 @@ it("routes Sites MCP tools through the authenticated API without accepting a for
   expect(await run("watchlist")).toMatchObject({
     result: { items: [{ exhibitionId: 1 }] },
   });
-  await run("visit", { exhibitionId: 1, visitedOn: today, rating: "up" });
+  const receipt = await run("visit", {
+    exhibitionId: 1,
+    visitedOn: today,
+    rating: "up",
+    note: "Valo oli upea.",
+  });
+  expect(receipt).toMatchObject({
+    result: { noteSaved: true, rating: "up", visitedOn: today },
+  });
+  expect(JSON.stringify(receipt)).not.toContain("Valo oli upea.");
+  expect(await db.select().from(schema.userExhibitions)).toContainEqual(
+    expect.objectContaining({
+      userId: "me",
+      exhibitionId: 1,
+      status: "visited",
+      rating: "up",
+      note: "Valo oli upea.",
+    }),
+  );
   expect(await run("history")).toMatchObject({
     result: { items: [{ rating: "up" }] },
   });
