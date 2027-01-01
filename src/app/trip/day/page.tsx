@@ -142,10 +142,15 @@ export default async function DayPage({
   const picker = (
     <PendingGetForm
       key={`${plan.city}|${plan.date}`}
-
       className="border-rule-soft mb-8 flex flex-col gap-4 border-b pb-8 font-sans sm:flex-row sm:flex-wrap sm:items-end"
     >
       <TripFields trip={plan.trip} />
+      {plan.ids.length > 0 && (
+        <input type="hidden" name="ids" value={plan.ids.join(",")} />
+      )}
+      {plan.start !== DEFAULT_START && (
+        <input type="hidden" name="start" value={plan.start} />
+      )}
       <label className="text-kicker flex flex-col gap-1.5 sm:min-w-[12rem]">
         {t.pages.day.city}
         <select
@@ -264,16 +269,38 @@ export default async function DayPage({
 
   return (
     <>
-      <p className="text-muted mb-6 max-w-prose">{t.pages.day.intro}</p>
-      {picker}
+      {chosen.length === 0 && (
+        <>
+          <p className="text-muted mb-6 max-w-prose">{t.pages.day.intro}</p>
+          {picker}
+        </>
+      )}
 
-      <h2 className="text-headline mb-6 text-3xl">
+      <h2 className={`text-headline text-3xl ${chosen.length ? "" : "mb-6"}`}>
         {city}
         <span className="text-muted ml-3 font-serif text-xl italic">
           {formatWeekdayDate(date, locale)}
         </span>
       </h2>
+      {chosen.length > 0 && (
+        <details key={`${city}|${date}`} className="mt-1">
+          <summary className="w-fit cursor-pointer py-3 text-sm font-semibold underline underline-offset-4">
+            {t.pages.day.changeDay}
+          </summary>
+          {picker}
+        </details>
+      )}
 
+      {chosen.length < plan.ids.length && (
+        <p role="status" className="text-signal mb-4 text-sm">
+          {t.pages.day.unavailable}
+        </p>
+      )}
+      {chosen.length > 0 && !validCount && (
+        <p role="status" className="mb-4 text-sm font-bold">
+          {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
+        </p>
+      )}
       {closedChosen.length > 0 && (
         <p role="status" className="mb-6 font-sans text-sm">
           <span className="font-semibold">{t.pages.day.closedStops}</span>{" "}
@@ -396,7 +423,6 @@ export default async function DayPage({
             )}
           </p>
           <p className="text-muted mt-1 font-sans text-xs">
-            {t.pages.day.straightLine}{" "}
             <a
               href="https://www.openstreetmap.org/copyright"
               className="hover:text-signal underline underline-offset-4"
@@ -463,7 +489,10 @@ export default async function DayPage({
       {candidates.length === 0 ? (
         <EmptyState message={t.pages.day.empty} />
       ) : (
-        <PendingGetForm key={plan.ids.join(",")} className="font-sans">
+        <PendingGetForm
+          key={`${city}|${date}|${plan.ids.join(",")}`}
+          className="font-sans"
+        >
           <TripFields trip={plan.trip} />
           <input type="hidden" name="city" value={city} />
           <input type="hidden" name="date" value={date} />
@@ -497,7 +526,7 @@ export default async function DayPage({
               className="border-rule-soft mt-2 border-t"
               open={
                 others.some(({ candidate }) => chosenIds.has(candidate.id)) ||
-                interested.length === 0
+                interested.length < MIN_DAY_STOPS
               }
             >
               <summary className="text-kicker flex min-h-11 cursor-pointer items-center">
@@ -522,11 +551,11 @@ export default async function DayPage({
             >
               {t.pages.day.plan}
             </PendingSubmit>
-            <p
-              className={`text-sm ${plan.ids.length > 0 && !validCount ? "text-signal font-semibold" : "text-muted"}`}
-            >
-              {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
-            </p>
+            {(chosen.length === 0 || validCount) && (
+              <p className="text-muted text-sm">
+                {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
+              </p>
+            )}
           </div>
         </PendingGetForm>
       )}

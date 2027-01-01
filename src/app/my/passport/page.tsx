@@ -71,7 +71,12 @@ export default async function MyPassportPage() {
           ))}
         </p>
       ) : (
-        <p className="text-muted mt-3 text-lg italic">{copy.empty}</p>
+        <>
+          <p className="text-muted mt-3 text-lg italic">{copy.empty}</p>
+          <Link href="/exhibitions" className="btn btn-primary mt-4">
+            {t.pages.my.findVisited}
+          </Link>
+        </>
       )}
 
       {passport.regions.map((region) => (

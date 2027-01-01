@@ -3,25 +3,22 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-import { useIsLanding } from "~/app/_components/LandingSwitch";
+import { Icon } from "~/app/_components/Icon";
 import { isNavItemActive, NAV_ITEMS } from "~/app/_components/nav";
 import { useI18n } from "~/i18n/client";
 
 export function BottomTabBar({
   omatEndingSoonCount = 0,
-  signedIn,
 }: {
   omatEndingSoonCount?: number;
-  signedIn: boolean;
 }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  if (useIsLanding(signedIn)) return null;
 
   return (
     <nav
       aria-label={t.ui.nav.main}
-      className="border-rule-soft bg-bg standalone:pb-[max(0.75rem,env(safe-area-inset-bottom))] fixed inset-x-0 bottom-0 z-10 flex border-t pb-[env(safe-area-inset-bottom)] font-sans sm:hidden"
+      className="border-cream/40 bg-cobalt text-cream standalone:pb-[max(0.75rem,env(safe-area-inset-bottom))] fixed inset-x-0 bottom-0 z-20 flex border-t pb-[env(safe-area-inset-bottom)] font-sans font-semibold sm:hidden"
     >
       {NAV_ITEMS.map((item) => {
         const active = isNavItemActive(item.href, pathname);
@@ -34,19 +31,20 @@ export function BottomTabBar({
             aria-label={
               showDot ? t.ui.nav.omatEndingSoon(omatEndingSoonCount) : undefined
             }
-            className={`flex min-h-11 min-w-0 flex-1 items-center justify-center border-t-2 px-1 py-3 text-center text-[0.8125rem] transition-colors duration-150 ${
-              active
-                ? "border-t-signal text-signal font-semibold"
-                : "border-t-transparent"
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-center text-[clamp(0.625rem,3vw,0.75rem)] leading-tight transition-colors duration-150 focus-visible:-outline-offset-2 ${
+              active ? "bg-cream text-cobalt font-bold" : ""
             }`}
           >
+            <span className="relative">
+              <Icon name={item.icon} className="size-5" />
+              {showDot && (
+                <span
+                  aria-hidden="true"
+                  className="bg-orange absolute -top-0.5 -right-2 size-2 rounded-full"
+                />
+              )}
+            </span>
             {t.ui.nav[item.key]}
-            {showDot && (
-              <span
-                aria-hidden="true"
-                className="bg-signal ml-1 inline-block h-1.5 w-1.5 rounded-full align-middle"
-              />
-            )}
           </Link>
         );
       })}

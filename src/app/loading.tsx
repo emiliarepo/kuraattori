@@ -2,11 +2,11 @@ import { CardSkeleton, Skeleton } from "~/app/_components/Skeleton";
 
 function RailSkeleton() {
   return (
-    <section className="border-rule mt-8 border-t pt-5">
+    <section className="mt-8">
       <Skeleton className="mb-4 h-8 w-40" />
-      <div className="-mx-4 flex gap-3 overflow-hidden px-4 sm:-mx-6 sm:gap-5 sm:px-6">
+      <div className="card-rail flex overflow-hidden">
         {Array.from({ length: 4 }, (_, i) => (
-          <div key={i} className="w-[40vw] flex-none sm:w-52">
+          <div key={i} className="flex-none">
             <CardSkeleton />
           </div>
         ))}
@@ -17,18 +17,17 @@ function RailSkeleton() {
 
 export default function HomeLoading() {
   return (
-    <div className="pt-8">
-      <div className="grid gap-4 sm:grid-cols-[3fr_2fr] sm:items-end sm:gap-8">
-        <Skeleton className="aspect-[3/2] w-full" />
-        <div className="flex flex-col gap-2 sm:pb-1">
-          <Skeleton className="h-3 w-1/3" />
-          <Skeleton className="h-9 w-full" />
-          <Skeleton className="h-5 w-1/2" />
+    <>
+      <div className="bg-cobalt -mx-(--gutter) grid sm:grid-cols-[49%_51%]">
+        <Skeleton className="h-[76vw] sm:col-start-2 sm:h-[clamp(430px,46vw,736px)]" />
+        <div className="flex min-h-80 flex-col justify-center gap-6 px-(--gutter) sm:col-start-1 sm:row-start-1">
+          <Skeleton className="h-3 w-1/3 opacity-40" />
+          <Skeleton className="h-24 w-full opacity-40" />
+          <Skeleton className="h-11 w-1/2 rounded-full opacity-40" />
         </div>
       </div>
       <RailSkeleton />
       <RailSkeleton />
-      <RailSkeleton />
-    </div>
+    </>
   );
 }

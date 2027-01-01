@@ -1,3 +1,5 @@
+import { t } from "../src/i18n/fi";
+import { e2eToday } from "./clock";
 import { expect, test } from "./fixtures";
 
 const kiasmaMapDestination =
@@ -30,6 +32,20 @@ test("exhibition detail page shows a TimeBar and similar exhibitions", async ({
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Samankaltaisia" }) });
   await expect(similar.getByRole("link").first()).toBeVisible();
+
+  const visit = page.getByRole("region", { name: t.pages.detail.visitInfo });
+  await expect(visit).toContainText("Mannerheiminaukio");
+  await visit.getByRole("link", { name: t.pages.detail.planWith }).click();
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === "/trip/day" &&
+      url.searchParams.get("city") === "Helsinki" &&
+      (url.searchParams.get("date") ?? "") > e2eToday(),
+  );
+  await expect(
+    page.getByRole("checkbox", { name: /Oliver Beer/ }),
+  ).toBeChecked();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(1);
 
   assertPageClean();
 });

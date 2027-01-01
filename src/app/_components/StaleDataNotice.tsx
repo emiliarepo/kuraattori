@@ -16,7 +16,7 @@ export async function StaleDataNotice({
     timeZone: "Europe/Helsinki",
   });
   return (
-    <p className="text-muted font-sans text-xs">
+    <p className="text-cream font-sans text-xs">
       {lastImportAt
         ? t.pages.updated(dateFormat.format(new Date(lastImportAt)))
         : t.pages.updatedUnknown}

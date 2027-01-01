@@ -72,7 +72,7 @@ test("exhibition page says whether the museum is open today", async ({
   ).toBeVisible();
 
   const todayHours = hoursOn(kiasmaHours.days, today);
-  const meta = page.locator("aside dl");
+  const meta = page.getByRole("region", { name: t.pages.detail.visitInfo });
   await expect(meta).toContainText(
     todayHours
       ? t.pages.hours.openToday(formatHours(todayHours))

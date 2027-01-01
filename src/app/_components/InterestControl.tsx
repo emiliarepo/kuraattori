@@ -32,7 +32,7 @@ export function InterestControl({
     <div
       role="radiogroup"
       aria-label={categoryName}
-      className="border-rule flex border font-sans sm:shrink-0"
+      className="border-rule flex rounded-full border font-sans sm:shrink-0"
     >
       {options(t).map((option, index) => {
         const selected = option.weight === value;
@@ -43,14 +43,14 @@ export function InterestControl({
             role="radio"
             aria-checked={selected}
             onClick={() => onChange(option.weight)}
-            className={`border-rule min-h-11 flex-1 px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 ${
+            className={`border-rule min-h-11 flex-1 px-2.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 first:rounded-l-full last:rounded-r-full ${
               index > 0 ? "border-l" : ""
             } ${
               !selected
                 ? "hover:bg-surface"
                 : option.weight === null
                   ? "bg-surface text-fg"
-                  : "bg-signal text-on-signal"
+                  : "bg-fg text-bg"
             }`}
           >
             <span aria-hidden="true" className="sm:hidden">

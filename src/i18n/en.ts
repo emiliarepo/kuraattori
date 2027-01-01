@@ -165,6 +165,11 @@ export const t = {
       my: "Sign in to see your exhibitions.",
     },
     home: {
+      featured: "Featured exhibitions",
+      openExhibition: "View exhibition",
+      previousExhibition: "Previous exhibition",
+      nextExhibition: "Next exhibition",
+      signInToSave: "Sign in to save",
       thisWeeksEdition: "This week's edition",
       thisWeeksEditionHint: "The week in exhibitions, every Sunday",
       endingSoon: "Ending soon",
@@ -247,6 +252,7 @@ export const t = {
       intro:
         "Choose a city and a day, then 2–6 exhibitions. We'll arrange them into a walking route.",
       city: "City",
+      changeDay: "Change city or date",
       chooseCity: "Choose a city",
       date: "Day",
       show: "Show exhibitions",
@@ -271,17 +277,19 @@ export const t = {
       startTime: "Start",
       update: "Update",
       edit: "Change selection",
-      straightLine:
-        "Walking times are straight-line distances at 5 km/h, so the real walk is usually longer.",
       osm: "Some locations: © OpenStreetMap contributors",
       fromMuseum: "Plan a museum day",
       openOn: (hours: string) => `Open ${hours}`,
       closedOn: "Closed on this day",
+      unavailable:
+        "Some selected exhibitions are unavailable in this city on this date.",
       closedStops: "Closed on the chosen day, so we left these off the route:",
       tooLate: (close: string) => `No time: the museum closes at ${close}`,
       cutShort: (close: string) => `The museum closes at ${close}`,
     },
     detail: {
+      visitInfo: "Visit information",
+      planWith: "Plan a visit",
       breadcrumb: "Breadcrumb",
       exhibitions: "Exhibitions",
       categories: "Topics",
@@ -298,6 +306,7 @@ export const t = {
       saveVisit: "Save",
       saving: "Saving…",
       visitSaved: "Visit details saved.",
+      statusError: "Could not save your status.",
       visitSaveError: "Couldn't save the visit details.",
       clearVisitConfirm: "Remove the visit date and note?",
       clearVisitsConfirm: (count: number) =>
@@ -373,7 +382,6 @@ export const t = {
       noneInRadius: "There are no museums within this distance.",
       opensToday: (time: string) => `today at ${time}`,
       opensOn: (weekday: string, time: string) => `${weekday} at ${time}`,
-      straightLine: "Walking times are straight-line.",
       changeLocation: "Change location",
     },
     museums: {
@@ -425,7 +433,27 @@ export const t = {
         "hidden-newest": "Recently hidden",
       },
       ended: "Ended",
+      savedDay: {
+        saturday: "Next Saturday",
+        pickDate: "Choose today or a later date.",
+        matches: (n: number) =>
+          n === 1
+            ? "1 exhibition from your list"
+            : `${n} exhibitions from your list`,
+        closed: (n: number) => `Excluded because the museum is closed: ${n}.`,
+        limit: (max: number) =>
+          `We selected the first ${max} on your list. You can swap them in the planner.`,
+        addMore: "Change the date or add exhibitions in the planner.",
+        choose: "Choose more",
+        route: "View route",
+      },
       emptyInterested: "No exhibitions you're interested in yet.",
+      saveHint:
+        "Save an exhibition with the heart to plan a museum day from your list.",
+      visitHint:
+        "Find an exhibition and select Visited. You can add the date and a note.",
+      findVisited: "Find an exhibition you visited",
+      seePassport: "View your museum passport",
       emptyVisited: "No visited exhibitions yet.",
       emptyHidden: "No hidden exhibitions.",
       calendarPrompt: "Closing dates in your calendar →",
@@ -522,7 +550,7 @@ export const t = {
         body: "Pick exhibitions and get a walking route.",
       },
       nearby: {
-        title: "Open near you",
+        title: "Nearby museums",
         body: "Museums within walking distance right now.",
       },
     },

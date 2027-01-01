@@ -122,7 +122,7 @@ async function cacheFirstAsset(request) {
 
 function offlineResponse() {
   return new Response(
-    '<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f6f1e7"><title>Ei verkkoyhteyttä · Kuraattori</title><style>html{color-scheme:light dark}body{margin:0;background:#f6f1e7;color:#1f1a14;font:16px/1.5 system-ui,sans-serif}main{max-width:48rem;margin:0 auto;padding:4rem 1.25rem}p{color:#62594d}h1{font:500 2.5rem/1.05 Georgia,serif}@media(prefers-color-scheme:dark){body{background:#1a1612;color:#eee5d6}p{color:#a99d8c}}</style><main><p>Kuraattori</p><h1>Ei verkkoyhteyttä</h1><p>Tarkista yhteys ja yritä uudelleen.</p></main></html>',
+    '<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#2332e8"><title>Ei verkkoyhteyttä · Kuraattori</title><style>html{color-scheme:light dark}body{margin:0;background:#fff8d9;color:#2332e8;font:16px/1.5 system-ui,sans-serif}main{max-width:48rem;margin:0 auto;padding:4rem 1.25rem}p{color:#373747}h1{font:900 2.5rem/1.05 system-ui,sans-serif}@media(prefers-color-scheme:dark){body{background:#121326;color:#fff8d9}p{color:#c9cada}}</style><main><p>Kuraattori</p><h1>Ei verkkoyhteyttä</h1><p>Tarkista yhteys ja yritä uudelleen.</p></main></html>',
     { headers: { "Content-Type": "text/html; charset=utf-8" } },
   );
 }

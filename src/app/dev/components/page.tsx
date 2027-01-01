@@ -1,3 +1,5 @@
+import { posterSlide } from "~/app/_lib/poster";
+import { i18nFor } from "~/i18n";
 import { type Metadata } from "next";
 
 import { CategoryList, type Category } from "~/app/_components/CategoryList";
@@ -270,14 +272,14 @@ export default function ComponentLibraryPage() {
 
       <Section title="LeadStory">
         <LeadStory
-          href={`/exhibitions/${LEAD.slug}`}
-          imageSources={LEAD.imageUrl ? [LEAD.imageUrl] : []}
-          imageAlt={`${LEAD.title}, ${LEAD.museum}`}
-          kicker="Sinulle · Luonto ja eläimet · Pääkaupunkiseutu"
-          title={{ text: LEAD.title, lang: undefined }}
-          museum={{ text: LEAD.museum, lang: undefined }}
-          city={LEAD.city}
-          urgencyLabel="126 päivää jäljellä"
+          slides={[
+            posterSlide(
+              toView(LEAD, 2),
+              { startDate: LEAD.start, endDate: LEAD.end },
+              "2026-09-27",
+              i18nFor("fi"),
+            ),
+          ]}
         />
       </Section>
 

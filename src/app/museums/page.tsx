@@ -29,9 +29,7 @@ export default async function MuseumsPage() {
 
   return (
     <div className="py-8">
-      <h1 className="text-headline mb-6 text-4xl sm:text-5xl">
-        {t.pages.museums.title}
-      </h1>
+      <h1 className="page-title mb-6">{t.pages.museums.title}</h1>
       <ul>
         {rows.map(({ museum, name }) => (
           <li

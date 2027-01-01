@@ -81,19 +81,22 @@ export default async function CompanionPage({
           {!result.items.length && <p>{t.empty}</p>}
           {result.items.map((item) => {
             const day = item.hours[0]!;
+            const hours =
+              day.hours === "unknown"
+                ? null
+                : day.hours === "closed"
+                  ? t.closed
+                  : `${t.open} ${formatHours(day.hours)}`;
             return (
               <article
                 key={item.exhibitionId}
                 className="border-rule-soft border-b py-5 first:pt-0"
               >
-                <p className="text-kicker mb-2">
-                  {day.hours === "unknown"
-                    ? t.unknown
-                    : day.hours === "closed"
-                      ? t.closed
-                      : `${t.open} ${formatHours(day.hours)}`}
-                  {day.free && ` · ${t.free}`}
-                </p>
+                {(hours !== null || day.free) && (
+                  <p className="text-kicker mb-2">
+                    {[hours, day.free && t.free].filter(Boolean).join(" · ")}
+                  </p>
+                )}
                 <h3 className="text-headline text-2xl">
                   <a className="hover:underline" href={item.path}>
                     {item.title}

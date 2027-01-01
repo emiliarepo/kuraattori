@@ -234,6 +234,7 @@ export const recommendationRouter = createTRPCRouter({
               museum,
               venues,
               relevance,
+              status,
               reasons,
               urgency,
               score: getSinulleScore({ relevance, urgency }),

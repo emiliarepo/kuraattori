@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { EmptyState } from "~/app/_components/EmptyState";
+import { EmptyList } from "~/app/my/EmptyList";
 import { toYearReviewVisits } from "~/app/my/year/visits";
 import { summarizeYear } from "~/domain/year-review";
 import { getI18n } from "~/i18n/server";
@@ -14,6 +14,7 @@ export default async function ProfileYearIndexPage() {
     locale,
   });
   const review = summarizeYear(toYearReviewVisits(items, locale), undefined);
-  if (!review) return <EmptyState message={t.pages.my.emptyVisited} />;
+  if (!review)
+    return <EmptyList status="visited" message={t.pages.my.emptyVisited} />;
   redirect(`/my/year/${review.year}`);
 }

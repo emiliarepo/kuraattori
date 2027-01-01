@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useTransition } from "react";
 
-import { ExhibitionList } from "~/app/_components/ExhibitionList";
+import { EmptyState } from "~/app/_components/EmptyState";
+import { ExhibitionCard } from "~/app/_components/ExhibitionCard";
 import { toRowView, type ExhibitionWithDetails } from "~/app/_lib/row";
 import { useI18n } from "~/i18n/client";
 
@@ -57,13 +58,24 @@ export function ExhibitionListClient({
     startTransition(() => router.replace(loadMoreHref, { scroll: false }));
   }
 
+  if (!items.length) return <EmptyState message={emptyMessage} />;
+
   return (
     <div>
-      <ExhibitionList
-        items={items.map((item) => toRowView(item, today, i18n))}
-        emptyMessage={emptyMessage}
-        signedIn={signedIn}
-      />
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-6">
+        {items.map((item, index) => (
+          <li
+            key={item.id}
+            className={`min-w-0 max-sm:first:col-span-2 ${index < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}
+          >
+            <ExhibitionCard
+              item={toRowView(item, today, i18n)}
+              signedIn={signedIn}
+              gallery
+            />
+          </li>
+        ))}
+      </ul>
       {loadMoreHref && (
         <button
           ref={loadMoreRef}

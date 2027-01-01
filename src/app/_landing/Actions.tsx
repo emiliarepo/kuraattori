@@ -2,13 +2,33 @@ import Link from "next/link";
 
 import { type Messages } from "~/i18n";
 
-export function Actions({ t }: { t: Messages }) {
+export function Actions({
+  t,
+  inverse = false,
+}: {
+  t: Messages;
+  inverse?: boolean;
+}) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
-      <Link href="/feed" className="btn btn-primary">
+    <div className="flex flex-wrap gap-3">
+      <Link
+        href="/exhibitions"
+        className={
+          inverse
+            ? "btn bg-cream text-cobalt hover:bg-orange hover:text-ink"
+            : "btn btn-primary"
+        }
+      >
         {t.landing.browse}
       </Link>
-      <Link href="/sign-in" className="btn btn-secondary">
+      <Link
+        href="/sign-in"
+        className={
+          inverse
+            ? "btn hover:bg-orange hover:text-ink border"
+            : "btn btn-secondary"
+        }
+      >
         {t.landing.signIn}
       </Link>
     </div>

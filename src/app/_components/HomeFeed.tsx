@@ -7,22 +7,18 @@ import { Section } from "~/app/_components/Section";
 import { FeedShortcut } from "~/app/_components/FeedShortcut";
 import { NearbyBanner } from "~/app/nearby/NearbyBanner";
 import { SignInPrompt } from "~/app/_components/SignInPrompt";
-import {
-  dayCaption,
-  imageAlt,
-  urgencyLabelText,
-} from "~/app/_lib/exhibition-format";
+import { Landing } from "~/app/_landing/Landing";
+import { dayCaption } from "~/app/_lib/exhibition-format";
+import { posterSlide, POSTER_LIMIT, publicPosters } from "~/app/_lib/poster";
 import { forYouToRowView, toRowView } from "~/app/_lib/row";
 import { getDaysRemaining, todayInHelsinki } from "~/domain/dates";
 import { editionSlugForRegion } from "~/domain/edition";
 import { getI18n } from "~/i18n/server";
-import { imageSources } from "~/domain/images";
-import { localized } from "~/domain/localized";
 import { auth } from "~/server/auth";
 import { getActiveRegions } from "~/server/regions-preference";
 import { api } from "~/trpc/server";
 
-export const SECTION_LIMIT = 8;
+const SECTION_LIMIT = 8;
 
 export async function HomeFeed() {
   const i18n = await getI18n();
@@ -93,40 +89,35 @@ export async function HomeFeed() {
     (a, b) =>
       Number(b.status === "interested") - Number(a.status === "interested"),
   );
-  const [lead, ...forYouRest] = forYou;
-  const leadTitle = lead && localized(lead.exhibition, "title", locale);
-  const leadMuseum = lead && localized(lead.museum, "name", locale);
+  const slides = forYou.length
+    ? forYou
+        .slice(0, POSTER_LIMIT)
+        .map((item) =>
+          posterSlide(
+            forYouToRowView(item, today, i18n),
+            item.exhibition,
+            today,
+            i18n,
+          ),
+        )
+    : publicPosters(
+        [...freshest, ...endingSoon.items, ...upcoming.items],
+        today,
+        i18n,
+      );
+  const forYouRest = forYou.slice(1);
   const editionSlug =
     activeRegions.map(editionSlugForRegion).find(Boolean) ?? "paakaupunkiseutu";
 
   return (
-    <div className="pt-2 [&>h1+section]:mt-0">
+    <>
       <h1 className="sr-only">{t.app.name}</h1>
-
-      <div className="mb-2 grid gap-x-8 sm:grid-cols-2">
-        <NearbyBanner />
-        <FeedShortcut
-          href={`/edition/${editionSlug}`}
-          title={t.pages.home.thisWeeksEdition}
-          hint={t.pages.home.thisWeeksEditionHint}
-        />
-      </div>
-
-      {lead && leadTitle && leadMuseum ? (
-        <LeadStory
-          href={`/exhibitions/${lead.exhibition.slug}`}
-          imageSources={imageSources(lead.exhibition, today)}
-          imageAlt={imageAlt(leadTitle.text, leadMuseum.text)}
-          kicker={[t.pages.home.forYou, ...lead.reasons].join(" · ")}
-          title={leadTitle}
-          museum={leadMuseum}
-          city={lead.museum.city ?? ""}
-          urgencyLabel={urgencyLabelText(lead.exhibition, today, i18n)}
-        />
-      ) : (
-        !signedIn && <SignInPrompt message={t.pages.signIn.home} />
-      )}
-
+      <LeadStory
+        key={slides.map((slide) => slide.exhibitionId).join(",")}
+        slides={slides}
+        signedIn={signedIn}
+        label={forYou.length ? t.pages.home.forYou : undefined}
+      />
       <Rail
         title={t.pages.home.endingSoon}
         emptyMessage={t.pages.browse.empty}
@@ -146,9 +137,23 @@ export async function HomeFeed() {
         })}
       />
 
+      <div className="border-rule-soft mt-8 grid gap-x-8 border-y py-2 sm:grid-cols-2">
+        <NearbyBanner />
+        <FeedShortcut
+          href={`/edition/${editionSlug}`}
+          title={t.pages.home.thisWeeksEdition}
+          hint={t.pages.home.thisWeeksEditionHint}
+        />
+      </div>
+      {!signedIn && (
+        <div className="mt-6">
+          <SignInPrompt message={t.pages.signIn.home} />
+        </div>
+      )}
+
       {signedIn &&
         (hasInterests ? (
-          (lead === undefined || forYouRest.length > 0) && (
+          forYou.length !== 1 && (
             <Rail
               title={t.pages.home.forYou}
               emptyMessage={t.pages.browse.empty}
@@ -207,6 +212,13 @@ export async function HomeFeed() {
           view: toRowView(item, today, i18n),
         }))}
       />
-    </div>
+      {!signedIn && (
+        <Landing
+          freshest={freshest}
+          endingSoon={endingSoon.items}
+          today={today}
+        />
+      )}
+    </>
   );
 }

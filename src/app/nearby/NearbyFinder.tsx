@@ -350,9 +350,6 @@ function Results({
       ) : (
         <p className="text-muted italic">{t.pages.nearby.noneInRadius}</p>
       )}
-      <p className="text-muted mt-6 font-sans text-xs">
-        {t.pages.nearby.straightLine}
-      </p>
     </section>
   );
 }

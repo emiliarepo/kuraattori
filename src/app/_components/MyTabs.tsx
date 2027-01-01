@@ -45,8 +45,10 @@ export function MyTabs() {
               href={tab.href}
               onClick={onClick}
               aria-current={active ? "page" : undefined}
-              className={`text-kicker border-b-2 py-3.5 whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-4 sm:first:pl-0 ${
-                active ? "border-b-signal text-signal" : "border-b-transparent"
+              className={`border-b-2 py-3.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-4 sm:first:pl-0 ${
+                active
+                  ? "border-b-orange text-fg"
+                  : "text-muted hover:text-fg border-b-transparent"
               }`}
             >
               {tab.label}

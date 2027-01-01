@@ -165,6 +165,11 @@ export const t = {
       my: "Logga in för att se dina utställningar.",
     },
     home: {
+      featured: "Utvalda utställningar",
+      openExhibition: "Till utställningen",
+      previousExhibition: "Föregående utställning",
+      nextExhibition: "Nästa utställning",
+      signInToSave: "Logga in för att spara",
       thisWeeksEdition: "Veckans nummer",
       thisWeeksEditionHint: "Veckans utställningar varje söndag",
       endingSoon: "Slutar snart",
@@ -247,6 +252,7 @@ export const t = {
       intro:
         "Välj stad och dag, sedan 2–6 utställningar. Vi ordnar dem till en promenadrutt.",
       city: "Stad",
+      changeDay: "Byt stad eller datum",
       chooseCity: "Välj stad",
       date: "Dag",
       show: "Visa utställningar",
@@ -271,17 +277,19 @@ export const t = {
       startTime: "Start",
       update: "Uppdatera",
       edit: "Ändra valen",
-      straightLine:
-        "Promenadtiderna är räknade fågelvägen i 5 km/h, så den verkliga sträckan är oftast längre.",
       osm: "Vissa platser: © OpenStreetMap-bidragsgivare",
       fromMuseum: "Planera en museidag",
       openOn: (hours: string) => `Öppet ${hours}`,
       closedOn: "Stängt den här dagen",
+      unavailable:
+        "Alla valda utställningar är inte tillgängliga i den här staden den dagen.",
       closedStops: "Stängt den valda dagen, så vi lämnade dem utanför rutten:",
       tooLate: (close: string) => `Hinns inte: museet stänger kl. ${close}`,
       cutShort: (close: string) => `Museet stänger kl. ${close}`,
     },
     detail: {
+      visitInfo: "Besöksinformation",
+      planWith: "Planera ett besök",
       breadcrumb: "Sökväg",
       exhibitions: "Utställningar",
       categories: "Ämnen",
@@ -298,6 +306,7 @@ export const t = {
       saveVisit: "Spara",
       saving: "Sparar…",
       visitSaved: "Besöksuppgifterna sparade.",
+      statusError: "Det gick inte att spara markeringen.",
       visitSaveError: "Besöksuppgifterna kunde inte sparas.",
       clearVisitConfirm: "Ta bort besöksdagen och anteckningen?",
       clearVisitsConfirm: (count: number) =>
@@ -374,7 +383,6 @@ export const t = {
       noneInRadius: "Det finns inga museer inom det här avståndet.",
       opensToday: (time: string) => `i dag kl. ${time}`,
       opensOn: (weekday: string, time: string) => `${weekday} kl. ${time}`,
-      straightLine: "Gångtiderna är fågelvägen.",
       changeLocation: "Byt plats",
     },
     museums: {
@@ -426,7 +434,28 @@ export const t = {
         "hidden-newest": "Senast dold",
       },
       ended: "Avslutade",
+      savedDay: {
+        saturday: "Nästa lördag",
+        pickDate: "Välj i dag eller ett senare datum.",
+        matches: (n: number) =>
+          n === 1
+            ? "1 utställning från din lista"
+            : `${n} utställningar från din lista`,
+        closed: (n: number) =>
+          `Antal som utgår för att museet är stängt: ${n}.`,
+        limit: (max: number) =>
+          `Vi valde de första ${max} på listan. Du kan byta dem i planeraren.`,
+        addMore: "Byt dag eller lägg till utställningar i planeraren.",
+        choose: "Välj fler",
+        route: "Visa rutten",
+      },
       emptyInterested: "Inga intressanta utställningar än.",
+      saveHint:
+        "Spara en utställning med hjärtat och planera en museidag från din lista.",
+      visitHint:
+        "Hitta en utställning och välj Besökt. Du kan lägga till besöksdag och en anteckning.",
+      findVisited: "Hitta en utställning du besökt",
+      seePassport: "Visa ditt museipass",
       emptyVisited: "Inga besökta utställningar än.",
       emptyHidden: "Inga dolda utställningar.",
       calendarPrompt: "Slutdatumen i din kalender →",
@@ -523,7 +552,7 @@ export const t = {
         body: "Välj utställningar och få en promenadrutt.",
       },
       nearby: {
-        title: "Öppet nära dig",
+        title: "Museer i närheten",
         body: "Museer på gångavstånd just nu.",
       },
     },

@@ -1,3 +1,4 @@
+import { devSignIn, uniqueEmail } from "./dev-sign-in";
 import { expect, test } from "./fixtures";
 import { t } from "../src/i18n/fi";
 
@@ -18,4 +19,95 @@ test("anonymous feed renders every rail", async ({ page, assertPageClean }) => {
   }
 
   assertPageClean();
+});
+
+test("poster controls wrap and link to the exhibition on screen", async ({
+  page,
+}) => {
+  await page.goto("/feed");
+  const home = t.pages.home;
+  const poster = page.getByRole("region", { name: home.featured });
+  const open = poster.getByRole("link", { name: home.openExhibition });
+  const first = await open.getAttribute("href");
+  const steps = poster.getByRole("button", { pressed: false });
+  await expect(steps.first()).toBeVisible();
+  const next = poster.getByRole("button", { name: home.nextExhibition });
+  const previous = poster.getByRole("button", {
+    name: home.previousExhibition,
+  });
+  await previous.click();
+  await expect(open).not.toHaveAttribute("href", first!);
+  await next.click();
+  await expect(open).toHaveAttribute("href", first!);
+  await next.press("ArrowRight");
+  await expect(open).not.toHaveAttribute("href", first!);
+  await steps.first().click();
+  await expect(open).toHaveAttribute("href", first!);
+  await next.click();
+  const selected = await poster
+    .getByRole("button", { pressed: true })
+    .getAttribute("aria-label");
+  await expect(
+    poster.getByRole("heading", { name: selected!, exact: true }),
+  ).toBeVisible();
+  await open.click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: selected!, exact: true }),
+  ).toBeVisible();
+});
+
+test("swiping the poster changes the sign-in return destination", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const home = t.pages.home;
+  const poster = page.getByRole("region", { name: home.featured });
+  const open = poster.getByRole("link", { name: home.openExhibition });
+  const first = await open.getAttribute("href");
+  await page.waitForLoadState("networkidle");
+  await poster.evaluate((target) => {
+    const touch = (clientX: number) =>
+      new Touch({ identifier: 1, target, clientX, clientY: 120 });
+    target.dispatchEvent(
+      new TouchEvent("touchstart", { bubbles: true, touches: [touch(300)] }),
+    );
+    target.dispatchEvent(
+      new TouchEvent("touchend", {
+        bubbles: true,
+        changedTouches: [touch(40)],
+      }),
+    );
+  });
+  await expect(open).not.toHaveAttribute("href", first!);
+  const destination = await open.getAttribute("href");
+  await poster
+    .getByRole("link", { name: new RegExp(home.signInToSave) })
+    .click();
+  await expect(page).toHaveURL(
+    (url) =>
+      url.pathname === "/sign-in" &&
+      url.searchParams.get("callbackUrl") === destination,
+  );
+});
+
+test("a saved poster stays marked when returning to the feed", async ({
+  page,
+}) => {
+  await devSignIn(page, uniqueEmail("saved-poster"), "/feed");
+  const poster = page.getByRole("region", { name: t.pages.home.featured });
+  const heart = poster.getByRole("button", {
+    name: new RegExp(t.ui.status.interested),
+  });
+  await expect(heart).toHaveAttribute("aria-pressed", "false");
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url().includes("userExhibition.setStatus") && response.ok(),
+    ),
+    heart.click(),
+  ]);
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(heart).toHaveAttribute("aria-pressed", "true");
 });

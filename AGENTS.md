@@ -8,7 +8,7 @@ the README covers setup and scripts. Read `docs/design.md` before any UI work.
 
 - **Language:** code, routes, file names and identifiers in English; every user-visible string
   in Finnish, from `src/i18n/fi.ts`. Slugs come from Finnish titles (they're data).
-- **Design:** "Aikakauslehti" per `docs/design.md`: tokens only (no raw colours), the spacing
+- **Design:** "Juliste" per `docs/design.md`: tokens only (no raw colours), the spacing
   steps and `btn` utilities it defines, existing components (`Section`, `Rail`, `ExhibitionCard`,
   `ExhibitionRow`). Rails keep cards aligned: every card in a rail has equal height and
   equal title/TimeBar positions.

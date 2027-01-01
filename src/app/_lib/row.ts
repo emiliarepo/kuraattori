@@ -105,7 +105,6 @@ export function tripToRowView(
   };
 }
 
-/** `recommendation.forYou` doesn't join categories or user state (ineligible exhibitions are excluded already). */
 export function forYouToRowView(
   item: RouterOutputs["recommendation"]["forYou"][number],
   today: string,
@@ -125,7 +124,7 @@ export function forYouToRowView(
     ),
     categories: [],
     timeBar: timeBarProps(item.exhibition, today, i18n),
-    status: null,
+    status: item.status,
     whyLabel: item.reasons.length > 0 ? item.reasons.join(" · ") : null,
     visits: [],
     rating: null,

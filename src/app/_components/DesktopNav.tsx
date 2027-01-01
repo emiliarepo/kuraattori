@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { Icon } from "~/app/_components/Icon";
 import { isNavItemActive, NAV_ITEMS } from "~/app/_components/nav";
 import { useI18n } from "~/i18n/client";
 
@@ -15,7 +16,10 @@ export function DesktopNav({
   const pathname = usePathname();
 
   return (
-    <nav aria-label={t.ui.nav.main} className="hidden gap-6 sm:flex">
+    <nav
+      aria-label={t.ui.nav.main}
+      className="ml-auto hidden shrink-0 gap-[clamp(0.625rem,1.8vw,1.75rem)] text-[clamp(0.8125rem,1.15vw,1.125rem)] font-bold sm:flex"
+    >
       {NAV_ITEMS.map((item) => {
         const active = isNavItemActive(item.href, pathname);
         const showDot = item.key === "mine" && omatEndingSoonCount > 0;
@@ -27,16 +31,21 @@ export function DesktopNav({
             aria-label={
               showDot ? t.ui.nav.omatEndingSoon(omatEndingSoonCount) : undefined
             }
-            className={`text-kicker hover:text-signal transition-colors duration-150 ${
-              active ? "text-signal" : ""
+            className={`flex min-h-11 items-center gap-1 border-b-2 hover:underline ${
+              active ? "border-orange" : "border-transparent"
             }`}
           >
+            {item.key === "mine" && (
+              <Icon name="heart" className="hidden size-5 lg:block" />
+            )}
             {t.ui.nav[item.key]}
             {showDot && (
               <span
                 aria-hidden="true"
-                className="bg-signal ml-1 inline-block h-1.5 w-1.5 rounded-full align-middle"
-              />
+                className="inline-grid size-5 place-content-center rounded-full border text-xs"
+              >
+                {omatEndingSoonCount}
+              </span>
             )}
           </Link>
         );

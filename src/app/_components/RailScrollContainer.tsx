@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { Icon } from "~/app/_components/Icon";
 import { useI18n } from "~/i18n/client";
 
 /**
@@ -67,7 +68,7 @@ export function RailScrollContainer({
   }
 
   const button =
-    "border-rule bg-bg/90 hover:bg-surface text-fg absolute top-[8.25rem] z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border font-sans text-xl disabled:pointer-events-none disabled:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:flex";
+    "border-rule bg-bg hover:bg-orange hover:text-ink text-fg absolute top-[min(21vw,11rem)] sm:top-[min(11vw,11rem)] z-10 rounded-full hidden h-11 w-11 -translate-y-1/2 items-center justify-center border font-sans text-xl disabled:pointer-events-none disabled:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:flex";
 
   return (
     <div className="relative">
@@ -78,7 +79,7 @@ export function RailScrollContainer({
         onClick={() => scrollByPage(-1)}
         className={`${button} -left-2 sm:-left-4`}
       >
-        <span aria-hidden>‹</span>
+        <Icon name="arrow" className="size-5 rotate-180" />
       </button>
       <ul ref={ref} aria-label={title} className={className}>
         {children}
@@ -90,7 +91,7 @@ export function RailScrollContainer({
         onClick={() => scrollByPage(1)}
         className={`${button} -right-2 sm:-right-4`}
       >
-        <span aria-hidden>›</span>
+        <Icon name="arrow" />
       </button>
     </div>
   );

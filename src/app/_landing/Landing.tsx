@@ -1,14 +1,11 @@
 import Link from "next/link";
 
 import { ExhibitionCard } from "~/app/_components/ExhibitionCard";
-import { SECTION_LIMIT } from "~/app/_components/HomeFeed";
-import { ImageFallback } from "~/app/_components/ImageFallback";
 import { Stamp } from "~/app/_components/Stamp";
-import { toRowView } from "~/app/_lib/row";
+import { toRowView, type ExhibitionWithDetails } from "~/app/_lib/row";
 import { Actions } from "~/app/_landing/Actions";
 import { ForYouDemo } from "~/app/_landing/ForYouDemo";
 import { Reveal } from "~/app/_landing/Reveal";
-import { todayInHelsinki } from "~/domain/dates";
 import {
   postmarkDate,
   progressBar,
@@ -16,8 +13,6 @@ import {
   stampLook,
 } from "~/domain/passport";
 import { getI18n } from "~/i18n/server";
-import { getActiveRegions } from "~/server/regions-preference";
-import { api } from "~/trpc/server";
 
 const SHARE_EXAMPLE = {
   stamped: 38,
@@ -29,29 +24,23 @@ const SHARE_EXAMPLE = {
   ],
 };
 
-export async function Landing() {
+export async function Landing({
+  freshest,
+  endingSoon,
+  today,
+}: {
+  freshest: readonly ExhibitionWithDetails[];
+  endingSoon: readonly ExhibitionWithDetails[];
+  today: string;
+}) {
   const i18n = await getI18n();
   const { t } = i18n;
-  const today = todayInHelsinki();
-  const activeRegions = await getActiveRegions();
-  const emptyList = { items: [], nextCursor: null };
-  const [endingSoon, freshest] = await Promise.all([
-    api.exhibition
-      .list({
-        regions: [...activeRegions],
-        state: "current",
-        endingWithinDays: 14,
-        limit: SECTION_LIMIT,
-      })
-      .catch(() => emptyList),
-    api.exhibition
-      .new({ regions: [...activeRegions], limit: SECTION_LIMIT })
-      .catch(() => []),
-  ]);
-
-  type Item = (typeof freshest)[number];
-  const all: Item[] = [...freshest, ...endingSoon.items];
-  const withReason = (item: Item) => {
+  const all = [
+    ...new Map(
+      [...freshest, ...endingSoon].map((item) => [item.id, item]),
+    ).values(),
+  ];
+  const withReason = (item: ExhibitionWithDetails) => {
     const row = toRowView(item, today, i18n);
     const place = item.museum.region
       ? t.regionName(item.museum.region)
@@ -65,10 +54,9 @@ export async function Landing() {
     };
   };
 
-  const [heroItem, ...rest] = all.filter((item) => item.categories.length);
-  const hero = heroItem && withReason(heroItem);
-  const picks = rest
-    .filter((item) => item.id !== heroItem?.id)
+  const picks = all
+    .slice(1)
+    .filter((item) => item.categories.length)
     .slice(0, 2)
     .map(withReason);
   const interestNames = [
@@ -76,8 +64,8 @@ export async function Landing() {
   ].slice(0, 2);
 
   const reminderItem =
-    endingSoon.items.find((item) => item.endDate && item.endDate > today) ??
-    endingSoon.items[0];
+    endingSoon.find((item) => item.endDate && item.endDate > today) ??
+    endingSoon[0];
   const reminder = reminderItem && toRowView(reminderItem, today, i18n);
 
   const year = Number(today.slice(0, 4));
@@ -106,7 +94,6 @@ export async function Landing() {
         },
       };
     });
-  const [heroStamp] = stamps;
   const shareText = [
     t.pages.my.passport.shareText.headline(
       year,
@@ -122,60 +109,15 @@ export async function Landing() {
   ].join("\n");
 
   return (
-    <div className="pt-10 sm:pt-12">
-      <section className="grid items-center gap-8 sm:grid-cols-[3fr_2fr] sm:gap-12">
-        <div
-          className="landing-rise flex flex-col items-center gap-4 text-center sm:items-start sm:gap-6 sm:text-left"
-          style={{ "--i": 1 } as React.CSSProperties}
-        >
-          <h2 className="text-headline text-4xl sm:text-[3.5rem]">
+    <>
+      <section className="bg-cobalt text-cream -mx-(--gutter) mt-10 flex flex-col items-start justify-between gap-6 px-(--gutter) py-10 lg:flex-row lg:items-center">
+        <div className="max-w-2xl">
+          <h2 className="text-headline text-4xl sm:text-6xl">
             {t.landing.hero}
           </h2>
-          <p className="text-muted max-w-md text-lg leading-snug">
-            {t.landing.pitch}
-          </p>
-          <Actions t={t} />
+          <p className="mt-3 font-serif text-xl italic">{t.landing.pitch}</p>
         </div>
-
-        {hero && (
-          <div
-            className="landing-rise relative mx-auto w-full max-w-sm sm:max-w-md"
-            style={{ "--i": 2 } as React.CSSProperties}
-          >
-            <Link href={hero.href} className="group block">
-              <ImageFallback
-                sources={hero.imageSources}
-                alt={hero.imageAlt}
-                title={hero.title.text}
-                aspectRatio="3 / 2"
-                priority
-              />
-              <p className="mt-3 flex flex-col gap-1 pr-24">
-                <span className="text-kicker text-signal truncate">
-                  {t.pages.home.forYou} · {hero.whyLabel}
-                </span>
-                <span
-                  lang={hero.title.lang}
-                  className="text-headline text-2xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
-                >
-                  {hero.title.text}
-                </span>
-                <span className="text-muted text-sm italic">
-                  {hero.museum.text}
-                  {hero.city && `, ${hero.city}`}
-                </span>
-              </p>
-            </Link>
-            {heroStamp && (
-              <div
-                className="absolute right-2 bottom-4 w-20 sm:-right-4 sm:w-24"
-                style={{ rotate: `${heroStamp.rotation + 6}deg` }}
-              >
-                <Stamp {...heroStamp} />
-              </div>
-            )}
-          </div>
-        )}
+        <Actions t={t} inverse />
       </section>
 
       <Feature copy={t.landing.forYou}>
@@ -293,7 +235,7 @@ export async function Landing() {
         <p className="text-headline text-3xl sm:text-5xl">{t.landing.end}</p>
         <Actions t={t} />
       </Reveal>
-    </div>
+    </>
   );
 }
 

@@ -25,9 +25,7 @@ export default async function ForYouPage() {
     .catch(() => []);
   return (
     <div className="py-8">
-      <h1 className="text-headline mb-6 text-4xl sm:text-5xl">
-        {t.pages.home.forYou}
-      </h1>
+      <h1 className="page-title mb-6">{t.pages.home.forYou}</h1>
       <ExhibitionList
         items={items.map((item) => forYouToRowView(item, today, i18n))}
         emptyMessage={t.pages.browse.empty}

@@ -167,6 +167,11 @@ export const t = {
       my: "Kirjaudu sisään nähdäksesi omat näyttelysi.",
     },
     home: {
+      featured: "Näyttelypoiminnat",
+      openExhibition: "Näyttelyyn",
+      previousExhibition: "Edellinen näyttely",
+      nextExhibition: "Seuraava näyttely",
+      signInToSave: "Kirjaudu ja merkitse kiinnostavaksi",
       thisWeeksEdition: "Tämän viikon numero",
       thisWeeksEditionHint: "Viikon näyttelyt koottuna sunnuntaisin",
       endingSoon: "Päättyy pian",
@@ -249,6 +254,7 @@ export const t = {
       intro:
         "Valitse kaupunki ja päivä, sitten 2–6 näyttelyä. Järjestämme ne kävelyreitiksi.",
       city: "Kaupunki",
+      changeDay: "Vaihda kaupunkia tai päivää",
       chooseCity: "Valitse kaupunki",
       date: "Päivä",
       show: "Näytä näyttelyt",
@@ -273,17 +279,19 @@ export const t = {
       startTime: "Aloitus",
       update: "Päivitä",
       edit: "Muuta valintoja",
-      straightLine:
-        "Kävelyajat on laskettu linnuntietä 5 km/h vauhdilla, joten todellinen matka on yleensä pidempi.",
       osm: "Osa sijainneista: © OpenStreetMap-tekijät",
       fromMuseum: "Suunnittele museopäivä",
       openOn: (hours: string) => `Avoinna ${hours}`,
       closedOn: "Suljettu tänä päivänä",
+      unavailable:
+        "Kaikki valitut näyttelyt eivät ole saatavilla tässä kaupungissa tänä päivänä.",
       closedStops: "Suljettu valittuna päivänä, joten jätimme pois reitiltä:",
       tooLate: (close: string) => `Ei ehdi: museo sulkeutuu klo ${close}`,
       cutShort: (close: string) => `Museo sulkeutuu klo ${close}`,
     },
     detail: {
+      visitInfo: "Käyntitiedot",
+      planWith: "Suunnittele käynti",
       breadcrumb: "Murupolku",
       exhibitions: "Näyttelyt",
       categories: "Aiheet",
@@ -300,6 +308,7 @@ export const t = {
       saveVisit: "Tallenna",
       saving: "Tallennetaan…",
       visitSaved: "Käyntitiedot tallennettu.",
+      statusError: "Merkinnän tallennus epäonnistui.",
       visitSaveError: "Käyntitietojen tallennus epäonnistui.",
       clearVisitConfirm: "Poistetaanko käyntipäivä ja muistiinpano?",
       clearVisitsConfirm: (count: number) =>
@@ -376,7 +385,6 @@ export const t = {
       noneInRadius: "Tällä etäisyydellä ei ole museoita.",
       opensToday: (time: string) => `tänään klo ${time}`,
       opensOn: (weekday: string, time: string) => `${weekday} klo ${time}`,
-      straightLine: "Kävelyajat ovat linnuntietä.",
       changeLocation: "Vaihda sijaintia",
     },
     museums: {
@@ -428,7 +436,30 @@ export const t = {
         "hidden-newest": "Piilotettu viimeksi",
       },
       ended: "Päättyneet",
+      savedDay: {
+        saturday: "Ensi lauantai",
+        pickDate: "Valitse tämä päivä tai myöhempi ajankohta.",
+        matches: (n: number) =>
+          n === 1
+            ? "1 näyttely omalta listalta"
+            : `${n} näyttelyä omalta listalta`,
+        closed: (n: number) =>
+          n === 1
+            ? "Yksi näyttely jää pois, sillä museo on suljettu."
+            : `Suljettujen museoiden näyttelyitä jää pois ${n}.`,
+        limit: (max: number) =>
+          `Valitsimme listan ensimmäiset ${max}. Voit vaihtaa niitä reitillä.`,
+        addMore: "Vaihda päivää tai lisää muita näyttelyitä suunnittelussa.",
+        choose: "Valitse lisää",
+        route: "Katso reitti",
+      },
       emptyInterested: "Ei kiinnostavia näyttelyitä vielä.",
+      saveHint:
+        "Tallenna näyttely sydämestä, niin voit suunnitella museopäivän omalta listaltasi.",
+      visitHint:
+        "Etsi näyttely ja valitse Käyty. Voit lisätä käyntipäivän ja muistiinpanon.",
+      findVisited: "Etsi käymäsi näyttely",
+      seePassport: "Katso museopassisi",
       emptyVisited: "Ei käytyjä näyttelyitä vielä.",
       emptyHidden: "Ei piilotettuja näyttelyitä.",
       calendarPrompt: "Päättymispäivät kalenteriisi →",
@@ -525,7 +556,7 @@ export const t = {
         body: "Valitse näyttelyt ja saat kävelyreitin.",
       },
       nearby: {
-        title: "Avoinna nyt lähelläsi",
+        title: "Lähimuseot",
         body: "Museot kävelymatkan päässä.",
       },
     },
@@ -560,8 +591,7 @@ export type Messages = Widen<typeof t>;
 
 export const companionText = {
   title: "Museokaveri",
-  intro:
-    "Etsi näyttely päivälle ja tarkista museon tavalliset aukioloajat. Juhlapyhät ja muut poikkeukset voivat muuttaa niitä.",
+  intro: "Etsi näyttely valitsemallesi päivälle.",
   query: "Kaupunki, museo tai näyttely",
   date: "Päivä",
   search: "Hae näyttelyitä",
@@ -569,7 +599,6 @@ export const companionText = {
   next: "Seuraavat näyttelyt",
   open: "Avoinna",
   closed: "Suljettu",
-  unknown: "Aukioloajat puuttuvat",
   free: "Vapaa pääsy",
   visit: "Kirjaa käynti",
   visitedOn: "Käyntipäivä",
