@@ -141,3 +141,68 @@ test("period shortcuts keep the search and reset pagination and closing dates", 
     page.getByRole("combobox", { name: t.pages.browse.endingWithin }),
   ).toHaveValue("");
 });
+
+test.describe("mobile live search", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("keeps the query through filters, back, clear and reset", async ({
+    page,
+  }) => {
+    await page.goto("/exhibitions?page=2");
+    const search = page.getByRole("searchbox", {
+      name: t.pages.browse.search,
+      exact: true,
+    });
+    await expect(search).toBeInViewport();
+    await search.fill("Kiasma");
+    await expect(page).toHaveURL("/exhibitions?q=Kiasma");
+    await expect(
+      page.getByRole("main").getByRole("listitem").first(),
+    ).toContainText("Kiasma");
+    const filters = page.getByRole("button", {
+      name: t.pages.browse.openFilters,
+    });
+    await filters.click();
+    const sheet = page.getByRole("dialog", { name: t.pages.browse.filters });
+    await sheet
+      .getByRole("combobox", { name: t.pages.browse.city })
+      .selectOption("Helsinki");
+    await sheet
+      .getByRole("button", { name: t.pages.browse.applyFilters })
+      .click();
+    await expect(page).toHaveURL("/exhibitions?q=Kiasma&city=Helsinki");
+    await search.clear();
+    await expect(page).toHaveURL("/exhibitions?city=Helsinki");
+    await page.goBack();
+    await expect(page).toHaveURL("/exhibitions?q=Kiasma");
+    await expect(search).toHaveValue("Kiasma");
+    await filters.click();
+    await sheet
+      .getByRole("button", { name: t.pages.browse.resetFilters })
+      .click();
+    await expect(page).toHaveURL("/exhibitions");
+    await expect(search).toHaveValue("");
+  });
+
+  test("a period shortcut includes pending text and cancels its delayed navigation", async ({
+    page,
+  }) => {
+    await page.goto("/exhibitions?city=Helsinki&page=2");
+    const search = page.getByRole("searchbox", {
+      name: t.pages.browse.search,
+      exact: true,
+    });
+    await search.fill("Kiasma");
+    await page
+      .getByRole("link", { name: t.pages.browse.stateUpcoming })
+      .click();
+    await expect(page).toHaveURL(
+      "/exhibitions?q=Kiasma&city=Helsinki&state=upcoming",
+    );
+    await page.waitForLoadState("networkidle");
+    await expect(
+      page.getByRole("link", { name: t.pages.browse.stateUpcoming }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(search).toHaveValue("Kiasma");
+  });
+});

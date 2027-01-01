@@ -1,7 +1,14 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  useEffect,
+  useOptimistic,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import {
   browseFiltersToParams,
@@ -11,18 +18,14 @@ import {
 } from "~/app/_lib/browse-filters";
 import { usePendingNavigation } from "~/app/_components/PendingNavigation";
 import { useBackToClose } from "~/app/_lib/use-back-to-close";
+import { Icon } from "~/app/_components/Icon";
+import { ENDING_SOON_DAYS } from "~/domain/urgency";
 import { useI18n } from "~/i18n/client";
 
 export type FilterOption = { id: number; label: string; lang?: "fi" };
 
-function toFormValue(value: FormDataEntryValue | null): string | undefined {
-  return typeof value === "string" ? value : undefined;
-}
-
-function toFormValueList(values: FormDataEntryValue[]): string {
-  return values
-    .filter((value): value is string => typeof value === "string")
-    .join(",");
+function toggleId(ids: readonly number[], id: number) {
+  return ids.includes(id) ? ids.filter((value) => value !== id) : [...ids, id];
 }
 
 function FilterFields({
@@ -31,7 +34,9 @@ function FilterFields({
   museums,
   categories,
   showMuseumCardFilter,
+  update,
 }: {
+  update: (patch: Partial<BrowseFilters>) => void;
   filters: BrowseFilters;
   cities: readonly string[];
   museums: readonly FilterOption[];
@@ -44,25 +49,15 @@ function FilterFields({
 
   return (
     <div className="flex flex-col gap-6 font-sans">
-      <label className="text-kicker flex flex-col gap-1.5">
-        {t.pages.browse.search}
-        <input
-          type="search"
-          name="q"
-          defaultValue={filters.search ?? ""}
-          placeholder={t.pages.browse.searchPlaceholder}
-          className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
-        />
-      </label>
-
-      <fieldset key={filters.state} className="flex flex-col gap-2">
+      <fieldset className="flex flex-col gap-2">
         <legend className="text-kicker mb-1">{t.pages.browse.state}</legend>
         <label className="flex min-h-11 shrink-0 items-center gap-2 text-sm sm:min-h-0">
           <input
             type="radio"
             name="state"
             value="current"
-            defaultChecked={filters.state === "current"}
+            checked={filters.state === "current"}
+            onChange={() => update({ state: "current" })}
             className="accent-signal h-4 w-4 flex-none"
           />
           {t.pages.browse.stateCurrent}
@@ -72,7 +67,8 @@ function FilterFields({
             type="radio"
             name="state"
             value="upcoming"
-            defaultChecked={filters.state === "upcoming"}
+            checked={filters.state === "upcoming"}
+            onChange={() => update({ state: "upcoming" })}
             className="accent-signal h-4 w-4 flex-none"
           />
           {t.pages.browse.stateUpcoming}
@@ -83,7 +79,8 @@ function FilterFields({
         {t.pages.browse.city}
         <select
           name="city"
-          defaultValue={filters.city ?? ""}
+          value={filters.city ?? ""}
+          onChange={(event) => update({ city: event.target.value || null })}
           className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
         >
           <option value="">{t.pages.browse.allCities}</option>
@@ -98,9 +95,11 @@ function FilterFields({
       <label className="text-kicker flex flex-col gap-1.5">
         {t.pages.browse.endingWithin}
         <select
-          key={filters.endingWithinDays}
           name="ending"
-          defaultValue={filters.endingWithinDays?.toString() ?? ""}
+          value={filters.endingWithinDays ?? ""}
+          onChange={(event) =>
+            update({ endingWithinDays: Number(event.target.value) || null })
+          }
           className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
         >
           <option value="">{t.pages.browse.endingWithinAny}</option>
@@ -118,7 +117,10 @@ function FilterFields({
             type="checkbox"
             name="card"
             value="1"
-            defaultChecked={filters.museumCardOnly}
+            checked={filters.museumCardOnly}
+            onChange={(event) =>
+              update({ museumCardOnly: event.target.checked })
+            }
             className="accent-signal h-4 w-4 flex-none"
           />
           {t.pages.browse.museumCardOnly}
@@ -150,7 +152,12 @@ function FilterFields({
                   type="checkbox"
                   name="museum"
                   value={museum.id}
-                  defaultChecked={filters.museumIds.includes(museum.id)}
+                  checked={filters.museumIds.includes(museum.id)}
+                  onChange={() =>
+                    update({
+                      museumIds: toggleId(filters.museumIds, museum.id),
+                    })
+                  }
                   className="accent-signal h-4 w-4 flex-none"
                 />
                 <span lang={museum.lang}>{museum.label}</span>
@@ -175,7 +182,12 @@ function FilterFields({
                   type="checkbox"
                   name="category"
                   value={category.id}
-                  defaultChecked={filters.categoryIds.includes(category.id)}
+                  checked={filters.categoryIds.includes(category.id)}
+                  onChange={() =>
+                    update({
+                      categoryIds: toggleId(filters.categoryIds, category.id),
+                    })
+                  }
                   className="accent-signal h-4 w-4 flex-none"
                 />
                 <span lang={category.lang}>{category.label}</span>
@@ -197,53 +209,56 @@ export function FilterSheet(props: {
 }) {
   const { t } = useI18n();
   const router = useRouter();
-  const pathname = usePathname();
+  const [filters, showFilters] = useOptimistic(props.filters);
+  const [draft, setDraft] = useState<string | null>(null);
+  const search = draft ?? filters.search ?? "";
   const { pending, start } = usePendingNavigation();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [formKey, setFormKey] = useState(0);
   const [sheetOpen, setSheetOpen] = useState(false);
   const releaseHistoryEntry = useBackToClose(sheetOpen, () =>
     dialogRef.current?.close(),
   );
 
-  const [formKey, setFormKey] = useState(0);
   const searchTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  function apply(next: BrowseFilters) {
+  useEffect(() => {
+    function discardDraft() {
+      clearTimeout(searchTimer.current);
+      setDraft(null);
+    }
+    window.addEventListener("popstate", discardDraft);
+    return () => {
+      clearTimeout(searchTimer.current);
+      window.removeEventListener("popstate", discardDraft);
+    };
+  }, []);
+
+  function href(next: BrowseFilters) {
     const query = browseFiltersToParams(next).toString();
-    const href = query ? `${pathname}?${query}` : pathname;
-    start(() => router.replace(href, { scroll: false }));
+    return query ? `/exhibitions?${query}` : "/exhibitions";
   }
 
-  function applyForm(form: HTMLFormElement) {
-    const data = new FormData(form);
-    apply(
-      parseBrowseFilters({
-        q: toFormValue(data.get("q")),
-        city: toFormValue(data.get("city")),
-        museum: toFormValueList(data.getAll("museum")),
-        category: toFormValueList(data.getAll("category")),
-        card: toFormValue(data.get("card")),
-        state: toFormValue(data.get("state")),
-        ending: toFormValue(data.get("ending")),
-      }),
-    );
-  }
-
-  // Every change applies at once; typing in the search box waits for a pause.
-  function handleChange(event: FormEvent<HTMLFormElement>) {
-    const target = event.target as HTMLInputElement;
-    if (!target.name) return;
-    const form = event.currentTarget;
+  function apply(next: BrowseFilters) {
     clearTimeout(searchTimer.current);
-    if (target.name === "q")
-      searchTimer.current = setTimeout(() => applyForm(form), 350);
-    else applyForm(form);
+    setDraft(null);
+    start(() => {
+      showFilters(next);
+      router.replace(href(next), { scroll: false });
+    });
+  }
+
+  function applySearch(value: string) {
+    update({ search: value.trim() || null });
+  }
+
+  function update(patch: Partial<BrowseFilters>) {
+    apply({ ...filters, search: search.trim() || null, page: 1, ...patch });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    clearTimeout(searchTimer.current);
-    applyForm(event.currentTarget);
+    update({});
     if (sheetOpen) {
       releaseHistoryEntry();
       dialogRef.current?.close();
@@ -251,72 +266,107 @@ export function FilterSheet(props: {
   }
 
   function handleReset() {
-    clearTimeout(searchTimer.current);
     setFormKey((key) => key + 1);
     apply(parseBrowseFilters({}));
   }
 
+  const periods = [
+    {
+      label: t.pages.browse.stateCurrent,
+      state: "current",
+      endingWithinDays: null,
+    },
+    {
+      label: t.pages.home.endingSoon,
+      state: "current",
+      endingWithinDays: ENDING_SOON_DAYS,
+    },
+    {
+      label: t.pages.browse.stateUpcoming,
+      state: "upcoming",
+      endingWithinDays: null,
+    },
+  ] as const;
+
   return (
     <>
-      <div className="hidden overscroll-contain sm:block sm:max-h-[calc(100dvh-3rem)] sm:overflow-y-auto sm:pr-3">
-        <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="text-headline text-3xl">{t.pages.browse.filters}</h2>
-          <span role="status" className="text-muted font-sans text-xs">
-            {pending ? t.ui.updating : ""}
-          </span>
-        </div>
-        <form
-          key={formKey}
-          onSubmit={handleSubmit}
-          onChange={handleChange}
-          className="flex flex-col gap-6"
-        >
-          <FilterFields {...props} />
-          <div className="flex flex-col gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              className="text-muted hover:text-fg py-1 font-sans text-sm underline underline-offset-4"
+      <nav
+        aria-label={t.pages.browse.state}
+        className="mb-4 flex flex-wrap gap-2 sm:col-span-2 sm:mb-8"
+      >
+        {periods.map(({ label, state, endingWithinDays }) => {
+          const active =
+            filters.state === state &&
+            filters.endingWithinDays === endingWithinDays;
+          const next = href({
+            ...filters,
+            search: search.trim() || null,
+            state,
+            endingWithinDays,
+            page: 1,
+          });
+          return (
+            <Link
+              key={label}
+              prefetch={false}
+              href={next}
+              onNavigate={() => {
+                clearTimeout(searchTimer.current);
+                setDraft(null);
+              }}
+              aria-current={active ? "page" : undefined}
+              className={`btn px-3 text-xs sm:px-5 sm:text-sm ${active ? "btn-primary" : "btn-secondary"}`}
             >
-              {t.pages.browse.resetFilters}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      <div className="sm:hidden">
-        <button
-          type="button"
-          onClick={() => {
-            dialogRef.current?.showModal();
-            setSheetOpen(true);
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <aside className="mb-6 min-w-0 sm:sticky sm:top-6 sm:mb-0 sm:max-h-[calc(100dvh-3rem)] sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
+        <form
+          role="search"
+          className="relative mb-3 sm:mb-6"
+          onSubmit={(event) => {
+            event.preventDefault();
+            applySearch(search);
           }}
-          className="btn btn-secondary w-full"
         >
-          {pending ? t.ui.updating : t.pages.browse.openFilters}
-        </button>
-        <dialog
-          ref={dialogRef}
-          aria-label={t.pages.browse.filters}
-          onClose={() => setSheetOpen(false)}
-          className="border-rule bg-bg text-fg fixed inset-x-0 bottom-0 m-0 max-h-[85vh] w-full max-w-none overflow-y-auto border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop:bg-black/40"
-        >
+          <Icon
+            name="search"
+            className="text-muted pointer-events-none absolute top-3 left-3 size-5"
+          />
+          <input
+            type="search"
+            name="q"
+            maxLength={200}
+            aria-label={t.pages.browse.search}
+            value={search}
+            onChange={(event) => {
+              const value = event.target.value;
+              clearTimeout(searchTimer.current);
+              setDraft(value);
+              if (!value) applySearch(value);
+              else
+                searchTimer.current = setTimeout(() => applySearch(value), 350);
+            }}
+            placeholder={t.pages.browse.searchPlaceholder}
+            className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border py-2 pr-3 pl-10 text-base"
+          />
+        </form>
+        <div className="hidden sm:block">
+          <div className="mb-4 flex items-baseline justify-between gap-3">
+            <h2 className="text-headline text-3xl">{t.pages.browse.filters}</h2>
+            <span role="status" className="text-muted font-sans text-xs">
+              {pending ? t.ui.updating : ""}
+            </span>
+          </div>
           <form
             key={formKey}
             onSubmit={handleSubmit}
-            onChange={handleChange}
             className="flex flex-col gap-6"
           >
-            <h2 className="text-headline text-3xl">{t.pages.browse.filters}</h2>
-            <FilterFields {...props} />
-            <div className="bg-bg border-rule-soft sticky bottom-0 -mx-4 flex flex-col gap-2 border-t px-4 pt-3">
-              <button
-                type="submit"
-                disabled={pending}
-                className="btn btn-primary"
-              >
-                {pending ? t.ui.updating : t.pages.browse.applyFilters}
-              </button>
+            <FilterFields {...props} filters={filters} update={update} />
+            <div className="flex flex-col gap-2">
               <button
                 type="button"
                 onClick={handleReset}
@@ -324,17 +374,63 @@ export function FilterSheet(props: {
               >
                 {t.pages.browse.resetFilters}
               </button>
-              <button
-                type="button"
-                onClick={() => dialogRef.current?.close()}
-                className="py-1 font-sans text-sm font-semibold underline underline-offset-4"
-              >
-                {t.pages.browse.closeFilters}
-              </button>
             </div>
           </form>
-        </dialog>
-      </div>
+        </div>
+
+        <div className="sm:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              dialogRef.current?.showModal();
+              setSheetOpen(true);
+            }}
+            className="btn btn-secondary w-full"
+          >
+            {pending ? t.ui.updating : t.pages.browse.openFilters}
+          </button>
+          <dialog
+            ref={dialogRef}
+            aria-label={t.pages.browse.filters}
+            onClose={() => setSheetOpen(false)}
+            className="border-rule bg-bg text-fg fixed inset-x-0 bottom-0 m-0 max-h-[85vh] w-full max-w-none overflow-y-auto border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop:bg-black/40"
+          >
+            <form
+              key={formKey}
+              onSubmit={handleSubmit}
+              className="flex flex-col gap-6"
+            >
+              <h2 className="text-headline text-3xl">
+                {t.pages.browse.filters}
+              </h2>
+              <FilterFields {...props} filters={filters} update={update} />
+              <div className="bg-bg border-rule-soft sticky bottom-0 -mx-4 flex flex-col gap-2 border-t px-4 pt-3">
+                <button
+                  type="submit"
+                  disabled={pending}
+                  className="btn btn-primary"
+                >
+                  {pending ? t.ui.updating : t.pages.browse.applyFilters}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="text-muted hover:text-fg py-1 font-sans text-sm underline underline-offset-4"
+                >
+                  {t.pages.browse.resetFilters}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => dialogRef.current?.close()}
+                  className="py-1 font-sans text-sm font-semibold underline underline-offset-4"
+                >
+                  {t.pages.browse.closeFilters}
+                </button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+      </aside>
     </>
   );
 }
