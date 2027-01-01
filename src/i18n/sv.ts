@@ -252,6 +252,7 @@ export const t = {
       intro:
         "Välj stad och dag, sedan 2–6 utställningar. Vi ordnar dem till en promenadrutt.",
       city: "Stad",
+      changeDay: "Byt stad eller datum",
       chooseCity: "Välj stad",
       date: "Dag",
       show: "Visa utställningar",

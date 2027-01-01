@@ -269,15 +269,27 @@ export default async function DayPage({
 
   return (
     <>
-      <p className="text-muted mb-6 max-w-prose">{t.pages.day.intro}</p>
-      {picker}
+      {chosen.length === 0 && (
+        <>
+          <p className="text-muted mb-6 max-w-prose">{t.pages.day.intro}</p>
+          {picker}
+        </>
+      )}
 
-      <h2 className="text-headline mb-6 text-3xl">
+      <h2 className={`text-headline text-3xl ${chosen.length ? "" : "mb-6"}`}>
         {city}
         <span className="text-muted ml-3 font-serif text-xl italic">
           {formatWeekdayDate(date, locale)}
         </span>
       </h2>
+      {chosen.length > 0 && (
+        <details key={`${city}|${date}`} className="mt-1">
+          <summary className="w-fit cursor-pointer py-3 text-sm font-semibold underline underline-offset-4">
+            {t.pages.day.changeDay}
+          </summary>
+          {picker}
+        </details>
+      )}
 
       {chosen.length < plan.ids.length && (
         <p role="status" className="text-signal mb-4 text-sm">

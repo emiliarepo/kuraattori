@@ -254,6 +254,7 @@ export const t = {
       intro:
         "Valitse kaupunki ja päivä, sitten 2–6 näyttelyä. Järjestämme ne kävelyreitiksi.",
       city: "Kaupunki",
+      changeDay: "Vaihda kaupunkia tai päivää",
       chooseCity: "Valitse kaupunki",
       date: "Päivä",
       show: "Näytä näyttelyt",

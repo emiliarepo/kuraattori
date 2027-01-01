@@ -252,6 +252,7 @@ export const t = {
       intro:
         "Choose a city and a day, then 2–6 exhibitions. We'll arrange them into a walking route.",
       city: "City",
+      changeDay: "Change city or date",
       chooseCity: "Choose a city",
       date: "Day",
       show: "Show exhibitions",

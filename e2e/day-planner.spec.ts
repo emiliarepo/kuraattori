@@ -99,6 +99,13 @@ test("saved exhibitions open as editable stops without saving a trip", async ({
       url.searchParams.get("ids")?.split(",").length === 2,
   );
   const route = page.getByRole("region", { name: t.pages.day.itinerary });
+  await expect(route.getByRole("listitem").first()).toBeInViewport();
+  const editDay = page.getByText(t.pages.day.changeDay, { exact: true });
+  await editDay.click();
+  await expect(
+    page.getByRole("combobox", { name: t.pages.day.city }),
+  ).toHaveValue("Helsinki");
+  await editDay.click();
   await expect(route).toContainText("Edith Karlson");
   await expect(route).toContainText("Intervallum");
   await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(2);
