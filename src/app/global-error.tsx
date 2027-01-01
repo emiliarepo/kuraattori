@@ -1,7 +1,8 @@
 "use client";
 
 import "~/styles/globals.css";
-import { Inter, Newsreader } from "next/font/google";
+import { Wordmark } from "~/app/_components/Wordmark";
+import { fonts } from "~/app/fonts";
 
 import { useState } from "react";
 
@@ -15,18 +16,6 @@ import { LOCALE_COOKIE, resolveLocale } from "~/i18n/locales";
  * `RootLayout` does. The locale comes from the cookie alone, for the same
  * reason.
  */
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
-
 export default function GlobalError({
   reset,
 }: {
@@ -47,12 +36,10 @@ export default function GlobalError({
     ),
   );
   return (
-    <html lang={locale} className={`${newsreader.variable} ${inter.variable}`}>
+    <html lang={locale} className={fonts}>
       <body className="bg-bg text-fg">
-        <header className="mx-auto max-w-5xl px-4 pt-4 pb-2 text-center sm:px-6 sm:pt-7">
-          <span className="font-serif text-[2rem] leading-none tracking-tight italic sm:text-5xl">
-            {t.app.name}
-          </span>
+        <header className="masthead">
+          <Wordmark name={t.app.name} />
         </header>
         <main className="mx-auto flex max-w-5xl flex-col items-start gap-4 px-4 py-8 sm:px-6">
           <h1 className="text-headline text-4xl sm:text-5xl">

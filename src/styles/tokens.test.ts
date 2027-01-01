@@ -50,3 +50,15 @@ describe.each([
     );
   });
 });
+
+describe("poster tokens", () => {
+  const tokens = parseTokens(css.slice(0, darkStart));
+  it.each([
+    ["cream", "cobalt"],
+    ["ink", "orange"],
+  ])("%s on %s meets WCAG AA", (text, background) => {
+    expect(contrast(tokens[text]!, tokens[background]!)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+  });
+});

@@ -1,7 +1,7 @@
 import "~/styles/globals.css";
 
 import { type Metadata, type Viewport } from "next";
-import { Inter, Newsreader } from "next/font/google";
+import { fonts } from "~/app/fonts";
 
 import { AppShell } from "~/app/_components/AppShell";
 import { ServiceWorkerRegistration } from "~/app/_components/ServiceWorkerRegistration";
@@ -35,30 +35,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f1e7" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1612" },
-  ],
+  themeColor: "#2332e8",
 };
-
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-newsreader",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
 
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const { locale } = await getI18n();
   return (
-    <html lang={locale} className={`${newsreader.variable} ${inter.variable}`}>
+    <html lang={locale} className={fonts}>
       <body className="bg-bg text-fg">
         <TRPCReactProvider>
           <I18nProvider locale={locale}>

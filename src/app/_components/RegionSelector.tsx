@@ -87,7 +87,7 @@ export function RegionSelector({
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
         title={selected.length > 1 ? selected.join(", ") : summary}
-        className="hover:text-signal -my-3.5 flex min-h-11 max-w-56 items-center gap-1 font-sans text-xs font-semibold"
+        className="flex min-h-11 max-w-full items-center gap-1 font-sans text-xs font-semibold hover:underline"
       >
         <span className="truncate">{pending ? t.ui.updating : summary}</span>
         <span aria-hidden>▾</span>
@@ -98,7 +98,7 @@ export function RegionSelector({
             type="button"
             aria-label={t.pages.browse.closeFilters}
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-10 sm:hidden"
+            className="fixed inset-0 z-30 sm:hidden"
           />
           <div
             id={panelId}
@@ -107,7 +107,7 @@ export function RegionSelector({
             onKeyDown={(event) => {
               if (event.key === "Escape") setOpen(false);
             }}
-            className="border-rule bg-bg fixed inset-x-0 bottom-0 z-20 flex max-h-[85dvh] flex-col border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:absolute sm:top-full sm:right-0 sm:bottom-auto sm:left-auto sm:mt-2 sm:max-h-[70vh] sm:w-64 sm:border sm:pb-4"
+            className="border-rule bg-bg text-fg fixed inset-x-0 bottom-0 z-40 flex max-h-[85dvh] flex-col border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:absolute sm:top-full sm:right-0 sm:bottom-auto sm:left-auto sm:mt-2 sm:max-h-[70vh] sm:w-64 sm:border sm:pb-4"
           >
             <p className="text-headline mb-3 text-xl">
               {t.ui.region.sheetTitle}

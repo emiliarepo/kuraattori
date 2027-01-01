@@ -24,9 +24,9 @@ export function UserMenu({
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="hover:text-signal -my-3 flex min-h-11 items-center gap-1 font-sans text-[0.8125rem]"
+        className="flex min-h-11 max-w-full items-center gap-1 font-sans text-[0.8125rem] hover:underline"
       >
-        {label}
+        <span className="truncate">{label}</span>
         <span aria-hidden>▾</span>
       </button>
       {open && (
@@ -41,7 +41,7 @@ export function UserMenu({
             id={panelId}
             role="dialog"
             aria-label={label}
-            className="border-rule bg-bg absolute top-full right-0 z-20 w-48 border p-3 font-sans"
+            className="border-rule bg-bg text-fg absolute top-full right-0 z-20 w-48 border p-3 font-sans"
           >
             <Link
               href="/settings"
