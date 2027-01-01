@@ -326,6 +326,7 @@ export const userExhibitions = createTable(
       .notNull()
       .references(() => exhibitions.id),
     status: d.text({ enum: ["interested", "visited", "hidden"] }).notNull(),
+    // Drop these columns and the compatibility triggers together after the Worker rollout.
     visitedAt: d.integer({ mode: "timestamp" }),
     note: d.text(),
     rating: d.text({ enum: ["up", "down"] }),
@@ -338,6 +339,37 @@ export const userExhibitions = createTable(
   (t) => [
     primaryKey({ columns: [t.userId, t.exhibitionId] }),
     index("user_exhibition_status_idx").on(t.userId, t.status),
+  ],
+);
+
+/** One row per day a user saw a visited exhibition; exists only while the status is visited. */
+export const userExhibitionVisits = createTable(
+  "user_exhibition_visit",
+  (d) => ({
+    id: d.integer().primaryKey({ autoIncrement: true }),
+    userId: d
+      .text({ length: 255 })
+      .notNull()
+      .references(() => users.id),
+    exhibitionId: d
+      .integer()
+      .notNull()
+      .references(() => exhibitions.id),
+    /** ISO date in Europe/Helsinki. */
+    visitedOn: d.text().notNull(),
+    note: d.text(),
+    createdAt: d
+      .integer({ mode: "timestamp" })
+      .default(sql`(unixepoch())`)
+      .notNull(),
+    updatedAt: d.integer({ mode: "timestamp" }).$onUpdate(() => new Date()),
+  }),
+  (t) => [
+    unique("user_exhibition_visit_day_idx").on(
+      t.userId,
+      t.exhibitionId,
+      t.visitedOn,
+    ),
   ],
 );
 

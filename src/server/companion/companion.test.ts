@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
@@ -87,9 +88,13 @@ beforeEach(async () => {
     userId: "other",
     exhibitionId: 2,
     status: "visited",
-    note: "private",
     rating: "down",
-    visitedAt: new Date(),
+  });
+  await db.insert(schema.userExhibitionVisits).values({
+    userId: "other",
+    exhibitionId: 2,
+    visitedOn: today,
+    note: "private",
   });
 });
 afterEach(() => {
@@ -156,7 +161,7 @@ it("checks every write permission and rejects out-of-range dates", async () => {
   ).toBe(400);
 });
 
-it("records yesterday once, keeps notes and ratings and compares the museum to that day", async () => {
+it("records each day once, keeps notes and ratings and compares the museum to the latest visit", async () => {
   const watch = { action: "watch", exhibitionId: 1, interested: true };
   const visit = { action: "visit", exhibitionId: 1, visitedOn: yesterday };
   for (const body of [watch, watch, { ...visit, rating: "up" }])
@@ -166,11 +171,22 @@ it("records yesterday once, keeps notes and ratings and compares the museum to t
   }
   expect((await call({ ...visit, note: "  secret  " })).status).toBe(200);
   expect(await (await call(visit)).json()).toMatchObject({
-    result: { rating: "up" },
+    result: { rating: "up", visits: [yesterday] },
   });
-  expect((await call({ ...visit, visitedOn: today })).status).toBe(409);
   expect((await call(watch)).status).toBe(409);
   await call({ ...watch, interested: false });
+  expect(
+    await (await call({ action: "museum", museumId: 1 })).json(),
+  ).toMatchObject({
+    result: {
+      lastVisit: yesterday,
+      items: [{ openedSince: true }, { openedSince: false }],
+    },
+  });
+
+  expect(
+    await (await call({ ...visit, visitedOn: today })).json(),
+  ).toMatchObject({ result: { rating: "up", visits: [today, yesterday] } });
   const read = await (await call({ action: "history" })).json();
   expect(read).toEqual({
     today,
@@ -178,7 +194,8 @@ it("records yesterday once, keeps notes and ratings and compares the museum to t
       items: [
         expect.objectContaining({
           rating: "up",
-          visitedOn: yesterday,
+          visitedOn: today,
+          visits: [today, yesterday],
           categories: ["Taide"],
         }),
       ],
@@ -188,15 +205,24 @@ it("records yesterday once, keeps notes and ratings and compares the museum to t
   expect(JSON.stringify(read)).not.toContain("secret");
   expect(
     await db
-      .select({ note: schema.userExhibitions.note })
-      .from(schema.userExhibitions),
-  ).toContainEqual({ note: "secret" });
+      .select({
+        visitedOn: schema.userExhibitionVisits.visitedOn,
+        note: schema.userExhibitionVisits.note,
+      })
+      .from(schema.userExhibitionVisits)
+      .where(eq(schema.userExhibitionVisits.userId, "me")),
+  ).toEqual(
+    expect.arrayContaining([
+      { visitedOn: yesterday, note: "secret" },
+      { visitedOn: today, note: null },
+    ]),
+  );
   expect(
     await (await call({ action: "museum", museumId: 1 })).json(),
   ).toMatchObject({
     result: {
-      lastVisit: yesterday,
-      items: [{ openedSince: true }, { openedSince: false }],
+      lastVisit: today,
+      items: [{ openedSince: false }, { openedSince: false }],
     },
   });
 });
@@ -292,6 +318,13 @@ it("routes Sites MCP tools through the authenticated API without accepting a for
       exhibitionId: 1,
       status: "visited",
       rating: "up",
+    }),
+  );
+  expect(await db.select().from(schema.userExhibitionVisits)).toContainEqual(
+    expect.objectContaining({
+      userId: "me",
+      exhibitionId: 1,
+      visitedOn: today,
       note: "Valo oli upea.",
     }),
   );

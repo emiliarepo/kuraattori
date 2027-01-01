@@ -47,7 +47,7 @@ const tools = [
   ),
   tool(
     "history",
-    "Hae käynnit, arviot ja aiheet uusimmasta alkaen. Jatka nextOffset-arvolla.",
+    "Hae käydyt näyttelyt, arviot ja aiheet viimeisimmästä käynnistä alkaen. visits listaa kaikki käyntipäivät uusimmasta alkaen. Jatka nextOffset-arvolla.",
     { offset },
   ),
   tool(
@@ -75,7 +75,7 @@ const tools = [
   ),
   tool(
     "visit",
-    "Kirjaa käynti vain pyynnöstä. Varmista näyttely, museo ja päivä. Tallenna peukkuarvio ja muistiinpano samalla kertaa käyttäjän pyynnöstä. Uusi muistiinpano korvaa aiemman. Jätä kenttä pois säilyttääksesi vanhan arvon.",
+    "Kirjaa käynti vain pyynnöstä. Varmista näyttely, museo ja päivä. Tallenna peukkuarvio ja muistiinpano samalla kertaa käyttäjän pyynnöstä. Uusi päivä lisää käynnin. Uusi muistiinpano korvaa saman päivän aiemman muistiinpanon. Jätä kenttä pois säilyttääksesi vanhan arvon.",
     {
       exhibitionId: id,
       visitedOn: day,

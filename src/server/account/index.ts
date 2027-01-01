@@ -8,6 +8,7 @@ import {
   pushSubscriptions,
   savedTrips,
   sessions,
+  userExhibitionVisits,
   userExhibitions,
   userFollowedMuseums,
   userInterests,
@@ -24,6 +25,7 @@ export async function exportUserData(db: Db, userId: string) {
     regions,
     followedMuseums,
     exhibitions,
+    visits,
     [calendarFeed],
     trips,
     subscriptions,
@@ -65,14 +67,23 @@ export async function exportUserData(db: Db, userId: string) {
       .select({
         exhibitionId: userExhibitions.exhibitionId,
         status: userExhibitions.status,
-        visitedAt: userExhibitions.visitedAt,
-        note: userExhibitions.note,
         rating: userExhibitions.rating,
         createdAt: userExhibitions.createdAt,
         updatedAt: userExhibitions.updatedAt,
       })
       .from(userExhibitions)
       .where(eq(userExhibitions.userId, userId)),
+    db
+      .select({
+        exhibitionId: userExhibitionVisits.exhibitionId,
+        visitedOn: userExhibitionVisits.visitedOn,
+        note: userExhibitionVisits.note,
+        createdAt: userExhibitionVisits.createdAt,
+        updatedAt: userExhibitionVisits.updatedAt,
+      })
+      .from(userExhibitionVisits)
+      .where(eq(userExhibitionVisits.userId, userId))
+      .orderBy(userExhibitionVisits.visitedOn, userExhibitionVisits.id),
     db
       .select({
         token: calendarFeeds.token,
@@ -115,6 +126,7 @@ export async function exportUserData(db: Db, userId: string) {
     regions: regions.map((row) => row.region),
     followedMuseums: followedMuseums.map((row) => row.museumId),
     exhibitions,
+    visits,
     calendarFeed: calendarFeed ?? null,
     savedTrips: trips,
     pushSubscriptions: subscriptions,
@@ -140,6 +152,9 @@ export async function deleteUserData(db: Db, userId: string) {
     db
       .delete(userFollowedMuseums)
       .where(eq(userFollowedMuseums.userId, userId)),
+    db
+      .delete(userExhibitionVisits)
+      .where(eq(userExhibitionVisits.userId, userId)),
     db.delete(userExhibitions).where(eq(userExhibitions.userId, userId)),
     db.delete(calendarFeeds).where(eq(calendarFeeds.userId, userId)),
     db.delete(savedTrips).where(eq(savedTrips.userId, userId)),

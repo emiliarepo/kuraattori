@@ -59,4 +59,41 @@ describe("wrapD1ForReadBudget", () => {
       .run();
     expect(runResult.meta.rows_read).toBe(3);
   });
+
+  it("runs batch() on the real database with the real statements, as D1's private fields require", async () => {
+    class FakeStatement {
+      #sql: string;
+      constructor(sql: string) {
+        this.#sql = sql;
+      }
+      bind() {
+        return new FakeStatement(this.#sql);
+      }
+      static sqlOf(statement: FakeStatement) {
+        return statement.#sql;
+      }
+    }
+    class FakeD1 {
+      #session = "primary";
+      prepare(sql: string) {
+        return new FakeStatement(sql);
+      }
+      async batch(statements: FakeStatement[]) {
+        return statements.map((statement) => ({
+          success: true as const,
+          meta: {
+            rows_read: FakeStatement.sqlOf(statement).length,
+            session: this.#session,
+          },
+          results: [],
+        }));
+      }
+    }
+    const wrapped = wrapD1ForReadBudget(new FakeD1() as unknown as D1Database);
+    const results = await wrapped.batch([
+      wrapped.prepare("delete from a"),
+      wrapped.prepare("insert into b values (?)").bind(1),
+    ]);
+    expect(results.map((result) => result.meta.rows_read)).toEqual([13, 24]);
+  });
 });

@@ -9,6 +9,7 @@ import { type TimeBarProps } from "~/app/_components/TimeBar";
 import { imageSources } from "~/domain/images";
 import { localized, type LocalizedText } from "~/domain/localized";
 import { type VisitRating } from "~/domain/rating-nudges";
+import { type Visit } from "~/domain/visits";
 import type { I18n } from "~/i18n";
 import type { Locale } from "~/i18n/locales";
 import type { Venue } from "~/server/api/grouping";
@@ -42,8 +43,7 @@ export interface ExhibitionRowView {
   timeBar: TimeBarProps;
   status: ExhibitionStatus | null;
   whyLabel: string | null;
-  visitedAt: Date | null;
-  visitNote: string | null;
+  visits: readonly Visit[];
   rating: VisitRating | null;
 }
 
@@ -79,8 +79,7 @@ export function toRowView(
     timeBar: timeBarProps(item, today, i18n),
     status: item.status,
     whyLabel: null,
-    visitedAt: item.visitedAt,
-    visitNote: item.visitNote,
+    visits: item.visits,
     rating: item.rating,
   };
 }
@@ -128,8 +127,7 @@ export function forYouToRowView(
     timeBar: timeBarProps(item.exhibition, today, i18n),
     status: null,
     whyLabel: item.reasons.length > 0 ? item.reasons.join(" · ") : null,
-    visitedAt: null,
-    visitNote: null,
+    visits: [],
     rating: null,
   };
 }

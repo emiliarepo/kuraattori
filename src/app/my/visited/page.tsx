@@ -1,5 +1,6 @@
 import { MyStatusPage } from "~/app/my/_status-page";
 import { SavingsHeader } from "~/app/my/visited/SavingsHeader";
+import { toSavingsVisits } from "~/app/my/year/visits";
 import { summarizeSavings } from "~/domain/savings";
 import { getI18n } from "~/i18n/server";
 
@@ -18,16 +19,7 @@ export default async function MyVisitedPage({
       emptyMessage={t.pages.my.emptyVisited}
       searchParams={searchParams}
       renderHeader={(items) => {
-        const savings = summarizeSavings(
-          items.map((item) => ({
-            title: item.titleFi,
-            visitedAt: item.visitedAt,
-            museumCardEligible: item.visitedCardEligible,
-            admissionAdultCents: item.visitedAdmissionAdultCents,
-            museumId: item.visitedMuseumId,
-          })),
-          requestedYear,
-        );
+        const savings = summarizeSavings(toSavingsVisits(items), requestedYear);
         return savings && <SavingsHeader savings={savings} sort={sortParam} />;
       }}
     />

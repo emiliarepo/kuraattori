@@ -1,130 +1,227 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, eq, ne, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { transitionStatus } from "~/domain/status";
 import { todayInHelsinki } from "~/domain/dates";
+import { isVisitDateAllowed, VISIT_NOTE_MAX_LENGTH } from "~/domain/visits";
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
-import { exhibitions, museums, userExhibitions } from "~/server/db/schema";
+import type { Db } from "~/server/db";
+import {
+  exhibitions,
+  userExhibitionVisits as visits,
+  userExhibitions,
+} from "~/server/db/schema";
+import {
+  addVisit,
+  loadExhibitionVisits,
+  visitColumns,
+  visitsOf,
+} from "~/server/visits";
+
+const status = z.enum(["interested", "visited", "hidden"]);
+const exhibitionId = z.number().int().positive();
+const visitId = z.number().int().positive();
+const visitInput = z.object({
+  exhibitionId,
+  visitedOn: z.string().date(),
+  note: z.string().max(VISIT_NOTE_MAX_LENGTH),
+});
+
+async function startDateOf(db: Db, id: number) {
+  const [exhibition] = await db
+    .select({ startDate: exhibitions.startDate })
+    .from(exhibitions)
+    .where(eq(exhibitions.id, id))
+    .limit(1);
+  if (!exhibition) throw new TRPCError({ code: "NOT_FOUND" });
+  return exhibition.startDate;
+}
+
+async function assertVisitDate(db: Db, id: number, visitedOn: string) {
+  if (
+    !isVisitDateAllowed(visitedOn, await startDateOf(db, id), todayInHelsinki())
+  )
+    throw new TRPCError({ code: "BAD_REQUEST", message: "Invalid visit date" });
+}
 
 export const userExhibitionRouter = createTRPCRouter({
   setStatus: protectedProcedure
     .input(
       z.object({
-        exhibitionId: z.number().int().positive(),
-        status: z.enum(["interested", "visited", "hidden"]),
+        exhibitionId,
+        status: status.nullable(),
+        expected: status.nullable(),
+        expectedVisitIds: z.array(visitId).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      const exhibition = await ctx.db
-        .select({ id: exhibitions.id, startDate: exhibitions.startDate })
-        .from(exhibitions)
-        .where(eq(exhibitions.id, input.exhibitionId))
-        .limit(1);
-      if (!exhibition.length) throw new TRPCError({ code: "NOT_FOUND" });
-      if (
-        input.status === "visited" &&
-        exhibition[0]!.startDate > todayInHelsinki()
-      )
+      const today = todayInHelsinki();
+      const startDate = await startDateOf(ctx.db, input.exhibitionId);
+      if (input.status === "visited" && startDate > today)
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Exhibition has not started",
         });
-      const prior = (
-        await ctx.db
-          .select()
-          .from(userExhibitions)
-          .where(
-            and(
-              eq(userExhibitions.userId, userId),
-              eq(userExhibitions.exhibitionId, input.exhibitionId),
-            ),
-          )
-          .limit(1)
-      )[0];
-      const transition = transitionStatus(prior?.status ?? null, input.status);
-      if (!transition.status)
-        await ctx.db
-          .delete(userExhibitions)
-          .where(
-            and(
-              eq(userExhibitions.userId, userId),
-              eq(userExhibitions.exhibitionId, input.exhibitionId),
-            ),
-          );
-      else
-        await ctx.db
-          .insert(userExhibitions)
-          .values({
-            userId,
-            exhibitionId: input.exhibitionId,
-            status: transition.status,
-            visitedAt:
-              transition.visitedAt === "set"
-                ? new Date(`${todayInHelsinki()}T12:00:00.000Z`)
-                : null,
-            note: null,
-            rating: null,
-          })
-          .onConflictDoUpdate({
-            target: [userExhibitions.userId, userExhibitions.exhibitionId],
-            set: {
-              status: transition.status,
-              visitedAt:
-                transition.visitedAt === "set"
-                  ? new Date(`${todayInHelsinki()}T12:00:00.000Z`)
-                  : null,
-              note: null,
-              rating: null,
-              updatedAt: new Date(),
-            },
+      const state = and(
+        eq(userExhibitions.userId, userId),
+        eq(userExhibitions.exhibitionId, input.exhibitionId),
+      );
+      const [prior] = await ctx.db
+        .select({ status: userExhibitions.status })
+        .from(userExhibitions)
+        .where(state);
+      const current = prior?.status ?? null;
+      if (current !== input.status) {
+        const ids =
+          current === "visited"
+            ? (
+                await loadExhibitionVisits(ctx.db, userId, input.exhibitionId)
+              ).map((visit) => visit.id)
+            : [];
+        if (
+          current !== input.expected ||
+          ids.length !== (input.expectedVisitIds?.length ?? 0) ||
+          ids.some((id, i) => id !== input.expectedVisitIds?.[i])
+        )
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Status changed elsewhere",
           });
-      return { status: transition.status };
+        const clearVisits = ctx.db
+          .delete(visits)
+          .where(visitsOf(userId, input.exhibitionId));
+        if (input.status === null)
+          await ctx.db.batch([
+            clearVisits,
+            ctx.db.delete(userExhibitions).where(state),
+          ]);
+        else {
+          const setState = ctx.db
+            .insert(userExhibitions)
+            .values({
+              userId,
+              exhibitionId: input.exhibitionId,
+              status: input.status,
+            })
+            .onConflictDoUpdate({
+              target: [userExhibitions.userId, userExhibitions.exhibitionId],
+              set: {
+                status: input.status,
+                rating: null,
+                updatedAt: new Date(),
+              },
+            });
+          await ctx.db.batch(
+            input.status === "visited"
+              ? [
+                  setState,
+                  ctx.db
+                    .insert(visits)
+                    .values({
+                      userId,
+                      exhibitionId: input.exhibitionId,
+                      visitedOn: today,
+                    })
+                    .onConflictDoNothing(),
+                ]
+              : [clearVisits, setState],
+          );
+        }
+      }
+      return {
+        status: input.status,
+        visits: await loadExhibitionVisits(ctx.db, userId, input.exhibitionId),
+      };
+    }),
+  /** Adds another day; a day already recorded with the same note is a successful retry. */
+  addVisit: protectedProcedure
+    .input(visitInput)
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      await assertVisitDate(ctx.db, input.exhibitionId, input.visitedOn);
+      await addVisit(ctx.db, userId, input.exhibitionId, input.visitedOn, {
+        note: input.note.trim() || null,
+      });
+      return {
+        visits: await loadExhibitionVisits(ctx.db, userId, input.exhibitionId),
+      };
     }),
   updateVisit: protectedProcedure
-    .input(
-      z.object({
-        exhibitionId: z.number().int().positive(),
-        visitedOn: z.string().date(),
-        note: z.string().max(500),
-      }),
-    )
+    .input(visitInput.extend({ visitId }))
     .mutation(async ({ ctx, input }) => {
-      const [exhibition] = await ctx.db
-        .select({ startDate: exhibitions.startDate })
-        .from(exhibitions)
-        .where(eq(exhibitions.id, input.exhibitionId))
-        .limit(1);
-      if (!exhibition) throw new TRPCError({ code: "NOT_FOUND" });
-      if (
-        input.visitedOn < exhibition.startDate ||
-        input.visitedOn > todayInHelsinki()
-      )
+      const userId = ctx.session.user.id;
+      await assertVisitDate(ctx.db, input.exhibitionId, input.visitedOn);
+      const [sameDay] = await ctx.db
+        .select({ id: visits.id })
+        .from(visits)
+        .where(
+          and(
+            visitsOf(userId, input.exhibitionId),
+            eq(visits.visitedOn, input.visitedOn),
+            ne(visits.id, input.visitId),
+          ),
+        );
+      if (sameDay)
         throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Invalid visit date",
+          code: "CONFLICT",
+          message: "A visit is already recorded on that day",
         });
-      const result = await ctx.db
-        .update(userExhibitions)
+      const [updated] = await ctx.db
+        .update(visits)
         .set({
-          visitedAt: new Date(`${input.visitedOn}T12:00:00.000Z`),
+          visitedOn: input.visitedOn,
           note: input.note.trim() || null,
           updatedAt: new Date(),
         })
         .where(
           and(
-            eq(userExhibitions.userId, ctx.session.user.id),
-            eq(userExhibitions.exhibitionId, input.exhibitionId),
-            eq(userExhibitions.status, "visited"),
+            visitsOf(userId, input.exhibitionId),
+            eq(visits.id, input.visitId),
           ),
-        );
-      return result;
+        )
+        .returning(visitColumns);
+      if (!updated) throw new TRPCError({ code: "NOT_FOUND" });
+      return {
+        visits: await loadExhibitionVisits(ctx.db, userId, input.exhibitionId),
+      };
+    }),
+  /** Never removes the last visit: clearing Käyty is the status control's job. Removing one already gone succeeds. */
+  removeVisit: protectedProcedure
+    .input(z.object({ exhibitionId, visitId }))
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const visit = and(
+        visitsOf(userId, input.exhibitionId),
+        eq(visits.id, input.visitId),
+      );
+      const visitCount = ctx.db
+        .select({ count: count() })
+        .from(visits)
+        .where(visitsOf(userId, input.exhibitionId));
+      const [removed] = await ctx.db
+        .delete(visits)
+        .where(and(visit, sql`(${visitCount}) > 1`))
+        .returning({ id: visits.id });
+      if (!removed) {
+        const [kept] = await ctx.db
+          .select({ id: visits.id })
+          .from(visits)
+          .where(visit);
+        if (kept)
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "The last visit goes with the status",
+          });
+      }
+      return {
+        visits: await loadExhibitionVisits(ctx.db, userId, input.exhibitionId),
+      };
     }),
   setRating: protectedProcedure
     .input(
       z.object({
-        exhibitionId: z.number().int().positive(),
+        exhibitionId,
         rating: z.enum(["up", "down"]).nullable(),
       }),
     )
@@ -140,31 +237,5 @@ export const userExhibitionRouter = createTRPCRouter({
           ),
         );
       return { rating: input.rating };
-    }),
-  listByStatus: protectedProcedure
-    .input(z.object({ status: z.enum(["interested", "visited", "hidden"]) }))
-    .query(async ({ ctx, input }) => {
-      const rows = await ctx.db
-        .select({
-          exhibitionId: userExhibitions.exhibitionId,
-          visitedAt: userExhibitions.visitedAt,
-          note: userExhibitions.note,
-          exhibition: exhibitions,
-          museum: museums,
-        })
-        .from(userExhibitions)
-        .innerJoin(
-          exhibitions,
-          eq(exhibitions.id, userExhibitions.exhibitionId),
-        )
-        .innerJoin(museums, eq(museums.id, exhibitions.museumId))
-        .where(
-          and(
-            eq(userExhibitions.userId, ctx.session.user.id),
-            eq(userExhibitions.status, input.status),
-          ),
-        )
-        .orderBy(desc(userExhibitions.visitedAt), desc(exhibitions.startDate));
-      return rows;
     }),
 });

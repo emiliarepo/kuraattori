@@ -1,4 +1,4 @@
-import { and, eq, ne, or } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import type { Db } from "~/server/db";
 import {
@@ -7,6 +7,7 @@ import {
   userExhibitions as state,
   userInterests,
 } from "~/server/db/schema";
+import { addVisit, loadExhibitionVisits } from "~/server/visits";
 import type { Command } from "./commands";
 
 export async function saveInterest(
@@ -95,27 +96,25 @@ export async function saveExhibition(
     (show.end && visitedOn > show.end)
   )
     throw new TRPCError({ code: "BAD_REQUEST" });
-  const visitedAt = new Date(`${visitedOn}T12:00:00Z`);
-  const visit = {
-    status: "visited" as const,
-    visitedAt,
-    ...(rating ? { rating } : {}),
-    ...(note !== undefined ? { note } : {}),
-  };
-  const [saved] = await db
-    .insert(state)
-    .values({ ...key, ...visit })
-    .onConflictDoUpdate({
-      target,
-      set: visit,
-      setWhere: or(ne(state.status, "visited"), eq(state.visitedAt, visitedAt)),
-    })
-    .returning({ rating: state.rating });
-  if (!saved) throw new TRPCError({ code: "CONFLICT" });
+  await addVisit(db, userId, exhibitionId, visitedOn, {
+    rating,
+    note,
+    replaceNote: note !== undefined,
+  });
+  const [[saved], visits] = await Promise.all([
+    db
+      .select({ rating: state.rating })
+      .from(state)
+      .where(
+        and(eq(state.userId, userId), eq(state.exhibitionId, exhibitionId)),
+      ),
+    loadExhibitionVisits(db, userId, exhibitionId),
+  ]);
   return {
     ...receipt,
     visitedOn,
-    rating: saved.rating,
     noteSaved: note !== undefined,
+    rating: saved?.rating ?? null,
+    visits: visits.map((visit) => visit.visitedOn),
   };
 }

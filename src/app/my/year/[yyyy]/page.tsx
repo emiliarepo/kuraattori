@@ -8,7 +8,7 @@ import {
   monthName,
 } from "~/app/my/year/[yyyy]/format";
 import { StatFigure } from "~/app/my/year/[yyyy]/StatFigure";
-import { toYearReviewVisits } from "~/app/my/year/visits";
+import { toSavingsVisits, toYearReviewVisits } from "~/app/my/year/visits";
 import { formatEuros, summarizeSavings } from "~/domain/savings";
 import { summarizeYear } from "~/domain/year-review";
 import { getI18n } from "~/i18n/server";
@@ -33,16 +33,7 @@ export default async function ProfileYearPage({
   const review = summarizeYear(visits, requestedYear);
   if (review?.year !== requestedYear) notFound();
 
-  const savings = summarizeSavings(
-    items.map((item) => ({
-      title: item.titleFi,
-      visitedAt: item.visitedAt,
-      museumCardEligible: item.visitedCardEligible,
-      admissionAdultCents: item.visitedAdmissionAdultCents,
-      museumId: item.visitedMuseumId,
-    })),
-    requestedYear,
-  )!;
+  const savings = summarizeSavings(toSavingsVisits(items), requestedYear)!;
 
   const maxMonthCount = review.busiestMonth.count;
 

@@ -1,4 +1,4 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, max } from "drizzle-orm";
 import { z } from "zod";
 
 import { todayInHelsinki } from "~/domain/dates";
@@ -17,6 +17,7 @@ import {
   exhibitionCategories,
   exhibitions,
   importRuns,
+  userExhibitionVisits,
   userExhibitions,
   userFollowedMuseums,
   userInterests,
@@ -73,6 +74,7 @@ export const recommendationRouter = createTRPCRouter({
         pool,
         allCategories,
         ratingRows,
+        lastVisits,
       ] = await Promise.all([
         ctx.db
           .select({
@@ -108,7 +110,6 @@ export const recommendationRouter = createTRPCRouter({
           .select({
             exhibitionId: userExhibitions.exhibitionId,
             rating: userExhibitions.rating,
-            visitedAt: userExhibitions.visitedAt,
             museumId: exhibitions.museumId,
             categoryId: exhibitionCategories.categoryId,
           })
@@ -128,6 +129,14 @@ export const recommendationRouter = createTRPCRouter({
               isNotNull(userExhibitions.rating),
             ),
           ),
+        ctx.db
+          .select({
+            exhibitionId: userExhibitionVisits.exhibitionId,
+            visitedOn: max(userExhibitionVisits.visitedOn),
+          })
+          .from(userExhibitionVisits)
+          .where(eq(userExhibitionVisits.userId, userId))
+          .groupBy(userExhibitionVisits.exhibitionId),
       ]);
       // Sinulle follows the masthead region choice; none chosen means all of Finland.
       const chosenRegions = new Set(regions.map((row) => row.region));
@@ -156,6 +165,9 @@ export const recommendationRouter = createTRPCRouter({
           excludedCategoryIds.add(interest.categoryId);
         else interestWeights.set(interest.categoryId, interest.weight as 1 | 2);
       }
+      const lastVisitOn = new Map(
+        lastVisits.map((row) => [row.exhibitionId, row.visitedOn]),
+      );
       const ratedVisits = new Map<
         number,
         RatedVisit & { categoryIds: number[] }
@@ -166,7 +178,7 @@ export const recommendationRouter = createTRPCRouter({
           categoryIds: [],
           museumId: row.museumId,
           rating: row.rating,
-          visitedAt: row.visitedAt?.toISOString().slice(0, 10) ?? null,
+          visitedAt: lastVisitOn.get(row.exhibitionId) ?? null,
         };
         if (row.categoryId !== null) visit.categoryIds.push(row.categoryId);
         ratedVisits.set(row.exhibitionId, visit);

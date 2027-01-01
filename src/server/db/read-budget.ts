@@ -38,12 +38,25 @@ function record(sql: string, rowsRead: number): void {
   }
 }
 
+const unwrapped = new WeakMap<
+  D1PreparedStatement,
+  { statement: D1PreparedStatement; sql: string }
+>();
+
+/** D1's objects keep private fields, so their methods must run on the real object, not the proxy. */
+function passThrough(target: object, prop: string | symbol): unknown {
+  const value: unknown = Reflect.get(target, prop, target);
+  return typeof value === "function"
+    ? (value as (...args: unknown[]) => unknown).bind(target)
+    : value;
+}
+
 function wrapStatement(
   stmt: D1PreparedStatement,
   sql: string,
 ): D1PreparedStatement {
-  return new Proxy(stmt, {
-    get(target, prop, receiver) {
+  const wrapped = new Proxy(stmt, {
+    get(target, prop) {
       if (prop === "bind") {
         return (...args: unknown[]) => wrapStatement(target.bind(...args), sql);
       }
@@ -75,20 +88,35 @@ function wrapStatement(
           return result;
         };
       }
-      const value: unknown = Reflect.get(target, prop, receiver);
-      return value;
+      return passThrough(target, prop);
     },
   });
+  unwrapped.set(wrapped, { statement: stmt, sql });
+  return wrapped;
 }
 
 export function wrapD1ForReadBudget(db: D1Database): D1Database {
   return new Proxy(db, {
-    get(target, prop, receiver) {
+    get(target, prop) {
       if (prop === "prepare") {
         return (query: string) => wrapStatement(target.prepare(query), query);
       }
-      const value: unknown = Reflect.get(target, prop, receiver);
-      return value;
+      if (prop === "batch") {
+        return async (statements: D1PreparedStatement[]) => {
+          const real = statements.map(
+            (statement) =>
+              unwrapped.get(statement) ?? { statement, sql: "batch statement" },
+          );
+          const results = await target.batch(
+            real.map(({ statement }) => statement),
+          );
+          results.forEach((result, index) =>
+            record(`batch: ${real[index]!.sql}`, result.meta.rows_read),
+          );
+          return results;
+        };
+      }
+      return passThrough(target, prop);
     },
   });
 }
