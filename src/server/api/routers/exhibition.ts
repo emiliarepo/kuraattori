@@ -86,7 +86,10 @@ export const whereVisible = (userId: string | null) =>
 type ApiContext = Awaited<ReturnType<typeof createTRPCContext>>;
 type ListInput = z.infer<typeof listInput>;
 
-async function loadCategoryIds(db: Db, exhibitionIds: readonly number[]) {
+export async function loadCategoryIds(
+  db: Db,
+  exhibitionIds: readonly number[],
+) {
   const rows = await batchedByIds(exhibitionIds, (batch) =>
     db
       .select({

@@ -143,9 +143,10 @@ for (const viewport of VIEWPORTS) {
  * panel. `TabbedPage` owns the gap, so every tab page should report the same
  * number however its content starts.
  */
-function tabGap(page: Page): Promise<number> {
-  return page.evaluate(() => {
-    const panel = document.querySelector("[data-tab-panel]")!;
+async function tabGap(page: Page): Promise<number> {
+  const panel = page.locator("[data-tab-panel]");
+  await panel.locator(":scope > :visible").first().waitFor();
+  return panel.evaluate((panel) => {
     const rule = panel.previousElementSibling!.getBoundingClientRect().bottom;
     let first = panel.firstElementChild;
     while (first && first.getBoundingClientRect().height === 0)

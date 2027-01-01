@@ -6,7 +6,7 @@ import type * as ReactDomClient from "react-dom/client";
 import { describe, expect, it } from "vitest";
 
 // The app router hydrates in a transition, with the React that Next vendors
-// rather than the app's own `react-dom`; see patches/next@*.patch.
+// rather than the app's own `react-dom`; see issues/46-hydration-418.md.
 const require = createRequire(import.meta.url);
 const React = require("next/dist/compiled/react") as typeof ReactModule;
 const { hydrateRoot } =

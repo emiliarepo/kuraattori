@@ -44,13 +44,15 @@ export function PushToggle() {
   const unsubscribe = api.push.unsubscribe.useMutation();
 
   useEffect(() => {
-    if (!isPushSupported()) return setState("unsupported");
-    if (Notification.permission === "denied") return setState("denied");
-    void getRegistration().then(async (registration) => {
-      if (!registration) return setState("unsupported");
+    async function readState(): Promise<State> {
+      if (!isPushSupported()) return "unsupported";
+      if (Notification.permission === "denied") return "denied";
+      const registration = await getRegistration();
+      if (!registration) return "unsupported";
       const subscription = await registration.pushManager.getSubscription();
-      setState(subscription ? "on" : "off");
-    });
+      return subscription ? "on" : "off";
+    }
+    void readState().then(setState);
   }, []);
 
   async function enable() {

@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { isApplePlatform, routeHref, type RoutePoint } from "~/app/_lib/maps";
+import { useApplePlatform } from "~/app/_lib/use-apple-platform";
+import { routeHref, type RoutePoint } from "~/app/_lib/maps";
 import { useI18n } from "~/i18n/client";
 
 export function RouteLink({
@@ -17,17 +16,7 @@ export function RouteLink({
   className?: string;
 }) {
   const { t } = useI18n();
-  const [apple, setApple] = useState(false);
-
-  useEffect(() => {
-    setApple(
-      isApplePlatform(
-        navigator.userAgent,
-        navigator.platform,
-        navigator.maxTouchPoints,
-      ),
-    );
-  }, []);
+  const apple = useApplePlatform();
 
   return (
     <a

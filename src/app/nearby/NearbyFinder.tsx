@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { timeBarProps } from "~/app/_lib/exhibition-format";
-import { isApplePlatform, mapHref } from "~/app/_lib/maps";
+import { useApplePlatform } from "~/app/_lib/use-apple-platform";
+import { mapHref } from "~/app/_lib/maps";
 import { getPhase } from "~/domain/dates";
 import type { Coordinates } from "~/domain/day-plan";
 import { localized } from "~/domain/localized";
@@ -95,11 +96,13 @@ export function NearbyFinder({
     );
   }
 
-  useEffect(() => {
+  const startSearch = useEffectEvent(() => {
     if (takeLocateIntent()) locate();
     else if (initialCity) showCity(initialCity);
-    // Runs once on arrival; both paths only start from a user's tap or a shared city link.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => startSearch());
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const busy = locating || museums.isPending;
@@ -228,16 +231,7 @@ function Results({
   const i18n = useI18n();
   const { t, locale } = i18n;
   const clock = useHelsinkiClock();
-  const [apple, setApple] = useState(false);
-  useEffect(() => {
-    setApple(
-      isApplePlatform(
-        navigator.userAgent,
-        navigator.platform,
-        navigator.maxTouchPoints,
-      ),
-    );
-  }, []);
+  const apple = useApplePlatform();
 
   const places = museums ?? [];
   const open = coordinates
