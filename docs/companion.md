@@ -1,6 +1,6 @@
 # Connect Kuraattori to your dot
 
-Use a private ChatGPT Site for the MCP server. The Site checks your ChatGPT identity and calls the Kuraattori Worker. The Worker accepts one expiring key for one user. Nothing syncs in the background unless you ask your dot to run a task.
+Use a private ChatGPT Site for the MCP server. The Site checks your ChatGPT identity and calls the Kuraattori Worker. The Worker accepts one key for one user. Nothing syncs in the background unless you ask your dot to run a task.
 
 ## Connect the two accounts
 
@@ -8,10 +8,10 @@ Use a private ChatGPT Site for the MCP server. The Site checks your ChatGPT iden
 2. Open your owner-only Site while signed in to ChatGPT. Copy the value of `siteUserId` into the Site's **KURAATTORI_OWNER** runtime setting. Keep the Site private with no editors. Anyone who can edit server code could access its secrets.
 3. Generate a random 32-byte key in a password manager or run `openssl rand -hex 32` in a private terminal. Save the 64 lowercase hex characters as the Site secret **KURAATTORI_KEY**. Keep the key out of chat, URLs, source files and screenshots. Publish the private Site again to apply new keys. See [Sites settings](https://help.openai.com/en/articles/20001339-creating-and-using-chatgpt-sites).
 4. Sign in to Kuraattori in your own browser. Open [your session](https://kuraattori.emiliarepo.dev/api/auth/session) and copy only `user.id`. This is a different ID from the one in step 2. Verify you are using the intended Google account.
-5. In Cloudflare, open **Workers & Pages → kuraattori → Settings → Variables and Secrets**. Add a **Secret** named **COMPANION_ACCESS**. Replace both placeholders below, using the Kuraattori ID and the same key as in step 3. Choose a future expiry date. Access stops at the beginning of that date in Helsinki. Apply the secret to the production Worker using [Cloudflare's secret controls](https://developers.cloudflare.com/workers/configuration/secrets/).
+5. In Cloudflare, open **Workers & Pages → kuraattori → Settings → Variables and Secrets**. Add a **Secret** named **COMPANION_ACCESS**. Replace both placeholders below, using the Kuraattori ID and the same key as in step 3. The key stays valid until you remove or rotate it. For temporary access, add an optional `expires` field with a future `YYYY-MM-DD` date. Access stops at the beginning of that date in Helsinki. Apply the secret to the production Worker using [Cloudflare's secret controls](https://developers.cloudflare.com/workers/configuration/secrets/).
 
 ```json
-{"userId":"KURAATTORI_USER_ID","key":"RANDOM_HEX_KEY","write":false,"expires":"2027-07-01"}
+{"userId":"KURAATTORI_USER_ID","key":"RANDOM_HEX_KEY","write":false}
 ```
 
 6. In ChatGPT, open **Plugins → Personal → Created by you → Kuraattori**. Install or connect if prompted. Review the permissions and choose confirmation for writes where available. No public submission is needed.
@@ -38,7 +38,7 @@ The page shows weekly hours for a selected day and links to recommendations, pre
 
 - The plugin returns requested records to ChatGPT. It omits visit notes, email, calendar feed tokens and account credentials. Browser access can expose more. Review **Settings → Data Controls → Improve the model for everyone** before connecting. A dot can retain context even after disconnection. See [Dot privacy](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs).
 - Keep all tools read-only by leaving `write` false. Enabling writes allows dated visits and ratings, watchlist changes, following museums and single-category preference changes. Region edits and visit notes remain in the signed-in UI. No automatic check-ins.
-- If the Site rejects a call, check that its signed-in ID matches the owner setting and that both settings were published. HTTP 401 means check the key, expiry and account. HTTP 403 means read-only. HTTP 404 can mean a missing deployment, invalid secret or missing record. On a timeout, reread before retrying.
+- If the Site rejects a call, check that its signed-in ID matches the owner setting and that both settings were published. HTTP 401 means check the key, account and any configured expiry. HTTP 403 means read-only. HTTP 404 can mean a missing deployment, invalid secret or missing record. On a timeout, reread before retrying.
 - To disconnect, remove the Worker secret, disconnect the plugin, remove the Site key and pause any scheduled checks. Sign out of the dot's browser separately. For rotation, replace the key on both sides.
 - [Direct remote MCP](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) is documented for managed workspaces on web. [Sites-hosted MCP](https://help.openai.com/en/articles/20001547-hosting-a-plugin-with-chatgpt-sites) uses a private plugin. [Dots](https://help.openai.com/en/articles/20001530-getting-started-with-your-dot) support Plus and Pro in eligible regions, including Finland. Check **Customize → Plugins** in the native mobile app. Mobile web does not support dots. [Cloud browser sessions](https://learn.chatgpt.com/docs/dots/computers-and-apps) can persist between requests.
 

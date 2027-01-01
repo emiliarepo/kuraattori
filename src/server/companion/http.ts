@@ -13,7 +13,7 @@ const access = z
     userId: z.string().min(1),
     key: z.string().regex(/^[a-f0-9]{64}$/),
     write: z.boolean().default(false),
-    expires: z.string().date(),
+    expires: z.string().date().optional(),
   })
   .strict();
 
@@ -44,7 +44,7 @@ export async function handleCompanion(
   if (
     !key ||
     !timingSafeEqual(Buffer.from(key), Buffer.from(config.key)) ||
-    config.expires <= todayInHelsinki()
+    (config.expires !== undefined && config.expires <= todayInHelsinki())
   ) {
     return reply(401, { error: "unauthorized" });
   }
