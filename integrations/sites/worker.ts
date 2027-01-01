@@ -75,11 +75,12 @@ const tools = [
   ),
   tool(
     "visit",
-    "Kirjaa käynti vain pyynnöstä. Varmista näyttely, museo ja päivä. Anna arvio vain käyttäjän toiveesta.",
+    "Kirjaa käynti vain pyynnöstä. Varmista näyttely, museo ja päivä. Tallenna peukkuarvio ja muistiinpano samalla kertaa käyttäjän pyynnöstä. Uusi muistiinpano korvaa aiemman. Jätä kenttä pois säilyttääksesi vanhan arvon.",
     {
       exhibitionId: id,
       visitedOn: day,
       rating: { type: "string", enum: ["up", "down"] },
+      note: { type: "string", minLength: 1, maxLength: 500 },
     },
     ["exhibitionId", "visitedOn"],
     true,

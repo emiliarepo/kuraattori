@@ -88,7 +88,7 @@ export async function saveExhibition(
     }
     return { ...receipt, interested: input.interested };
   }
-  const { visitedOn, rating } = input;
+  const { visitedOn, rating, note } = input;
   if (
     visitedOn < show.start ||
     visitedOn > today ||
@@ -100,6 +100,7 @@ export async function saveExhibition(
     status: "visited" as const,
     visitedAt,
     ...(rating ? { rating } : {}),
+    ...(note !== undefined ? { note } : {}),
   };
   const [saved] = await db
     .insert(state)
@@ -111,5 +112,10 @@ export async function saveExhibition(
     })
     .returning({ rating: state.rating });
   if (!saved) throw new TRPCError({ code: "CONFLICT" });
-  return { ...receipt, visitedOn, rating: saved.rating };
+  return {
+    ...receipt,
+    visitedOn,
+    rating: saved.rating,
+    noteSaved: note !== undefined,
+  };
 }

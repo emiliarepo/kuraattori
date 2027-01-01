@@ -35,6 +35,7 @@ export const command = z
         exhibitionId: id,
         visitedOn: day,
         rating: rating.optional(),
+        note: z.string().max(500).trim().min(1).optional(),
       })
       .strict(),
     z
