@@ -32,23 +32,21 @@ test("anonymous visitors can open exhibitions and navigate from the first screen
   assertPageClean();
 });
 
-test("Selaa näyttelyitä opens the feed on the first click", async ({
-  page,
-}) => {
+test("Selaa näyttelyitä opens browse on the first click", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   await page.getByRole("link", { name: t.landing.browse }).first().click();
 
-  await expect(page).toHaveURL("/feed");
+  await expect(page).toHaveURL("/exhibitions");
   await expect(
-    page.getByRole("heading", { name: t.pages.home.endingSoon }),
+    page.getByRole("heading", { name: t.pages.browse.title, level: 1 }),
   ).toBeVisible();
 });
 
 test("/feed shows the feed to anonymous visitors", async ({ page }) => {
   await page.goto("/feed");
   await expect(page.getByText(t.pages.signIn.home)).toBeVisible();
-  await expect(page.getByRole("heading", personalHeading)).toHaveCount(0);
+  await expect(page.getByRole("heading", personalHeading)).toBeVisible();
 });
 
 test("signed in, / and /feed both show the feed", async ({ page }) => {
@@ -66,18 +64,20 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 1280, height: 800 },
 ]) {
-  test(`Koti goes to /feed and the logo to / at ${viewport.width}px`, async ({
+  test(`Koti and the logo both open / at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto("/exhibitions");
     const nav = page.getByRole("navigation", { name: t.ui.nav.main });
     await nav.getByRole("link", { name: t.ui.nav.home }).click();
-    await expect(page).toHaveURL("/feed");
+    await expect(page).toHaveURL("/");
     await expect(
       nav.getByRole("link", { name: t.ui.nav.home }),
     ).toHaveAttribute("aria-current", "page");
 
+    await nav.getByRole("link", { name: t.ui.nav.browse }).click();
+    await expect(page).toHaveURL("/exhibitions");
     await page.getByRole("link", { name: t.app.name, exact: true }).click();
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("heading", personalHeading)).toBeVisible();

@@ -171,7 +171,6 @@ export const t = {
       openExhibition: "Näyttelyyn",
       previousExhibition: "Edellinen näyttely",
       nextExhibition: "Seuraava näyttely",
-      moreToSee: "Lisää nähtävää",
       signInToSave: "Kirjaudu ja merkitse kiinnostavaksi",
       thisWeeksEdition: "Tämän viikon numero",
       thisWeeksEditionHint: "Viikon näyttelyt koottuna sunnuntaisin",
@@ -532,7 +531,7 @@ export const t = {
         body: "Valitse näyttelyt ja saat kävelyreitin.",
       },
       nearby: {
-        title: "Avoinna nyt lähelläsi",
+        title: "Lähimuseot",
         body: "Museot kävelymatkan päässä.",
       },
     },

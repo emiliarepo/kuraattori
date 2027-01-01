@@ -35,3 +35,35 @@ test("Omat tabs fit or scroll sideways, never vertically", async ({ page }) => {
   expect(box.vertical).toBe(0);
   expect(box.right).toBeLessThanOrEqual(390);
 });
+
+test("mobile tabs distinguish the current destination and leave the poster controls clear", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: t.ui.nav.main });
+  const tabs = nav.getByRole("link");
+  await expect(tabs).toHaveCount(5);
+  for (const name of [
+    t.ui.nav.home,
+    t.ui.nav.browse,
+    t.ui.nav.trip,
+    t.ui.nav.mine,
+    t.ui.nav.profile,
+  ]) {
+    const link = nav.getByRole("link", { name, exact: true });
+    await expect(link).toHaveText(name);
+    await expect(link.locator("svg")).toBeVisible();
+  }
+  await expect(nav.getByRole("link", { name: t.ui.nav.home })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const next = page.getByRole("button", { name: t.pages.home.nextExhibition });
+  await expect(next).toBeVisible();
+  const box = (await next.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual((await nav.boundingBox())!.y);
+  const browse = nav.getByRole("link", { name: t.ui.nav.browse });
+  await browse.click();
+  await expect(browse).toHaveAttribute("aria-current", "page");
+  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+});

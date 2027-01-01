@@ -1,14 +1,15 @@
-export type NavKey = "home" | "browse" | "trip" | "mine" | "profile";
-
-export const NAV_ITEMS: readonly { key: NavKey; href: string }[] = [
-  { key: "home", href: "/feed" },
-  { key: "browse", href: "/exhibitions" },
-  { key: "trip", href: "/trip" },
-  { key: "mine", href: "/my" },
-  { key: "profile", href: "/settings" },
-];
+export const NAV_ITEMS = [
+  { key: "home", icon: "home", href: "/" },
+  { key: "browse", icon: "search", href: "/exhibitions" },
+  { key: "trip", icon: "pin", href: "/trip" },
+  { key: "mine", icon: "heart", href: "/my" },
+  { key: "profile", icon: "settings", href: "/settings" },
+] as const;
 
 export function isNavItemActive(href: string, pathname: string): boolean {
-  if (href === "/feed") return pathname === "/" || pathname === "/feed";
+  if (href === "/")
+    return (
+      pathname === "/" || pathname === "/feed" || pathname.startsWith("/feed/")
+    );
   return pathname.startsWith(href);
 }

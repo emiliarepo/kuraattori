@@ -12,7 +12,7 @@ export function Actions({
   return (
     <div className="flex flex-wrap gap-3">
       <Link
-        href="/feed"
+        href="/exhibitions"
         className={
           inverse
             ? "btn bg-cream text-cobalt hover:bg-orange hover:text-ink"

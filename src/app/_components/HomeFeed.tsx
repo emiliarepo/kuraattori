@@ -7,6 +7,7 @@ import { Section } from "~/app/_components/Section";
 import { FeedShortcut } from "~/app/_components/FeedShortcut";
 import { NearbyBanner } from "~/app/nearby/NearbyBanner";
 import { SignInPrompt } from "~/app/_components/SignInPrompt";
+import { Landing } from "~/app/_landing/Landing";
 import { dayCaption } from "~/app/_lib/exhibition-format";
 import { posterSlide, POSTER_LIMIT, publicPosters } from "~/app/_lib/poster";
 import { forYouToRowView, toRowView } from "~/app/_lib/row";
@@ -17,7 +18,7 @@ import { auth } from "~/server/auth";
 import { getActiveRegions } from "~/server/regions-preference";
 import { api } from "~/trpc/server";
 
-export const SECTION_LIMIT = 8;
+const SECTION_LIMIT = 8;
 
 export async function HomeFeed() {
   const i18n = await getI18n();
@@ -211,6 +212,13 @@ export async function HomeFeed() {
           view: toRowView(item, today, i18n),
         }))}
       />
+      {!signedIn && (
+        <Landing
+          freshest={freshest}
+          endingSoon={endingSoon.items}
+          today={today}
+        />
+      )}
     </>
   );
 }

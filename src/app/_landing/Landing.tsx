@@ -1,16 +1,11 @@
 import Link from "next/link";
 
 import { ExhibitionCard } from "~/app/_components/ExhibitionCard";
-import { SECTION_LIMIT } from "~/app/_components/HomeFeed";
-import { LeadStory } from "~/app/_components/LeadStory";
-import { Rail } from "~/app/_components/Rail";
-import { publicPosters } from "~/app/_lib/poster";
 import { Stamp } from "~/app/_components/Stamp";
-import { toRowView } from "~/app/_lib/row";
+import { toRowView, type ExhibitionWithDetails } from "~/app/_lib/row";
 import { Actions } from "~/app/_landing/Actions";
 import { ForYouDemo } from "~/app/_landing/ForYouDemo";
 import { Reveal } from "~/app/_landing/Reveal";
-import { todayInHelsinki } from "~/domain/dates";
 import {
   postmarkDate,
   progressBar,
@@ -18,8 +13,6 @@ import {
   stampLook,
 } from "~/domain/passport";
 import { getI18n } from "~/i18n/server";
-import { getActiveRegions } from "~/server/regions-preference";
-import { api } from "~/trpc/server";
 
 const SHARE_EXAMPLE = {
   stamped: 38,
@@ -31,35 +24,23 @@ const SHARE_EXAMPLE = {
   ],
 };
 
-export async function Landing() {
+export async function Landing({
+  freshest,
+  endingSoon,
+  today,
+}: {
+  freshest: readonly ExhibitionWithDetails[];
+  endingSoon: readonly ExhibitionWithDetails[];
+  today: string;
+}) {
   const i18n = await getI18n();
   const { t } = i18n;
-  const today = todayInHelsinki();
-  const activeRegions = await getActiveRegions();
-  const emptyList = { items: [], nextCursor: null };
-  const [endingSoon, freshest] = await Promise.all([
-    api.exhibition
-      .list({
-        regions: [...activeRegions],
-        state: "current",
-        endingWithinDays: 14,
-        limit: SECTION_LIMIT,
-      })
-      .catch(() => emptyList),
-    api.exhibition
-      .new({ regions: [...activeRegions], limit: SECTION_LIMIT })
-      .catch(() => []),
-  ]);
-
-  type Item = (typeof freshest)[number];
   const all = [
     ...new Map(
-      [...freshest, ...endingSoon.items].map((item) => [item.id, item]),
+      [...freshest, ...endingSoon].map((item) => [item.id, item]),
     ).values(),
   ];
-  const slides = publicPosters(all, today, i18n);
-  const more = all.filter((item) => item.id !== slides[0]?.exhibitionId);
-  const withReason = (item: Item) => {
+  const withReason = (item: ExhibitionWithDetails) => {
     const row = toRowView(item, today, i18n);
     const place = item.museum.region
       ? t.regionName(item.museum.region)
@@ -73,7 +54,8 @@ export async function Landing() {
     };
   };
 
-  const picks = more
+  const picks = all
+    .slice(1)
     .filter((item) => item.categories.length)
     .slice(0, 2)
     .map(withReason);
@@ -82,8 +64,8 @@ export async function Landing() {
   ].slice(0, 2);
 
   const reminderItem =
-    endingSoon.items.find((item) => item.endDate && item.endDate > today) ??
-    endingSoon.items[0];
+    endingSoon.find((item) => item.endDate && item.endDate > today) ??
+    endingSoon[0];
   const reminder = reminderItem && toRowView(reminderItem, today, i18n);
 
   const year = Number(today.slice(0, 4));
@@ -128,19 +110,6 @@ export async function Landing() {
 
   return (
     <>
-      <h1 className="sr-only">{t.app.name}</h1>
-      <LeadStory
-        key={slides.map((slide) => slide.exhibitionId).join(",")}
-        slides={slides}
-      />
-      {more.length > 0 && (
-        <Rail
-          title={t.pages.home.moreToSee}
-          more={{ href: "/exhibitions", label: t.pages.home.seeAll }}
-          items={more.map((item) => ({ view: toRowView(item, today, i18n) }))}
-          emptyMessage={t.pages.browse.empty}
-        />
-      )}
       <section className="bg-cobalt text-cream -mx-(--gutter) mt-10 flex flex-col items-start justify-between gap-6 px-(--gutter) py-10 lg:flex-row lg:items-center">
         <div className="max-w-2xl">
           <h2 className="text-headline text-4xl sm:text-6xl">

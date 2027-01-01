@@ -169,7 +169,6 @@ export const t = {
       openExhibition: "View exhibition",
       previousExhibition: "Previous exhibition",
       nextExhibition: "Next exhibition",
-      moreToSee: "More to see",
       signInToSave: "Sign in to save",
       thisWeeksEdition: "This week's edition",
       thisWeeksEditionHint: "The week in exhibitions, every Sunday",
@@ -529,7 +528,7 @@ export const t = {
         body: "Pick exhibitions and get a walking route.",
       },
       nearby: {
-        title: "Open near you",
+        title: "Nearby museums",
         body: "Museums within walking distance right now.",
       },
     },

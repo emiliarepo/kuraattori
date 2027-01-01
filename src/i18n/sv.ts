@@ -169,7 +169,6 @@ export const t = {
       openExhibition: "Till utställningen",
       previousExhibition: "Föregående utställning",
       nextExhibition: "Nästa utställning",
-      moreToSee: "Mer att se",
       signInToSave: "Logga in för att spara",
       thisWeeksEdition: "Veckans nummer",
       thisWeeksEditionHint: "Veckans utställningar varje söndag",
@@ -530,7 +529,7 @@ export const t = {
         body: "Välj utställningar och få en promenadrutt.",
       },
       nearby: {
-        title: "Öppet nära dig",
+        title: "Museer i närheten",
         body: "Museer på gångavstånd just nu.",
       },
     },

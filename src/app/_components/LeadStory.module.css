@@ -176,7 +176,8 @@
 @media (width < 40rem) {
   .poster {
     grid-template-columns: 100%;
-    grid-template-rows: 76vw auto;
+    --art-height: min(76vw, calc(33svh - env(safe-area-inset-bottom)));
+    grid-template-rows: var(--art-height) auto;
   }
 
   .art {
@@ -190,7 +191,7 @@
   .copy {
     min-height: 0;
     padding: 22px var(--gutter) 8px;
-    gap: 15px;
+    gap: 12px;
   }
 
   .kicker {
@@ -206,7 +207,7 @@
   }
 
   .burst {
-    top: calc(76vw - 70px);
+    top: calc(var(--art-height) - 70px);
     right: 4vw;
     bottom: auto;
   }
