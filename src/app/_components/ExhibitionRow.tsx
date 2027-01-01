@@ -10,6 +10,7 @@ import { TimeBar, type TimeBarProps } from "~/app/_components/TimeBar";
 import { VisitRating } from "~/app/_components/VisitRating";
 import { type LocalizedText } from "~/domain/localized";
 import { type VisitRating as Rating } from "~/domain/rating-nudges";
+import { visitDate, type Visit } from "~/domain/visits";
 import { useI18n } from "~/i18n/client";
 import { INTL_LOCALE } from "~/i18n/locales";
 
@@ -25,8 +26,7 @@ export function ExhibitionRow({
   timeBar,
   status,
   whyLabel,
-  visitedAt,
-  visitNote,
+  visits = [],
   rating = null,
   signedIn = false,
   ratable = false,
@@ -42,24 +42,29 @@ export function ExhibitionRow({
   timeBar: TimeBarProps;
   status?: ExhibitionStatus | null;
   whyLabel?: string | null;
-  visitedAt?: Date | null;
-  visitNote?: string | null;
+  /** Newest first. */
+  visits?: readonly Pick<Visit, "visitedOn" | "note">[];
   rating?: Rating | null;
   signedIn?: boolean;
   ratable?: boolean;
 }) {
   const { t, locale } = useI18n();
   const showRating = signedIn && ratable && status === "visited";
-  const visitedLabel = visitedAt
+  const latest = visits[0];
+  const visitedLabel = latest
     ? t.pages.detail.visitedOn(
         new Intl.DateTimeFormat(INTL_LOCALE[locale], {
           timeZone: "Europe/Helsinki",
           day: "numeric",
           month: "numeric",
           year: "numeric",
-        }).format(visitedAt),
-      )
+        }).format(visitDate(latest.visitedOn)),
+      ) +
+      (visits.length > 1
+        ? ` · ${t.pages.detail.visitCount(visits.length)}`
+        : "")
     : null;
+  const visitNote = visits.find((visit) => visit.note)?.note;
   return (
     <li className="group/row border-rule-soft border-t first:border-t-0">
       <div className="relative">

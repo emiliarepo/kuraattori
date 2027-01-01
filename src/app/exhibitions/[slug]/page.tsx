@@ -278,8 +278,7 @@ export default async function ExhibitionDetailPage({
               exhibitionId={exhibition.id}
               initialStatus={exhibition.status}
               startDate={exhibition.startDate}
-              initialVisitedAt={exhibition.visitedAt}
-              initialNote={exhibition.visitNote}
+              initialVisits={exhibition.visits}
               initialRating={exhibition.rating}
             />
           ) : (

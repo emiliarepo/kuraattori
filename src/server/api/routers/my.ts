@@ -1,4 +1,4 @@
-import { and, count, eq, gte, lte, min, sql } from "drizzle-orm";
+import { and, count, eq, gte, lte, min } from "drizzle-orm";
 import { z } from "zod";
 
 import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
@@ -7,7 +7,14 @@ import { todayInHelsinki } from "~/domain/dates";
 import { localized } from "~/domain/localized";
 import { MY_SORTS, type MySort } from "~/domain/my-sort";
 import { INTL_LOCALE, LOCALES } from "~/i18n/locales";
-import { exhibitions, museums, userExhibitions } from "~/server/db/schema";
+import { visitDate, type Visit } from "~/domain/visits";
+import {
+  exhibitions,
+  museums,
+  userExhibitionVisits as visits,
+  userExhibitions,
+} from "~/server/db/schema";
+import { loadVisits } from "~/server/visits";
 
 const ENDING_SOON_WITHIN_DAYS = 7;
 const sortInput = z
@@ -36,14 +43,16 @@ function compareDates(a: Date | null, b: Date | null, descending = false) {
   return descending ? -difference : difference;
 }
 
+function compareDays(a: string, b: string, descending = false) {
+  return descending ? b.localeCompare(a) : a.localeCompare(b);
+}
+
 export const myRouter = createTRPCRouter({
   list: protectedProcedure.input(sortInput).query(async ({ ctx, input }) => {
     const userId = ctx.session.user.id;
     const statusRows = await ctx.db
       .select({
         exhibitionId: userExhibitions.exhibitionId,
-        visitedAt: userExhibitions.visitedAt,
-        note: userExhibitions.note,
         rating: userExhibitions.rating,
         createdAt: userExhibitions.createdAt,
         updatedAt: userExhibitions.updatedAt,
@@ -60,21 +69,30 @@ export const myRouter = createTRPCRouter({
         ),
       );
     if (!statusRows.length) return [];
-    const items = await withDetails(
-      ctx.db,
-      statusRows.map(({ exhibition, museum }) => ({ exhibition, museum })),
-      userId,
-    );
+    const [items, visitsById] = await Promise.all([
+      withDetails(
+        ctx.db,
+        statusRows.map(({ exhibition, museum }) => ({ exhibition, museum })),
+        userId,
+      ),
+      input.status === "visited"
+        ? loadVisits(ctx.db, userId)
+        : new Map<number, Visit[]>(),
+    ]);
     const itemByMemberId = new Map(
       items.flatMap((item) => item.memberIds.map((id) => [id, item] as const)),
     );
     const sort: MySort = input.sort ?? MY_SORTS[input.status][0];
+    const visitDay = (visits: readonly Visit[]) =>
+      (sort === "visited-oldest" ? visits.at(-1) : visits[0])?.visitedOn ?? "";
+    const visitsOf = (exhibitionId: number) =>
+      visitsById.get(exhibitionId) ?? [];
     statusRows.sort((a, b) => {
       let order = 0;
       if (input.status === "visited")
-        order = compareDates(
-          a.visitedAt,
-          b.visitedAt,
+        order = compareDays(
+          visitDay(visitsOf(a.exhibitionId)),
+          visitDay(visitsOf(b.exhibitionId)),
           sort !== "visited-oldest",
         );
       else if (sort === "added")
@@ -95,8 +113,7 @@ export const myRouter = createTRPCRouter({
       return [
         {
           ...item,
-          visitedAt: row.visitedAt,
-          visitNote: row.note,
+          visits: visitsOf(row.exhibitionId),
           rating: row.rating,
           createdAt: row.createdAt,
           updatedAt: row.updatedAt,
@@ -136,10 +153,10 @@ export const myRouter = createTRPCRouter({
           );
           break;
         case "visited-newest":
-          order = compareDates(a.visitedAt, b.visitedAt, true);
+          order = compareDays(visitDay(a.visits), visitDay(b.visits), true);
           break;
         case "visited-oldest":
-          order = compareDates(a.visitedAt, b.visitedAt);
+          order = compareDays(visitDay(a.visits), visitDay(b.visits));
           break;
         case "hidden-newest":
           order = compareDates(
@@ -158,24 +175,18 @@ export const myRouter = createTRPCRouter({
     const rows = await ctx.db
       .select({
         museumId: exhibitions.museumId,
-        firstVisitedAt: min(
-          sql<number>`coalesce(${userExhibitions.visitedAt}, ${userExhibitions.updatedAt}, ${userExhibitions.createdAt})`,
-        ),
+        firstVisitedOn: min(visits.visitedOn),
       })
-      .from(userExhibitions)
-      .innerJoin(exhibitions, eq(exhibitions.id, userExhibitions.exhibitionId))
-      .where(
-        and(
-          eq(userExhibitions.userId, ctx.session.user.id),
-          eq(userExhibitions.status, "visited"),
-        ),
-      )
+      .from(visits)
+      .innerJoin(exhibitions, eq(exhibitions.id, visits.exhibitionId))
+      .where(eq(visits.userId, ctx.session.user.id))
       .groupBy(exhibitions.museumId);
     return new Map(
-      rows.map((row) => [
-        row.museumId,
-        new Date(Number(row.firstVisitedAt) * 1000),
-      ]),
+      rows.flatMap((row) =>
+        row.firstVisitedOn
+          ? [[row.museumId, visitDate(row.firstVisitedOn)] as const]
+          : [],
+      ),
     );
   }),
   /** Drives the Omat tab dot: interested exhibitions ending within a week. */

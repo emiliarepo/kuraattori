@@ -6,7 +6,7 @@ import {
   loadCategoryIds,
   loadHiddenMatcher,
 } from "~/server/api/routers/exhibition";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, max, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { datesInRange, todayInHelsinki } from "~/domain/dates";
 import { hoursOn } from "~/domain/opening-hours";
@@ -15,8 +15,11 @@ import type { Db } from "~/server/db";
 import {
   exhibitions,
   museums,
+  userExhibitionVisits as visits,
   userExhibitions as state,
 } from "~/server/db/schema";
+import { loadVisits } from "~/server/visits";
+import type { Visit } from "~/domain/visits";
 import type { Command } from "./commands";
 import { saveExhibition, saveInterest } from "./write";
 
@@ -58,19 +61,11 @@ async function atMuseum(
     .where(eq(museums.id, museumId));
   if (!museum) throw new TRPCError({ code: "NOT_FOUND" });
   const [last] = await db
-    .select({ date: state.visitedAt })
-    .from(exhibitions)
-    .innerJoin(state, eq(state.exhibitionId, exhibitions.id))
-    .where(
-      and(
-        eq(exhibitions.museumId, museumId),
-        eq(state.userId, userId),
-        eq(state.status, "visited"),
-      ),
-    )
-    .orderBy(desc(state.visitedAt))
-    .limit(1);
-  const lastVisit = last?.date?.toISOString().slice(0, 10) ?? null;
+    .select({ date: max(visits.visitedOn) })
+    .from(visits)
+    .innerJoin(exhibitions, eq(exhibitions.id, visits.exhibitionId))
+    .where(and(eq(exhibitions.museumId, museumId), eq(visits.userId, userId)));
+  const lastVisit = last?.date ?? null;
   const rows = await db
     .select({ show: exhibitions, status: state.status })
     .from(exhibitions)
@@ -173,16 +168,21 @@ export async function companion(db: Db, userId: string, input: Command) {
     case "watchlist":
     case "history": {
       const history = input.action === "history";
-      const items = await db
+      const latest = db
         .select({
-          show: exhibitions,
-          museum: museums,
-          date: state.visitedAt,
-          rating: state.rating,
+          exhibitionId: visits.exhibitionId,
+          visitedOn: max(visits.visitedOn).as("visitedOn"),
         })
+        .from(visits)
+        .where(eq(visits.userId, userId))
+        .groupBy(visits.exhibitionId)
+        .as("latest");
+      const items = await db
+        .select({ show: exhibitions, museum: museums, rating: state.rating })
         .from(state)
         .innerJoin(exhibitions, eq(exhibitions.id, state.exhibitionId))
         .innerJoin(museums, eq(museums.id, exhibitions.museumId))
+        .leftJoin(latest, eq(latest.exhibitionId, state.exhibitionId))
         .where(
           and(
             eq(state.userId, userId),
@@ -191,7 +191,7 @@ export async function companion(db: Db, userId: string, input: Command) {
         )
         .orderBy(
           ...(history
-            ? [desc(state.visitedAt)]
+            ? [desc(latest.visitedOn)]
             : [
                 sql`coalesce(${exhibitions.endDate}, '9999-12-31') < ${today}`,
                 sql`coalesce(${exhibitions.endDate}, '9999-12-31')`,
@@ -201,22 +201,25 @@ export async function companion(db: Db, userId: string, input: Command) {
         .limit(pageSize + 1)
         .offset(input.offset);
       const rows = items.slice(0, pageSize);
-      const [ids, categories] = await Promise.all([
-        loadCategoryIds(
-          db,
-          rows.map((r) => r.show.id),
-        ),
+      const shownIds = rows.map((r) => r.show.id);
+      const [ids, categories, visitsById] = await Promise.all([
+        loadCategoryIds(db, shownIds),
         api.category.list(),
+        history ? loadVisits(db, userId, shownIds) : new Map<number, Visit[]>(),
       ]);
       const names = new Map(categories.map((c) => [c.id, c.name]));
       return {
         nextOffset: items.length > pageSize ? input.offset + pageSize : null,
-        items: rows.map(({ show, museum, date, rating }) => ({
-          ...summary(show, museum),
-          categories: ids.get(show.id)?.map((id) => names.get(id)) ?? [],
-          visitedOn: date?.toISOString().slice(0, 10) ?? null,
-          rating,
-        })),
+        items: rows.map(({ show, museum, rating }) => {
+          const days = (visitsById.get(show.id) ?? []).map((v) => v.visitedOn);
+          return {
+            ...summary(show, museum),
+            categories: ids.get(show.id)?.map((id) => names.get(id)) ?? [],
+            visitedOn: days[0] ?? null,
+            visits: days,
+            rating,
+          };
+        }),
       };
     }
     case "museums": {

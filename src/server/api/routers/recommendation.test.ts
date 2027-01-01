@@ -3,6 +3,7 @@ import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { todayInHelsinki } from "~/domain/dates";
 import * as schema from "~/server/db/schema";
 
 vi.setSystemTime(new Date("2026-09-27T12:00:00Z"));
@@ -23,6 +24,7 @@ const ctx = {
 } as unknown as Parameters<typeof createCaller>[0];
 
 afterEach(async () => {
+  await client.execute("delete from kuraattori_user_exhibition_visit");
   await client.execute("delete from kuraattori_user_exhibition");
   await client.execute("delete from kuraattori_user_followed_museum");
   await client.execute("delete from kuraattori_user_interest");
@@ -155,22 +157,21 @@ describe("recommendation.forYou", () => {
       { userId, categoryId: 1, weight: 1 },
       { userId, categoryId: 2, weight: 1 },
     ]);
-    await db.insert(schema.userExhibitions).values([
-      {
+    await db.insert(schema.userExhibitions).values(
+      [1, 2].map((exhibitionId) => ({
         userId,
-        exhibitionId: 1,
-        status: "visited",
-        visitedAt: new Date(),
-        rating: "up",
-      },
-      {
+        exhibitionId,
+        status: "visited" as const,
+        rating: "up" as const,
+      })),
+    );
+    await db.insert(schema.userExhibitionVisits).values(
+      [1, 2].map((exhibitionId) => ({
         userId,
-        exhibitionId: 2,
-        status: "visited",
-        visitedAt: new Date(),
-        rating: "up",
-      },
-    ]);
+        exhibitionId,
+        visitedOn: todayInHelsinki(),
+      })),
+    );
 
     const result = await createCaller(ctx).recommendation.forYou();
     expect(result.map((item) => item.exhibition.slug)).toEqual(["e3", "e4"]);

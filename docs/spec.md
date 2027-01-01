@@ -28,7 +28,7 @@ museums(id, source, source_id, name, slug, city, region, address, latitude, long
 exhibitions(id, source, source_id, museum_id, slug, title_fi/en/sv, description_fi/en/sv, start_date, end_date, source_url, image_url, museum_card_eligible, source_payload_hash, created_at, updated_at, last_fetched_at, last_seen_at)
 categories(id, source, source_id, name, slug, created_at, updated_at); exhibition_categories(exhibition_id, category_id) PK both
 user_interests(user_id, category_id, weight default 1); user_regions(user_id, region); user_followed_museums(user_id, museum_id)
-user_exhibitions(user_id, exhibition_id, status interested|visited|hidden, visited_at, created_at, updated_at)
+user_exhibitions(user_id, exhibition_id, status interested|visited|hidden, rating, created_at, updated_at) · user_exhibition_visits(id, user_id, exhibition_id, visited_on, note; unique per user, exhibition and day)
 data_sources(id, name, adapter, enabled, last_successful_import_at, created_at, updated_at)
 import_runs(id, data_source_id, started_at, completed_at, status, items_fetched, items_created, items_updated, items_unchanged, items_missing, items_failed, error_message)
 

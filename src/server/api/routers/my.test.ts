@@ -3,6 +3,9 @@ import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { toSavingsVisits, toYearReviewVisits } from "~/app/my/year/visits";
+import { summarizeSavings } from "~/domain/savings";
+import { summarizeYear } from "~/domain/year-review";
 import * as schema from "~/server/db/schema";
 
 vi.setSystemTime(new Date("2026-09-27T12:00:00Z"));
@@ -22,7 +25,24 @@ const ctx = {
   headers: new Headers(),
 } as unknown as Parameters<typeof createCaller>[0];
 
+async function markVisited(
+  exhibitionId: number,
+  ...visits: (string | { visitedOn: string; note: string })[]
+) {
+  await db
+    .insert(schema.userExhibitions)
+    .values({ userId, exhibitionId, status: "visited" });
+  await db.insert(schema.userExhibitionVisits).values(
+    visits.map((visit) => ({
+      userId,
+      exhibitionId,
+      ...(typeof visit === "string" ? { visitedOn: visit } : visit),
+    })),
+  );
+}
+
 afterEach(async () => {
+  await client.execute("delete from kuraattori_user_exhibition_visit");
   await client.execute("delete from kuraattori_user_exhibition");
   await client.execute("delete from kuraattori_exhibition");
   await client.execute("delete from kuraattori_museum");
@@ -122,7 +142,7 @@ describe("my.list", () => {
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  it("sorts visits and hidden entries by status dates, with id ties", async () => {
+  it("sorts visits newest first by the latest visit and oldest first by the first, hidden entries by status dates", async () => {
     await db.insert(schema.museums).values({
       id: 1,
       source: "test",
@@ -143,25 +163,10 @@ describe("my.list", () => {
         sourcePayloadHash: `${id}`,
       })),
     );
+    await markVisited(1, "2026-01-15", "2026-03-01");
+    await markVisited(2, "2026-02-01");
+    await markVisited(3, "2026-01-01");
     await db.insert(schema.userExhibitions).values([
-      {
-        userId,
-        exhibitionId: 1,
-        status: "visited",
-        visitedAt: new Date("2026-01-01T12:00:00Z"),
-      },
-      {
-        userId,
-        exhibitionId: 2,
-        status: "visited",
-        visitedAt: new Date("2026-02-01T12:00:00Z"),
-      },
-      {
-        userId,
-        exhibitionId: 3,
-        status: "visited",
-        visitedAt: new Date("2026-02-01T12:00:00Z"),
-      },
       {
         userId,
         exhibitionId: 4,
@@ -185,12 +190,12 @@ describe("my.list", () => {
     const caller = createCaller(ctx);
     expect(
       (await caller.my.list({ status: "visited" })).map((item) => item.id),
-    ).toEqual([2, 3, 1]);
+    ).toEqual([1, 2, 3]);
     expect(
       (await caller.my.list({ status: "visited", sort: "visited-oldest" })).map(
         (item) => item.id,
       ),
-    ).toEqual([1, 2, 3]);
+    ).toEqual([3, 1, 2]);
     expect(
       (await caller.my.list({ status: "visited", sort: "name" })).map(
         (item) => item.id,
@@ -256,7 +261,7 @@ describe("my.list", () => {
     expect(hidden.map((item) => item.slug)).toEqual(["hidden-one"]);
   });
 
-  it("orders visits by date and returns their private notes", async () => {
+  it("orders visited exhibitions by date and returns every visit with its private note", async () => {
     await db.insert(schema.museums).values({
       id: 1,
       source: "test",
@@ -287,29 +292,61 @@ describe("my.list", () => {
         sourcePayloadHash: "b",
       },
     ]);
-    await db.insert(schema.userExhibitions).values([
-      {
-        userId,
-        exhibitionId: 1,
-        status: "visited",
-        visitedAt: new Date("2026-05-01T12:00:00Z"),
-        note: "Vanha muisto",
-      },
-      {
-        userId,
-        exhibitionId: 2,
-        status: "visited",
-        visitedAt: new Date("2026-08-01T12:00:00Z"),
-        note: "Uusi muisto",
-      },
-    ]);
+    await markVisited(1, { visitedOn: "2026-05-01", note: "Vanha muisto" });
+    await markVisited(
+      2,
+      { visitedOn: "2026-06-01", note: "Ensikerta" },
+      "2026-08-01",
+    );
 
-    const visits = await createCaller(ctx).my.list({ status: "visited" });
-    expect(visits.map(({ slug }) => slug)).toEqual(["newer", "older"]);
-    expect(visits.map(({ visitNote }) => visitNote)).toEqual([
-      "Uusi muisto",
-      "Vanha muisto",
+    const items = await createCaller(ctx).my.list({ status: "visited" });
+    expect(items.map(({ slug }) => slug)).toEqual(["newer", "older"]);
+    expect(
+      items.map(({ visits }) =>
+        visits.map(({ visitedOn, note }) => ({ visitedOn, note })),
+      ),
+    ).toEqual([
+      [
+        { visitedOn: "2026-08-01", note: null },
+        { visitedOn: "2026-06-01", note: "Ensikerta" },
+      ],
+      [{ visitedOn: "2026-05-01", note: "Vanha muisto" }],
     ]);
+  });
+
+  it("counts every visit day in the year review and the Museokortti savings", async () => {
+    await db.insert(schema.museums).values({
+      id: 1,
+      source: "test",
+      sourceId: "m1",
+      name: "Ateneum",
+      slug: "ateneum",
+      city: "Helsinki",
+    });
+    await db.insert(schema.exhibitions).values({
+      id: 1,
+      source: "test",
+      sourceId: "e1",
+      museumId: 1,
+      slug: "twice",
+      titleFi: "Kahdesti",
+      startDate: "2026-01-01",
+      museumCardEligible: true,
+      admissionAdultCents: 1500,
+      sourcePayloadHash: "a",
+    });
+    await markVisited(1, "2026-03-01", "2026-05-01");
+
+    const items = await createCaller(ctx).my.list({ status: "visited" });
+    expect(summarizeSavings(toSavingsVisits(items), 2026)?.savedCents).toBe(
+      3000,
+    );
+    expect(summarizeYear(toYearReviewVisits(items, "fi"), 2026)).toMatchObject({
+      visitCount: 2,
+      museumCount: 1,
+      firstVisit: { visitedAt: new Date("2026-03-01T12:00:00Z") },
+      latestVisit: { visitedAt: new Date("2026-05-01T12:00:00Z") },
+    });
   });
 });
 
@@ -369,8 +406,12 @@ describe("my.endingSoonCount", () => {
   });
 });
 
-describe("userExhibition.updateVisit", () => {
-  it("validates exhibition date bounds and clears date and note when status changes", async () => {
+describe("userExhibition visits", () => {
+  const exhibitionId = 1;
+  const caller = () => createCaller(ctx).userExhibition;
+  const days = (visits: readonly { visitedOn: string }[]) =>
+    visits.map((visit) => visit.visitedOn);
+  async function seed() {
     await db.insert(schema.museums).values({
       id: 1,
       source: "test",
@@ -379,7 +420,7 @@ describe("userExhibition.updateVisit", () => {
       slug: "ateneum",
     });
     await db.insert(schema.exhibitions).values({
-      id: 1,
+      id: exhibitionId,
       source: "test",
       sourceId: "e1",
       museumId: 1,
@@ -388,39 +429,202 @@ describe("userExhibition.updateVisit", () => {
       startDate: "2026-01-01",
       sourcePayloadHash: "a",
     });
-    await db.insert(schema.userExhibitions).values({
-      userId,
-      exhibitionId: 1,
+  }
+  async function state() {
+    const [row] = await db
+      .select({
+        status: schema.userExhibitions.status,
+        rating: schema.userExhibitions.rating,
+      })
+      .from(schema.userExhibitions);
+    return row ?? null;
+  }
+
+  it("marks Käyty with today's visit, and a retried request keeps the visit and rating", async () => {
+    await seed();
+    const marked = await caller().setStatus({
+      exhibitionId,
       status: "visited",
-      visitedAt: new Date("2026-02-01T12:00:00Z"),
-      note: "Muistiinpano",
+      expected: null,
     });
-    const caller = createCaller(ctx);
+    expect(days(marked.visits)).toEqual(["2026-09-27"]);
+    await caller().setRating({ exhibitionId, rating: "up" });
+    const retried = await caller().setStatus({
+      exhibitionId,
+      status: "visited",
+      expected: null,
+    });
+    expect(retried.visits).toEqual(marked.visits);
+    expect(await state()).toEqual({ status: "visited", rating: "up" });
     await expect(
-      caller.userExhibition.updateVisit({
-        exhibitionId: 1,
+      caller().setStatus({
+        exhibitionId: 999,
+        status: "interested",
+        expected: null,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("adds visits on distinct days, takes a retried add as done and refuses a second visit on a taken day", async () => {
+    await seed();
+    await markVisited(exhibitionId, "2026-09-27");
+    await caller().setRating({ exhibitionId, rating: "down" });
+    const add = { exhibitionId, visitedOn: "2026-09-01", note: " Toinen " };
+    const added = await caller().addVisit(add);
+    expect(
+      added.visits.map(({ visitedOn, note }) => ({ visitedOn, note })),
+    ).toEqual([
+      { visitedOn: "2026-09-27", note: null },
+      { visitedOn: "2026-09-01", note: "Toinen" },
+    ]);
+    expect((await caller().addVisit(add)).visits).toEqual(added.visits);
+    await expect(
+      caller().addVisit({ ...add, note: "Eri muisto" }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(
+      caller().updateVisit({
+        exhibitionId,
+        visitId: added.visits[1]!.id,
+        visitedOn: "2026-09-27",
+        note: "",
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    for (const visitedOn of ["2025-12-31", "2026-09-28", "2026-02-30"])
+      await expect(
+        caller().addVisit({ exhibitionId, visitedOn, note: "" }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(await state()).toEqual({ status: "visited", rating: "down" });
+    expect(await db.select().from(schema.userExhibitionVisits)).toHaveLength(2);
+  });
+
+  it("edits one visit's date and note and leaves the other visits alone", async () => {
+    await seed();
+    await markVisited(exhibitionId, "2026-09-27", {
+      visitedOn: "2026-03-01",
+      note: "Ensikerta",
+    });
+    const [latest, first] = (
+      await caller().addVisit({
+        exhibitionId,
+        visitedOn: "2026-09-27",
+        note: "",
+      })
+    ).visits;
+    const edited = await caller().updateVisit({
+      exhibitionId,
+      visitId: first!.id,
+      visitedOn: "2026-03-02",
+      note: "Ensikerta, oikea päivä",
+    });
+    expect(edited.visits).toEqual([
+      latest,
+      {
+        id: first!.id,
+        visitedOn: "2026-03-02",
+        note: "Ensikerta, oikea päivä",
+      },
+    ]);
+    await expect(
+      caller().updateVisit({
+        exhibitionId,
+        visitId: first!.id,
         visitedOn: "2025-12-31",
         note: "",
       }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("removes a visit but never the last one, and a repeated removal succeeds", async () => {
+    await seed();
+    await markVisited(exhibitionId, "2026-09-27", "2026-09-01");
+    const before = (
+      await caller().addVisit({
+        exhibitionId,
+        visitedOn: "2026-09-27",
+        note: "",
+      })
+    ).visits;
+    const remove = { exhibitionId, visitId: before[1]!.id };
+    expect(days((await caller().removeVisit(remove)).visits)).toEqual([
+      "2026-09-27",
+    ]);
+    expect(days((await caller().removeVisit(remove)).visits)).toEqual([
+      "2026-09-27",
+    ]);
     await expect(
-      caller.userExhibition.updateVisit({
-        exhibitionId: 1,
-        visitedOn: "2099-01-01",
+      caller().removeVisit({ exhibitionId, visitId: before[0]!.id }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(await state()).toMatchObject({ status: "visited" });
+  });
+
+  it("leaving Käyty removes every visit, but not from a page showing an older status", async () => {
+    await seed();
+    await markVisited(exhibitionId, "2026-09-27", {
+      visitedOn: "2026-09-01",
+      note: "Muisto",
+    });
+    await caller().setRating({ exhibitionId, rating: "up" });
+    await expect(
+      caller().setStatus({
+        exhibitionId,
+        status: "hidden",
+        expected: "interested",
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(await db.select().from(schema.userExhibitionVisits)).toHaveLength(2);
+
+    const ids = (await db.select().from(schema.userExhibitionVisits))
+      .sort((a, b) => b.visitedOn.localeCompare(a.visitedOn))
+      .map((v) => v.id);
+    await expect(
+      caller().setStatus({
+        exhibitionId,
+        status: null,
+        expected: "visited",
+        expectedVisitIds: ids.slice(0, 1),
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const hidden = await caller().setStatus({
+      exhibitionId,
+      status: "hidden",
+      expected: "visited",
+      expectedVisitIds: ids,
+    });
+    expect(hidden.visits).toEqual([]);
+    expect(await state()).toEqual({ status: "hidden", rating: null });
+    expect(await db.select().from(schema.userExhibitionVisits)).toEqual([]);
+
+    await caller().setStatus({
+      exhibitionId,
+      status: null,
+      expected: "hidden",
+    });
+    expect(await state()).toBeNull();
+  });
+
+  it("keeps another user's visits out of reach", async () => {
+    await seed();
+    await db
+      .insert(schema.users)
+      .values({ id: "user-2", email: "user-2@example.com" })
+      .onConflictDoNothing();
+    const [theirs] = await db
+      .insert(schema.userExhibitionVisits)
+      .values([
+        { userId: "user-2", exhibitionId, visitedOn: "2026-09-01" },
+        { userId: "user-2", exhibitionId, visitedOn: "2026-09-02" },
+      ])
+      .returning({ id: schema.userExhibitionVisits.id });
+    await expect(
+      caller().updateVisit({
+        exhibitionId,
+        visitId: theirs!.id,
+        visitedOn: "2026-09-03",
         note: "",
       }),
-    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-
-    await caller.userExhibition.setStatus({
-      exhibitionId: 1,
-      status: "hidden",
-    });
-    const [updated] = await db.select().from(schema.userExhibitions);
-    expect(updated).toMatchObject({
-      status: "hidden",
-      visitedAt: null,
-      note: null,
-    });
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await caller().removeVisit({ exhibitionId, visitId: theirs!.id });
+    expect(await db.select().from(schema.userExhibitionVisits)).toHaveLength(2);
   });
 });
 
@@ -442,22 +646,12 @@ describe("my.stamps", () => {
         sourcePayloadHash: String(id),
       })),
     );
-    await db.insert(schema.userExhibitions).values([
-      {
-        userId,
-        exhibitionId: 1,
-        status: "visited",
-        visitedAt: new Date("2026-05-01T10:00:00Z"),
-      },
-      {
-        userId,
-        exhibitionId: 2,
-        status: "visited",
-        visitedAt: new Date("2026-03-01T10:00:00Z"),
-      },
-      { userId, exhibitionId: 3, status: "interested" },
-    ]);
+    await markVisited(1, "2026-05-01", "2026-02-15");
+    await markVisited(2, "2026-03-01");
+    await db
+      .insert(schema.userExhibitions)
+      .values({ userId, exhibitionId: 3, status: "interested" });
     const stamps = await createCaller(ctx).my.stamps();
-    expect([...stamps]).toEqual([[1, new Date("2026-03-01T10:00:00Z")]]);
+    expect([...stamps]).toEqual([[1, new Date("2026-02-15T12:00:00Z")]]);
   });
 });

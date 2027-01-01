@@ -55,7 +55,12 @@ async function seedUser(id: string) {
     userId: id,
     exhibitionId: 1,
     status: "visited",
-    visitedAt: new Date("2026-05-01"),
+    rating: "up",
+  });
+  await libsql.insert(schema.userExhibitionVisits).values({
+    userId: id,
+    exhibitionId: 1,
+    visitedOn: "2026-05-01",
     note: "Hieno",
   });
   await libsql
@@ -139,7 +144,10 @@ describe("account data", () => {
     expect(data.user?.email).toBe("kept@example.com");
     expect(data.regions).toEqual(["Uusimaa"]);
     expect(data.exhibitions).toMatchObject([
-      { status: "visited", note: "Hieno" },
+      { exhibitionId: 1, status: "visited", rating: "up" },
+    ]);
+    expect(data.visits).toMatchObject([
+      { exhibitionId: 1, visitedOn: "2026-05-01", note: "Hieno" },
     ]);
     expect(data.calendarFeed?.token).toBe("feed-kept");
     expect(data.savedTrips).toMatchObject([

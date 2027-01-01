@@ -42,7 +42,7 @@ export function StatusHeart({
         : t.ui.status.announceCleared,
     );
     mutation.mutate(
-      { exhibitionId, status: "interested" },
+      { exhibitionId, status: next, expected: previous },
       {
         onSuccess: () => void refreshStatusData(),
         onError: () => setCurrent(previous),

@@ -30,6 +30,8 @@ import {
 import { endDateOrFar } from "~/server/db/expressions";
 import type { createTRPCContext } from "~/server/api/trpc";
 import type { Db } from "~/server/db";
+import { type Visit } from "~/domain/visits";
+import { loadVisits } from "~/server/visits";
 
 const NEW_WITHIN_DAYS = 30;
 
@@ -165,8 +167,6 @@ export async function withDetails(
           .select({
             exhibitionId: userExhibitions.exhibitionId,
             status: userExhibitions.status,
-            visitedAt: userExhibitions.visitedAt,
-            note: userExhibitions.note,
             rating: userExhibitions.rating,
           })
           .from(userExhibitions)
@@ -178,45 +178,47 @@ export async function withDetails(
           ),
       )
     : [];
+  const visitedIds = states.flatMap((state) =>
+    state.status === "visited" ? [state.exhibitionId] : [],
+  );
+  const visitsById =
+    userId && visitedIds.length
+      ? await loadVisits(db, userId, visitedIds)
+      : new Map<number, Visit[]>();
   const today = todayInHelsinki();
-  return groups.map(({ exhibition, museum, venues, memberIds: groupIds }) => ({
-    ...exhibition,
-    phase: getPhase(exhibition, today),
-    daysRemaining: getDaysRemaining(exhibition, today),
-    urgency: getUrgency(exhibition, today),
-    museum,
-    venues,
-    /** Every exhibition id this canonical row stands in for (itself, or its whole group). */
-    memberIds: groupIds,
-    categories: (categoryIdsByExhibition.get(exhibition.id) ?? []).flatMap(
-      (categoryId) => {
-        const category = categoryById.get(categoryId);
-        return category
-          ? [
-              {
-                id: category.id,
-                name: category.name,
-                nameEn: category.nameEn,
-                nameSv: category.nameSv,
-                slug: category.slug,
-              },
-            ]
-          : [];
-      },
-    ),
-    status:
-      states.find((state) => groupIds.includes(state.exhibitionId))?.status ??
-      null,
-    visitedAt:
-      states.find((state) => groupIds.includes(state.exhibitionId))
-        ?.visitedAt ?? null,
-    visitNote:
-      states.find((state) => groupIds.includes(state.exhibitionId))?.note ??
-      null,
-    rating:
-      states.find((state) => groupIds.includes(state.exhibitionId))?.rating ??
-      null,
-  }));
+  return groups.map(({ exhibition, museum, venues, memberIds: groupIds }) => {
+    const state = states.find((s) => groupIds.includes(s.exhibitionId));
+    return {
+      ...exhibition,
+      phase: getPhase(exhibition, today),
+      daysRemaining: getDaysRemaining(exhibition, today),
+      urgency: getUrgency(exhibition, today),
+      museum,
+      venues,
+      /** Every exhibition id this canonical row stands in for (itself, or its whole group). */
+      memberIds: groupIds,
+      categories: (categoryIdsByExhibition.get(exhibition.id) ?? []).flatMap(
+        (categoryId) => {
+          const category = categoryById.get(categoryId);
+          return category
+            ? [
+                {
+                  id: category.id,
+                  name: category.name,
+                  nameEn: category.nameEn,
+                  nameSv: category.nameSv,
+                  slug: category.slug,
+                },
+              ]
+            : [];
+        },
+      ),
+      status: state?.status ?? null,
+      /** Newest first; empty unless the status is visited. */
+      visits: (state && visitsById.get(state.exhibitionId)) ?? [],
+      rating: state?.rating ?? null,
+    };
+  });
 }
 
 async function listExhibitions(ctx: ApiContext, input: ListInput) {
