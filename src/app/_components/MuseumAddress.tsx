@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-import { isApplePlatform, mapHref } from "~/app/_lib/maps";
+import { useApplePlatform } from "~/app/_lib/use-apple-platform";
+import { mapHref } from "~/app/_lib/maps";
 import { useI18n } from "~/i18n/client";
 
 export function MuseumAddress({
@@ -13,17 +12,7 @@ export function MuseumAddress({
   address: string;
 }) {
   const { t } = useI18n();
-  const [apple, setApple] = useState(false);
-
-  useEffect(() => {
-    setApple(
-      isApplePlatform(
-        navigator.userAgent,
-        navigator.platform,
-        navigator.maxTouchPoints,
-      ),
-    );
-  }, []);
+  const apple = useApplePlatform();
 
   return (
     <div className="font-sans text-sm">

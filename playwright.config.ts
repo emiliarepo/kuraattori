@@ -23,6 +23,8 @@ const TEST_AUTH_SECRET = "e2e-test-only-secret";
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // The local D1 read logger counts concurrent page loads in one burst.
+  workers: 2,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",

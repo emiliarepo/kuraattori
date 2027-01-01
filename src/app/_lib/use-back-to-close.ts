@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useRef } from "react";
 
 /**
  * While `open`, pushes a history entry so the browser back button closes the
@@ -15,8 +15,7 @@ import { useEffect, useRef } from "react";
 export function useBackToClose(open: boolean, onClose: () => void): () => void {
   const pushedRef = useRef(false);
   const hrefAtPushRef = useRef("");
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const close = useEffectEvent(onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -26,7 +25,7 @@ export function useBackToClose(open: boolean, onClose: () => void): () => void {
 
     function handlePopState() {
       pushedRef.current = false;
-      onCloseRef.current();
+      close();
     }
     window.addEventListener("popstate", handlePopState);
     return () => {

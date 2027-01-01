@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import * as schema from "~/server/db/schema";
 
+vi.setSystemTime(new Date("2026-09-27T12:00:00Z"));
 process.env.AUTH_SECRET ??= "test-secret";
 vi.mock("~/server/auth", () => ({ auth: vi.fn() }));
 const { createCaller } = await import("~/server/api/root");
