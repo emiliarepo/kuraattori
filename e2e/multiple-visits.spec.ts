@@ -59,6 +59,7 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
     page.getByRole("button", { name: detail.removeVisit }),
   ).toHaveCount(0);
 
+  const summary = `${detail.visitedOn(format(today))} · ${detail.visitCount(2)}`;
   const newVisit = page.getByRole("group", { name: detail.newVisit });
   async function addVisit(day: string, note: string) {
     await page.getByRole("button", { name: detail.addVisit }).click();
@@ -68,10 +69,9 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
       responded(page, "userExhibition.addVisit"),
       newVisit.getByRole("button", { name: detail.addVisit }).click(),
     ]);
+    await expect(page.getByText(summary)).toBeVisible();
   }
   await addVisit(earlier, "Toinen kerta");
-  const summary = `${detail.visitedOn(format(today))} · ${detail.visitCount(2)}`;
-  await expect(page.getByText(summary)).toBeVisible();
 
   await page.getByRole("button", { name: detail.addVisit }).click();
   await newVisit.getByLabel(detail.visitDate).fill(earlier);
