@@ -67,13 +67,13 @@ export default async function EditionPage({ params }: { params: Params }) {
   const { region: slug, date } = await params;
   const region = editionRegionBySlug(slug);
   if (!region) notFound();
-  const [edition, archive, session, i18n] = await Promise.all([
+  const [edition, session, i18n] = await Promise.all([
     getEdition(slug, date),
-    api.edition.archive({ region: slug }),
     auth(),
     getI18n(),
   ]);
   if (!edition) notFound();
+  const archive = await api.edition.archive({ region: slug });
   const { t, locale } = i18n;
   const signedIn = Boolean(session?.user);
   const today = todayInHelsinki();
