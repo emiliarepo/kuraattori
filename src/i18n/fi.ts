@@ -542,3 +542,37 @@ type Widen<T> = T extends string
 
 /** The shape every locale's strings must match exactly. */
 export type Messages = Widen<typeof t>;
+
+export const companionText = {
+  title: "Museokaveri",
+  intro:
+    "Etsi näyttely päivälle ja tarkista museon tavalliset aukioloajat. Juhlapyhät ja muut poikkeukset voivat muuttaa niitä.",
+  query: "Kaupunki, museo tai näyttely",
+  date: "Päivä",
+  search: "Hae näyttelyitä",
+  empty: "Näyttelyitä ei löytynyt.",
+  next: "Seuraavat näyttelyt",
+  open: "Avoinna",
+  closed: "Suljettu",
+  unknown: "Aukioloajat puuttuvat",
+  free: "Vapaa pääsy",
+  visit: "Kirjaa käynti",
+  visitedOn: "Käyntipäivä",
+  rating: "Arvio",
+  unchanged: "Ei muutosta",
+  up: "Pidin",
+  down: "En pitänyt",
+  saved: "Käynti tallennettu",
+  error:
+    "Tallennus epäonnistui. Tarkista käyntipäivä ja aiempi merkintä Omat-sivulta.",
+  invalid: "Valitse tämä päivä tai tuleva päivä.",
+  links: "Omat tiedot",
+  history: "Käynnit ja arviot",
+  watch: "Kiinnostavat",
+  profile: "Kiinnostuksen kohteet",
+  trip: "Matkalla",
+  recommendations: "Sinulle",
+  until: "Päättyy",
+  visited: "Käyty",
+  interested: "Kiinnostaa",
+};

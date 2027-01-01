@@ -53,7 +53,7 @@ const listInput = z
     path: ["to"],
   });
 
-async function loadPreferences(
+export async function loadPreferences(
   db: Db,
   userId: string,
 ): Promise<UserPreferences> {

@@ -4,6 +4,8 @@ Kuraattori is a Finnish web app (also in English and Swedish) for finding museum
 
 Live at **https://kuraattori.emiliarepo.dev**.
 
+[Connect your ChatGPT dot to Kuraattori](docs/companion.md) with a private Sites plugin or the signed-in cloud browser.
+
 ## Features
 
 - **Landing page:** anonymous visitors at `/` get a magazine-cover front page that shows the personal features (Sinulle, reminders, Museopassi) with the real components. Everyone can go straight to the feed at `/feed`.
