@@ -165,6 +165,12 @@ export const t = {
       my: "Sign in to see your exhibitions.",
     },
     home: {
+      featured: "Featured exhibitions",
+      openExhibition: "View exhibition",
+      previousExhibition: "Previous exhibition",
+      nextExhibition: "Next exhibition",
+      moreToSee: "More to see",
+      signInToSave: "Sign in to save",
       thisWeeksEdition: "This week's edition",
       thisWeeksEditionHint: "The week in exhibitions, every Sunday",
       endingSoon: "Ending soon",
@@ -298,6 +304,7 @@ export const t = {
       saveVisit: "Save",
       saving: "Saving…",
       visitSaved: "Visit details saved.",
+      statusError: "Could not save your status.",
       visitSaveError: "Couldn't save the visit details.",
       clearVisitConfirm: "Remove the visit date and note?",
       clearVisitsConfirm: (count: number) =>

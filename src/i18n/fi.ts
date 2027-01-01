@@ -167,6 +167,12 @@ export const t = {
       my: "Kirjaudu sisään nähdäksesi omat näyttelysi.",
     },
     home: {
+      featured: "Näyttelypoiminnat",
+      openExhibition: "Näyttelyyn",
+      previousExhibition: "Edellinen näyttely",
+      nextExhibition: "Seuraava näyttely",
+      moreToSee: "Lisää nähtävää",
+      signInToSave: "Kirjaudu ja merkitse kiinnostavaksi",
       thisWeeksEdition: "Tämän viikon numero",
       thisWeeksEditionHint: "Viikon näyttelyt koottuna sunnuntaisin",
       endingSoon: "Päättyy pian",
@@ -300,6 +306,7 @@ export const t = {
       saveVisit: "Tallenna",
       saving: "Tallennetaan…",
       visitSaved: "Käyntitiedot tallennettu.",
+      statusError: "Merkinnän tallennus epäonnistui.",
       visitSaveError: "Käyntitietojen tallennus epäonnistui.",
       clearVisitConfirm: "Poistetaanko käyntipäivä ja muistiinpano?",
       clearVisitsConfirm: (count: number) =>

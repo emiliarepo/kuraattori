@@ -4,7 +4,7 @@ import { t } from "../src/i18n/fi";
 
 const personalHeading = { name: t.landing.hero };
 
-test("anonymous / is the landing page, without the app navigation and with its actions above the fold on a phone", async ({
+test("anonymous visitors can open exhibitions and navigate from the first screen", async ({
   page,
   assertPageClean,
 }) => {
@@ -19,11 +19,14 @@ test("anonymous / is the landing page, without the app navigation and with its a
 
   await expect(
     page.getByRole("navigation", { name: t.ui.nav.main }),
-  ).toHaveCount(0);
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: t.pages.home.openExhibition }),
+  ).toBeInViewport({ ratio: 1 });
   for (const name of [t.landing.browse, t.landing.signIn]) {
     await expect(
       page.getByRole("link", { name, exact: true }).first(),
-    ).toBeInViewport({ ratio: 1 });
+    ).toBeVisible();
   }
 
   assertPageClean();

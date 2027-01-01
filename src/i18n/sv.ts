@@ -165,6 +165,12 @@ export const t = {
       my: "Logga in för att se dina utställningar.",
     },
     home: {
+      featured: "Utvalda utställningar",
+      openExhibition: "Till utställningen",
+      previousExhibition: "Föregående utställning",
+      nextExhibition: "Nästa utställning",
+      moreToSee: "Mer att se",
+      signInToSave: "Logga in för att spara",
       thisWeeksEdition: "Veckans nummer",
       thisWeeksEditionHint: "Veckans utställningar varje söndag",
       endingSoon: "Slutar snart",
@@ -298,6 +304,7 @@ export const t = {
       saveVisit: "Spara",
       saving: "Sparar…",
       visitSaved: "Besöksuppgifterna sparade.",
+      statusError: "Det gick inte att spara markeringen.",
       visitSaveError: "Besöksuppgifterna kunde inte sparas.",
       clearVisitConfirm: "Ta bort besöksdagen och anteckningen?",
       clearVisitsConfirm: (count: number) =>

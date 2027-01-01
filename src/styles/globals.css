@@ -118,6 +118,12 @@
   }
 }
 
+@utility poster-heart {
+  @apply hover:bg-orange hover:text-ink hover:border-orange inline-flex items-center justify-center rounded-full border;
+  width: var(--action-size);
+  height: var(--action-size);
+}
+
 @utility rail {
   display: flex;
   overflow-x: auto;

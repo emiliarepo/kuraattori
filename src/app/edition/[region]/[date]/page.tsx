@@ -9,13 +9,12 @@ import { LeadStory } from "~/app/_components/LeadStory";
 import { Rail } from "~/app/_components/Rail";
 import { Section } from "~/app/_components/Section";
 import { EditionRegionTabs } from "~/app/edition/EditionRegionTabs";
-import { imageAlt, urgencyLabelText } from "~/app/_lib/exhibition-format";
+import { posterSlide } from "~/app/_lib/poster";
 import { toRowView } from "~/app/_lib/row";
 import { siteUrl } from "~/app/_lib/site-url";
 import { todayInHelsinki } from "~/domain/dates";
 import { editionRegionBySlug } from "~/domain/edition";
-import { archivedImagePath, imageSources } from "~/domain/images";
-import { localized } from "~/domain/localized";
+import { archivedImagePath } from "~/domain/images";
 import { formatDate } from "~/i18n/format";
 import { getI18n } from "~/i18n/server";
 import { auth } from "~/server/auth";
@@ -79,8 +78,6 @@ export default async function EditionPage({ params }: { params: Params }) {
   const signedIn = Boolean(session?.user);
   const today = todayInHelsinki();
   const { lead, gem } = edition;
-  const leadTitle = lead && localized(lead, "title", locale);
-  const leadMuseum = lead && localized(lead.museum, "name", locale);
   const gemView = gem && {
     ...toRowView(gem, today, i18n),
     whyLabel: t.pages.edition.hiddenGemWhy,
@@ -91,29 +88,19 @@ export default async function EditionPage({ params }: { params: Params }) {
       <EditionRegionTabs active={slug} />
 
       <header className="mt-8 mb-6 text-center">
-        <h1 className="text-headline text-[2.75rem] italic sm:text-7xl">
-          {t.pages.edition.name}
-        </h1>
+        <h1 className="page-title">{t.pages.edition.name}</h1>
         <p className="border-rule text-kicker mt-4 border-y py-2 tabular-nums">
           {t.regionName(region.region)} · {formatDate(date, locale)}
         </p>
       </header>
 
-      {lead && leadTitle && leadMuseum ? (
+      {lead ? (
         <LeadStory
-          href={`/exhibitions/${lead.slug}`}
-          imageSources={imageSources(lead, today)}
-          imageAlt={imageAlt(leadTitle.text, leadMuseum.text)}
-          kicker={[
-            t.pages.edition.lead,
-            ...lead.categories
-              .slice(0, 2)
-              .map((category) => localized(category, "name", locale).text),
-          ].join(" · ")}
-          title={leadTitle}
-          museum={leadMuseum}
-          city={lead.museum.city ?? ""}
-          urgencyLabel={urgencyLabelText(lead, today, i18n)}
+          slides={[
+            posterSlide(toRowView(lead, today, i18n), lead, today, i18n),
+          ]}
+          label={t.pages.edition.lead}
+          signedIn={signedIn}
         />
       ) : (
         <EmptyState message={t.pages.edition.noLead} />

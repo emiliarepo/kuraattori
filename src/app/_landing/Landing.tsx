@@ -2,7 +2,9 @@ import Link from "next/link";
 
 import { ExhibitionCard } from "~/app/_components/ExhibitionCard";
 import { SECTION_LIMIT } from "~/app/_components/HomeFeed";
-import { ImageFallback } from "~/app/_components/ImageFallback";
+import { LeadStory } from "~/app/_components/LeadStory";
+import { Rail } from "~/app/_components/Rail";
+import { publicPosters } from "~/app/_lib/poster";
 import { Stamp } from "~/app/_components/Stamp";
 import { toRowView } from "~/app/_lib/row";
 import { Actions } from "~/app/_landing/Actions";
@@ -50,7 +52,13 @@ export async function Landing() {
   ]);
 
   type Item = (typeof freshest)[number];
-  const all: Item[] = [...freshest, ...endingSoon.items];
+  const all = [
+    ...new Map(
+      [...freshest, ...endingSoon.items].map((item) => [item.id, item]),
+    ).values(),
+  ];
+  const slides = publicPosters(all, today, i18n);
+  const more = all.filter((item) => item.id !== slides[0]?.exhibitionId);
   const withReason = (item: Item) => {
     const row = toRowView(item, today, i18n);
     const place = item.museum.region
@@ -65,10 +73,8 @@ export async function Landing() {
     };
   };
 
-  const [heroItem, ...rest] = all.filter((item) => item.categories.length);
-  const hero = heroItem && withReason(heroItem);
-  const picks = rest
-    .filter((item) => item.id !== heroItem?.id)
+  const picks = more
+    .filter((item) => item.categories.length)
     .slice(0, 2)
     .map(withReason);
   const interestNames = [
@@ -106,7 +112,6 @@ export async function Landing() {
         },
       };
     });
-  const [heroStamp] = stamps;
   const shareText = [
     t.pages.my.passport.shareText.headline(
       year,
@@ -122,60 +127,28 @@ export async function Landing() {
   ].join("\n");
 
   return (
-    <div className="pt-10 sm:pt-12">
-      <section className="grid items-center gap-8 sm:grid-cols-[3fr_2fr] sm:gap-12">
-        <div
-          className="landing-rise flex flex-col items-center gap-4 text-center sm:items-start sm:gap-6 sm:text-left"
-          style={{ "--i": 1 } as React.CSSProperties}
-        >
-          <h2 className="text-headline text-4xl sm:text-[3.5rem]">
+    <>
+      <h1 className="sr-only">{t.app.name}</h1>
+      <LeadStory
+        key={slides.map((slide) => slide.exhibitionId).join(",")}
+        slides={slides}
+      />
+      {more.length > 0 && (
+        <Rail
+          title={t.pages.home.moreToSee}
+          more={{ href: "/exhibitions", label: t.pages.home.seeAll }}
+          items={more.map((item) => ({ view: toRowView(item, today, i18n) }))}
+          emptyMessage={t.pages.browse.empty}
+        />
+      )}
+      <section className="bg-cobalt text-cream -mx-(--gutter) mt-10 flex flex-col items-start justify-between gap-6 px-(--gutter) py-10 lg:flex-row lg:items-center">
+        <div className="max-w-2xl">
+          <h2 className="text-headline text-4xl sm:text-6xl">
             {t.landing.hero}
           </h2>
-          <p className="text-muted max-w-md text-lg leading-snug">
-            {t.landing.pitch}
-          </p>
-          <Actions t={t} />
+          <p className="mt-3 font-serif text-xl italic">{t.landing.pitch}</p>
         </div>
-
-        {hero && (
-          <div
-            className="landing-rise relative mx-auto w-full max-w-sm sm:max-w-md"
-            style={{ "--i": 2 } as React.CSSProperties}
-          >
-            <Link href={hero.href} className="group block">
-              <ImageFallback
-                sources={hero.imageSources}
-                alt={hero.imageAlt}
-                title={hero.title.text}
-                aspectRatio="3 / 2"
-                priority
-              />
-              <p className="mt-3 flex flex-col gap-1 pr-24">
-                <span className="text-kicker text-signal truncate">
-                  {t.pages.home.forYou} · {hero.whyLabel}
-                </span>
-                <span
-                  lang={hero.title.lang}
-                  className="text-headline text-2xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
-                >
-                  {hero.title.text}
-                </span>
-                <span className="text-muted text-sm italic">
-                  {hero.museum.text}
-                  {hero.city && `, ${hero.city}`}
-                </span>
-              </p>
-            </Link>
-            {heroStamp && (
-              <div
-                className="absolute right-2 bottom-4 w-20 sm:-right-4 sm:w-24"
-                style={{ rotate: `${heroStamp.rotation + 6}deg` }}
-              >
-                <Stamp {...heroStamp} />
-              </div>
-            )}
-          </div>
-        )}
+        <Actions t={t} inverse />
       </section>
 
       <Feature copy={t.landing.forYou}>
@@ -293,7 +266,7 @@ export async function Landing() {
         <p className="text-headline text-3xl sm:text-5xl">{t.landing.end}</p>
         <Actions t={t} />
       </Reveal>
-    </div>
+    </>
   );
 }
 
