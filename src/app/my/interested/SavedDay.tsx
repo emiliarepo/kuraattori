@@ -59,7 +59,6 @@ export function SavedDay({
                 {copy.matches(day.count)}
               </p>
               {day.closed > 0 && <p>{copy.closed(day.closed)}</p>}
-              {day.unknownHours && <p>{t.pages.hours.unknown}</p>}
               {day.count > MAX_DAY_STOPS && <p>{copy.limit(MAX_DAY_STOPS)}</p>}
               {day.count < MIN_DAY_STOPS && <p>{copy.addMore}</p>}
             </>

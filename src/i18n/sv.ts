@@ -277,8 +277,6 @@ export const t = {
       startTime: "Start",
       update: "Uppdatera",
       edit: "Ändra valen",
-      straightLine:
-        "Promenadtiderna är räknade fågelvägen i 5 km/h, så den verkliga sträckan är oftast längre.",
       osm: "Vissa platser: © OpenStreetMap-bidragsgivare",
       fromMuseum: "Planera en museidag",
       openOn: (hours: string) => `Öppet ${hours}`,
@@ -346,7 +344,6 @@ export const t = {
       today: "i dag",
       label: "I dag",
       openToday: (hours: string) => `Öppet i dag ${hours}`,
-      unknown: "Vissa öppettider saknas. Kontrollera med museet.",
       closedToday: "Stängt i dag",
       nextFreeDay: (date: string) => `Nästa gratisdag ${date}`,
     },
@@ -386,7 +383,6 @@ export const t = {
       noneInRadius: "Det finns inga museer inom det här avståndet.",
       opensToday: (time: string) => `i dag kl. ${time}`,
       opensOn: (weekday: string, time: string) => `${weekday} kl. ${time}`,
-      straightLine: "Gångtiderna är fågelvägen.",
       changeLocation: "Byt plats",
     },
     museums: {

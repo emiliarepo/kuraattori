@@ -104,9 +104,17 @@ export default async function ExhibitionDetailPage({
   const todayHours = hoursOn(hours, today);
   const visitDay = firstVisitDay(exhibition, hours, today);
   const visitHours = visitDay ? hoursOn(hours, visitDay) : undefined;
+  const canPlan = city && visitDay && exhibition.status !== "hidden";
   const freeDay = isCurrent
     ? nextFreeDay(exhibition.museum.freeDays, today, FREE_DAY_WINDOW_DAYS)
     : undefined;
+
+  const showHours =
+    phase !== "ended" &&
+    (Boolean(hours) ||
+      Boolean(freeDay) ||
+      (visitDay !== null && visitDay !== today));
+  const showDetails = showHours || Boolean(exhibition.museum.address);
 
   return (
     <article className="py-8">
@@ -191,47 +199,48 @@ export default async function ExhibitionDetailPage({
             />
           )}
 
-          {(phase !== "ended" || Boolean(exhibition.museum.address)) && (
+          {(showDetails || canPlan) && (
             <section
               aria-label={t.pages.detail.visitInfo}
               className="bg-surface flex flex-wrap items-center justify-between gap-4 p-4"
             >
-              <div className="flex min-w-0 flex-col gap-2 text-sm">
-                {phase !== "ended" && (
-                  <div className="flex flex-col gap-1 tabular-nums">
-                    {isCurrent && todayHours !== undefined && (
-                      <p className="font-bold">
-                        {todayHours
-                          ? t.pages.hours.openToday(formatHours(todayHours))
-                          : t.pages.hours.closedToday}
-                      </p>
-                    )}
-                    {visitDay && visitDay !== today && (
-                      <p className="font-bold">
-                        {formatDate(visitDay, locale)}
-                        {visitHours &&
-                          ` · ${t.pages.day.openOn(formatHours(visitHours))}`}
-                      </p>
-                    )}
-                    {!hours && <p>{t.pages.hours.unknown}</p>}
-                    {!visitDay && !isCurrent && <p>{t.pages.hours.closed}</p>}
-                    {freeDay && (
-                      <p>
-                        {t.pages.hours.nextFreeDay(
-                          formatDayMonth(freeDay, locale),
-                        )}
-                      </p>
-                    )}
-                  </div>
-                )}
-                {exhibition.museum.address && (
-                  <MuseumAddress
-                    name={museumName.text}
-                    address={exhibition.museum.address}
-                  />
-                )}
-              </div>
-              {city && visitDay && exhibition.status !== "hidden" && (
+              {showDetails && (
+                <div className="flex min-w-0 flex-col gap-2 text-sm">
+                  {showHours && (
+                    <div className="flex flex-col gap-1 tabular-nums">
+                      {isCurrent && todayHours !== undefined && (
+                        <p className="font-bold">
+                          {todayHours
+                            ? t.pages.hours.openToday(formatHours(todayHours))
+                            : t.pages.hours.closedToday}
+                        </p>
+                      )}
+                      {visitDay && visitDay !== today && (
+                        <p className="font-bold">
+                          {formatDate(visitDay, locale)}
+                          {visitHours &&
+                            ` · ${t.pages.day.openOn(formatHours(visitHours))}`}
+                        </p>
+                      )}
+                      {!visitDay && !isCurrent && <p>{t.pages.hours.closed}</p>}
+                      {freeDay && (
+                        <p>
+                          {t.pages.hours.nextFreeDay(
+                            formatDayMonth(freeDay, locale),
+                          )}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {exhibition.museum.address && (
+                    <MuseumAddress
+                      name={museumName.text}
+                      address={exhibition.museum.address}
+                    />
+                  )}
+                </div>
+              )}
+              {canPlan && (
                 <Link
                   prefetch={false}
                   href={dayPlanHref({

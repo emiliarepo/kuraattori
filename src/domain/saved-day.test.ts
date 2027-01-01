@@ -36,7 +36,7 @@ describe("saved museum day", () => {
     ).toEqual(["Turku", "Helsinki"]);
   });
 
-  it("includes both run boundaries, separates closures and keeps uncertain hours visible", () => {
+  it("includes both run boundaries, separates closures and includes exhibitions without hours", () => {
     const items = [
       { ...show, endDate: today },
       { ...show, id: 2, city: "Helsinki" },
@@ -47,13 +47,11 @@ describe("saved museum day", () => {
       ids: [1, 4],
       count: 2,
       closed: 0,
-      unknownHours: false,
     });
     expect(savedDay(items, "Turku", saturday, today)).toEqual({
       ids: [3],
       count: 1,
       closed: 1,
-      unknownHours: true,
     });
     expect(savedDay(items, "Helsinki", saturday, today)?.ids).toEqual([]);
     expect(savedDay(items, "Turku", "", today)).toBeNull();

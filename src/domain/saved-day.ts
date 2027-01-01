@@ -58,6 +58,5 @@ export function savedDay(
     ids: selected.map((item) => item.id),
     count: eligible.length,
     closed: matches.length - eligible.length,
-    unknownHours: selected.some((item) => !item.hours),
   };
 }

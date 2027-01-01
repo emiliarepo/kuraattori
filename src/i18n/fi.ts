@@ -279,8 +279,6 @@ export const t = {
       startTime: "Aloitus",
       update: "Päivitä",
       edit: "Muuta valintoja",
-      straightLine:
-        "Kävelyajat on laskettu linnuntietä 5 km/h vauhdilla, joten todellinen matka on yleensä pidempi.",
       osm: "Osa sijainneista: © OpenStreetMap-tekijät",
       fromMuseum: "Suunnittele museopäivä",
       openOn: (hours: string) => `Avoinna ${hours}`,
@@ -348,7 +346,6 @@ export const t = {
       today: "tänään",
       label: "Tänään",
       openToday: (hours: string) => `Avoinna tänään ${hours}`,
-      unknown: "Kaikkia aukioloaikoja ei tiedetä. Tarkista ne museolta.",
       closedToday: "Suljettu tänään",
       nextFreeDay: (date: string) => `Seuraava ilmaispäivä ${date}`,
     },
@@ -388,7 +385,6 @@ export const t = {
       noneInRadius: "Tällä etäisyydellä ei ole museoita.",
       opensToday: (time: string) => `tänään klo ${time}`,
       opensOn: (weekday: string, time: string) => `${weekday} klo ${time}`,
-      straightLine: "Kävelyajat ovat linnuntietä.",
       changeLocation: "Vaihda sijaintia",
     },
     museums: {
@@ -595,8 +591,7 @@ export type Messages = Widen<typeof t>;
 
 export const companionText = {
   title: "Museokaveri",
-  intro:
-    "Etsi näyttely päivälle ja tarkista museon tavalliset aukioloajat. Juhlapyhät ja muut poikkeukset voivat muuttaa niitä.",
+  intro: "Etsi näyttely valitsemallesi päivälle.",
   query: "Kaupunki, museo tai näyttely",
   date: "Päivä",
   search: "Hae näyttelyitä",
@@ -604,7 +599,6 @@ export const companionText = {
   next: "Seuraavat näyttelyt",
   open: "Avoinna",
   closed: "Suljettu",
-  unknown: "Aukioloajat puuttuvat",
   free: "Vapaa pääsy",
   visit: "Kirjaa käynti",
   visitedOn: "Käyntipäivä",

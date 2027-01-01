@@ -84,13 +84,13 @@ The five destinations are **Koti · Selaa · Matkalla · Omat · Asetukset**. Ko
 
 ## Museum day planner
 
-- **Saved exhibitions:** Kiinnostavat uses the loaded list to offer cities and a date. It starts with the city with the most matches today in Helsinki time. The shortcuts select today or the next Saturday, a week ahead if today is Saturday. The count includes exhibitions running on the date in that city. Known closures count separately. When hours are missing, advise visitors to check with the museum.
+- **Saved exhibitions:** Kiinnostavat uses the loaded list to offer cities and a date. It starts with the city with the most matches today in Helsinki time. The shortcuts select today or the next Saturday, a week ahead if today is Saturday. The count includes exhibitions running on the date in that city. Known closures count separately. Omit missing hours.
 - **Selection:** Send the first six eligible IDs in list order to `/trip/day` and explain the limit when more qualify. With fewer than two, invite the visitor to add stops. The planner keeps selections when changing dates and reports unavailable stops. Only the explicit save action writes a trip.
 - **Exhibition detail:** Start on the later of today and opening day. Skip closed weekdays within the run. Omit the plan link for ended or hidden exhibitions, missing cities and runs without a possible visit day.
 - **Visit history:** Empty lists link to browse. Käydyt explains how to log a visit. Once there are visits, the savings section links to Museopassi and the selected year's review.
 
 - **Order:** nearest neighbour from the first chosen stop, then 2-opt with that stop fixed, on haversine distances (`src/domain/day-plan.ts`). "Aloita tästä" moves a stop first. Stops without coordinates go last, marked "sijainti ei tiedossa".
-- **Legs:** straight line at 5 km/h, rounded to whole minutes (at least 1). No routing API; the page says the times are straight-line.
+- **Legs:** straight line at 5 km/h, rounded to whole minutes (at least 1). Show walking times as estimates.
 - **Visits:** 90 minutes each, back to back from the start time (default 11:00, in the URL as `start`). "Lisää kalenteriin" downloads `/api/trip/day?…` with one timed event per stop in Helsinki time.
 - **Route link:** Apple Maps (`maps.apple.com/directions`) on Apple devices, Google Maps (`/maps/dir/?api=1`) elsewhere, walking, with the stops as waypoints in order. Coordinates when known, otherwise name and address.
 - **Saved trips** (`saved_trip`): one row per user, place and date range, holding the day plans as JSON (one per city and date; saving again replaces it) and the union of their exhibitions. Included in the data export and account deletion.

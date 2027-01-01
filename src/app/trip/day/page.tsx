@@ -301,9 +301,6 @@ export default async function DayPage({
           {t.pages.day.choose(MIN_DAY_STOPS, MAX_DAY_STOPS)}
         </p>
       )}
-      {openChosen.some((candidate) => !candidate.openingHours) && (
-        <p className="text-muted mb-4 text-sm">{t.pages.hours.unknown}</p>
-      )}
       {closedChosen.length > 0 && (
         <p role="status" className="mb-6 font-sans text-sm">
           <span className="font-semibold">{t.pages.day.closedStops}</span>{" "}
@@ -426,7 +423,6 @@ export default async function DayPage({
             )}
           </p>
           <p className="text-muted mt-1 font-sans text-xs">
-            {t.pages.day.straightLine}{" "}
             <a
               href="https://www.openstreetmap.org/copyright"
               className="hover:text-signal underline underline-offset-4"

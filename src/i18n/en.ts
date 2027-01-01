@@ -277,8 +277,6 @@ export const t = {
       startTime: "Start",
       update: "Update",
       edit: "Change selection",
-      straightLine:
-        "Walking times are straight-line distances at 5 km/h, so the real walk is usually longer.",
       osm: "Some locations: © OpenStreetMap contributors",
       fromMuseum: "Plan a museum day",
       openOn: (hours: string) => `Open ${hours}`,
@@ -346,7 +344,6 @@ export const t = {
       today: "today",
       label: "Today",
       openToday: (hours: string) => `Open today ${hours}`,
-      unknown: "Some opening hours are unknown. Check with the museum.",
       closedToday: "Closed today",
       nextFreeDay: (date: string) => `Next free day ${date}`,
     },
@@ -385,7 +382,6 @@ export const t = {
       noneInRadius: "There are no museums within this distance.",
       opensToday: (time: string) => `today at ${time}`,
       opensOn: (weekday: string, time: string) => `${weekday} at ${time}`,
-      straightLine: "Walking times are straight-line.",
       changeLocation: "Change location",
     },
     museums: {
