@@ -73,7 +73,7 @@ async function markIntervallumVisited(page: Page, email: string) {
     .getByRole("link", { name: /Intervallum/ })
     .first()
     .click();
-  await Promise.all([
+  const [response] = await Promise.all([
     page.waitForResponse(
       (response) =>
         response.url().includes("userExhibition.setStatus") &&
@@ -83,6 +83,7 @@ async function markIntervallumVisited(page: Page, email: string) {
       .getByRole("button", { name: t.ui.status.visited, exact: true })
       .click(),
   ]);
+  await response.finished();
 }
 
 test("Jaa passi shares the image with the link inside the text", async ({

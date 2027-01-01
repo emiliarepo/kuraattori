@@ -13,7 +13,8 @@ test("trip lists ending-soon exhibitions first, highlighted", async ({
   await expect(
     headings.filter({ hasText: t.pages.trip.endingSoon }),
   ).toBeVisible();
-  const titles = await headings.allInnerTexts();
+  const titles = await headings.allTextContents();
+  expect(titles).toContain(t.pages.trip.endingSoon);
   expect(titles.indexOf(t.pages.trip.endingSoon)).toBeLessThan(
     titles.indexOf(t.pages.trip.otherOpen),
   );
@@ -37,10 +38,9 @@ test("day planner puts ending-soon candidates first and walking legs between sto
   const candidates = page
     .getByRole("listitem")
     .filter({ has: page.getByRole("checkbox") });
-  await expect(candidates.first().locator(".border-signal")).toHaveText(
-    /jäljellä|tänään/i,
-  );
-  await expect(candidates.last().locator(".border-signal")).toHaveCount(0);
+  const closing = /jäljellä|tänään/i;
+  await expect(candidates.first().getByText(closing)).toBeVisible();
+  await expect(candidates.last().getByText(closing)).toHaveCount(0);
 
   const boxes = page.getByRole("checkbox");
   await boxes.nth(0).check();
