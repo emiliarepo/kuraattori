@@ -90,7 +90,7 @@ export function WelcomeFlow({
   return (
     <div className="mx-auto flex max-w-lg flex-col gap-6 py-8">
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="text-headline text-4xl">
+        <h1 className="page-title">
           {step === "interests"
             ? t.onboarding.interestsHeading
             : t.onboarding.regionsHeading}

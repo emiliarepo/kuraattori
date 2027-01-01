@@ -20,7 +20,10 @@ export function ExhibitionDescription({
 
   return (
     <div>
-      <p lang={lang} className="text-lg leading-relaxed whitespace-pre-line">
+      <p
+        lang={lang}
+        className="text-muted font-serif text-lg leading-relaxed whitespace-pre-line sm:text-xl"
+      >
         {shown}
       </p>
       {isLong && (

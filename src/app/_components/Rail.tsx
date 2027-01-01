@@ -19,18 +19,21 @@ export function Rail({
   more?: { href: string; label: string };
   signedIn?: boolean;
 }) {
+  const reserveReason = items.some(({ view }) => view.whyLabel);
   return (
     <Section title={title} more={more}>
       {items.length === 0 ? (
         <EmptyState message={emptyMessage} />
       ) : (
-        <RailScrollContainer
-          title={title}
-          className="rail -mx-4 scroll-px-4 gap-3 px-4 pt-1 pb-3 sm:-mx-6 sm:scroll-px-6 sm:gap-5 sm:px-6"
-        >
+        <RailScrollContainer title={title} className="rail card-rail pb-3">
           {items.map(({ view, lead }) => (
-            <li key={view.href} className="flex w-[40vw] sm:w-52">
-              <ExhibitionCard item={view} lead={lead} signedIn={signedIn} />
+            <li key={view.href} className="flex min-w-0">
+              <ExhibitionCard
+                item={view}
+                lead={lead}
+                reserveReason={reserveReason}
+                signedIn={signedIn}
+              />
             </li>
           ))}
         </RailScrollContainer>

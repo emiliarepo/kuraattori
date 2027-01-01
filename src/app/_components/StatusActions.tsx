@@ -36,8 +36,8 @@ export function StatusActions({
 
   return (
     <div>
-      <div role="group" className="border-rule flex border font-sans">
-        {STATUS_ORDER.map((value, index) => {
+      <div role="group" className="flex flex-wrap gap-2">
+        {STATUS_ORDER.map((value) => {
           const pressed = status === value;
           return (
             <button
@@ -46,9 +46,7 @@ export function StatusActions({
               disabled={disabledStatuses.includes(value)}
               aria-pressed={pressed}
               onClick={() => handleClick(value)}
-              className={`border-rule min-h-11 flex-1 px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
-                index > 0 ? "border-l" : ""
-              } ${pressed ? "bg-signal text-on-signal" : "hover:bg-surface"} ${disabledStatuses.includes(value) ? "cursor-not-allowed opacity-50" : ""}`}
+              className={`btn flex-1 px-3 disabled:cursor-not-allowed disabled:opacity-50 ${pressed ? "btn-primary" : "btn-secondary"}`}
             >
               {t.ui.status[value]}
             </button>

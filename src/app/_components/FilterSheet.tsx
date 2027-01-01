@@ -51,11 +51,11 @@ function FilterFields({
           name="q"
           defaultValue={filters.search ?? ""}
           placeholder={t.pages.browse.searchPlaceholder}
-          className="border-rule-soft bg-bg focus:border-fg min-h-11 border px-2 py-2 text-base font-normal tracking-normal normal-case"
+          className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
         />
       </label>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset key={filters.state} className="flex flex-col gap-2">
         <legend className="text-kicker mb-1">{t.pages.browse.state}</legend>
         <label className="flex min-h-11 shrink-0 items-center gap-2 text-sm sm:min-h-0">
           <input
@@ -84,7 +84,7 @@ function FilterFields({
         <select
           name="city"
           defaultValue={filters.city ?? ""}
-          className="border-rule-soft bg-bg focus:border-fg min-h-11 border px-2 py-2 text-base font-normal tracking-normal normal-case"
+          className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
         >
           <option value="">{t.pages.browse.allCities}</option>
           {cities.map((city) => (
@@ -98,9 +98,10 @@ function FilterFields({
       <label className="text-kicker flex flex-col gap-1.5">
         {t.pages.browse.endingWithin}
         <select
+          key={filters.endingWithinDays}
           name="ending"
           defaultValue={filters.endingWithinDays?.toString() ?? ""}
-          className="border-rule-soft bg-bg focus:border-fg min-h-11 border px-2 py-2 text-base font-normal tracking-normal normal-case"
+          className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
         >
           <option value="">{t.pages.browse.endingWithinAny}</option>
           {ENDING_WITHIN_OPTIONS.map((days) => (
@@ -133,7 +134,7 @@ function FilterFields({
             onChange={(event) => setMuseumFilter(event.target.value)}
             placeholder={t.pages.browse.museumFilter}
             aria-label={t.pages.browse.museumFilter}
-            className="border-rule-soft bg-bg focus:border-fg min-h-11 border px-2 py-2 text-base font-normal tracking-normal normal-case"
+            className="border-rule-soft bg-bg focus:border-fg min-h-11 w-full min-w-0 rounded-3xl border px-4 py-2 text-base font-normal tracking-normal normal-case"
           />
           <div className="flex max-h-48 flex-col overflow-y-auto sm:gap-2">
             {museums.map((museum) => (
@@ -259,7 +260,7 @@ export function FilterSheet(props: {
     <>
       <div className="hidden overscroll-contain sm:block sm:max-h-[calc(100dvh-3rem)] sm:overflow-y-auto sm:pr-3">
         <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="text-headline text-2xl">{t.pages.browse.filters}</h2>
+          <h2 className="text-headline text-3xl">{t.pages.browse.filters}</h2>
           <span role="status" className="text-muted font-sans text-xs">
             {pending ? t.ui.updating : ""}
           </span>
@@ -306,7 +307,7 @@ export function FilterSheet(props: {
             onChange={handleChange}
             className="flex flex-col gap-6"
           >
-            <h2 className="text-headline text-2xl">{t.pages.browse.filters}</h2>
+            <h2 className="text-headline text-3xl">{t.pages.browse.filters}</h2>
             <FilterFields {...props} />
             <div className="bg-bg border-rule-soft sticky bottom-0 -mx-4 flex flex-col gap-2 border-t px-4 pt-3">
               <button

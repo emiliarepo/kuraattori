@@ -44,8 +44,10 @@ export function TripTabs() {
           href={query ? `${tab.href}?${query}` : tab.href}
           onClick={onClick}
           aria-current={tab.active ? "page" : undefined}
-          className={`text-kicker -mb-px border-b-2 px-3 py-3.5 whitespace-nowrap transition-colors duration-150 first:pl-0 focus-visible:-outline-offset-2 sm:px-4 ${
-            tab.active ? "border-b-signal text-signal" : "border-b-transparent"
+          className={`-mb-px border-b-2 px-3 py-3.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 first:pl-0 focus-visible:-outline-offset-2 sm:px-4 ${
+            tab.active
+              ? "border-b-orange text-fg"
+              : "text-muted hover:text-fg border-b-transparent"
           }`}
         >
           {tab.label}

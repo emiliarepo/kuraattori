@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { type Metadata } from "next";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
@@ -10,6 +11,7 @@ import {
   parseBrowseFilters,
 } from "~/app/_lib/browse-filters";
 import { listPages } from "~/app/_lib/list-pages";
+import { ENDING_SOON_DAYS } from "~/domain/urgency";
 import { todayInHelsinki } from "~/domain/dates";
 import { localized, type Translatable } from "~/domain/localized";
 import { INTL_LOCALE, type Locale } from "~/i18n/locales";
@@ -93,12 +95,54 @@ export default async function ExhibitionsPage({
     ),
   ].sort((a, b) => a.localeCompare(b, "fi"));
 
+  const periods = [
+    {
+      label: t.pages.browse.stateCurrent,
+      state: "current",
+      endingWithinDays: null,
+    },
+    {
+      label: t.pages.home.endingSoon,
+      state: "current",
+      endingWithinDays: ENDING_SOON_DAYS,
+    },
+    {
+      label: t.pages.browse.stateUpcoming,
+      state: "upcoming",
+      endingWithinDays: null,
+    },
+  ] as const;
   return (
-    <div className="py-8 sm:grid sm:grid-cols-[15rem_1fr] sm:items-start sm:gap-x-10">
-      <h1 className="text-headline mb-6 text-4xl sm:col-span-2 sm:text-5xl">
-        {t.pages.browse.title}
-      </h1>
-      <aside className="mb-6 sm:sticky sm:top-6 sm:mb-0">
+    <div className="py-8 sm:grid sm:grid-cols-[minmax(12rem,22%)_minmax(0,1fr)] sm:items-start sm:gap-x-6 lg:gap-x-10">
+      <h1 className="page-title mb-5 sm:col-span-2">{t.pages.browse.title}</h1>
+      <nav
+        aria-label={t.pages.browse.state}
+        className="mb-4 flex flex-wrap gap-2 sm:col-span-2 sm:mb-8"
+      >
+        {periods.map(({ label, state, endingWithinDays }) => {
+          const active =
+            filters.state === state &&
+            filters.endingWithinDays === endingWithinDays;
+          const query = browseFiltersToParams({
+            ...filters,
+            state,
+            endingWithinDays,
+            page: 1,
+          }).toString();
+          return (
+            <Link
+              key={label}
+              prefetch={false}
+              href={query ? `/exhibitions?${query}` : "/exhibitions"}
+              aria-current={active ? "page" : undefined}
+              className={`btn px-3 text-xs sm:px-5 sm:text-sm ${active ? "btn-primary" : "btn-secondary"}`}
+            >
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+      <aside className="mb-6 min-w-0 sm:sticky sm:top-6 sm:mb-0">
         <FilterSheet
           filters={filters}
           cities={cities}

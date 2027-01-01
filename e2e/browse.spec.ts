@@ -122,3 +122,22 @@ test("load more pages across two masthead regions", async ({ page }) => {
   await expect(page).toHaveURL(/page=2/);
   await expect(rows).not.toHaveCount(before);
 });
+
+test("period shortcuts keep the search and reset pagination and closing dates", async ({
+  page,
+}) => {
+  await page.goto("/exhibitions?q=Kiasma&page=2");
+  const periods = page.getByRole("navigation", { name: t.pages.browse.state });
+  await periods.getByRole("link", { name: t.pages.home.endingSoon }).click();
+  await expect(page).toHaveURL("/exhibitions?q=Kiasma&ending=14");
+  await periods
+    .getByRole("link", { name: t.pages.browse.stateUpcoming })
+    .click();
+  await expect(page).toHaveURL("/exhibitions?q=Kiasma&state=upcoming");
+  await expect(
+    page.getByRole("radio", { name: t.pages.browse.stateUpcoming }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("combobox", { name: t.pages.browse.endingWithin }),
+  ).toHaveValue("");
+});

@@ -9,7 +9,7 @@ export async function DaysNumeral({
 }) {
   const { t } = await getI18n();
   return (
-    <p className="text-signal mt-1 flex h-9 items-end font-serif text-xl leading-tight font-medium italic tabular-nums">
+    <p className="bg-orange text-ink absolute top-2 left-2 max-w-[calc(100%-4rem)] px-2 py-1 text-xs font-bold tabular-nums">
       {days === 0 ? t.time.endsToday : `${days} ${caption}`}
     </p>
   );

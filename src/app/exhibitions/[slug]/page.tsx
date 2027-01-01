@@ -107,7 +107,7 @@ export default async function ExhibitionDetailPage({
     <article className="py-8">
       <nav
         aria-label={t.pages.detail.breadcrumb}
-        className="text-muted font-sans text-xs"
+        className="text-muted font-sans text-sm font-medium"
       >
         <Link href="/exhibitions" className="hover:text-fg hover:underline">
           {t.pages.detail.exhibitions}
@@ -132,41 +132,61 @@ export default async function ExhibitionDetailPage({
         </Link>
       </nav>
 
-      <header className="mt-4 flex max-w-4xl flex-col gap-3">
-        {urgencyLabel && (
-          <div>
-            <UrgencyLabel label={urgencyLabel} />
-          </div>
-        )}
-        <h1 lang={title.lang} className="text-headline text-4xl sm:text-6xl">
-          {title.text}
-        </h1>
-        <p className="text-muted text-xl italic">
-          {exhibition.venues.map((venue, index) => {
-            const name = localized(venue, "name", locale);
-            return (
-              <span key={venue.slug}>
-                {index > 0 && ", "}
-                <span lang={name.lang}>{name.text}</span>
-              </span>
-            );
-          })}
-          {city && `, ${city}`}
-        </p>
-      </header>
-
-      <div className="mt-6 grid gap-8 sm:grid-cols-[1.6fr_1fr] sm:gap-10">
-        <div className="sm:col-start-1">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8">
+        <div>
           <ImageFallback
             sources={imageSources(exhibition, today)}
             alt={imageAlt(title.text, museumName.text)}
             title={title.text}
-            aspectRatio="3 / 2"
+            aspectRatio="4 / 3"
+            priority
           />
         </div>
+        <aside className="flex min-w-0 flex-col gap-6 wrap-anywhere lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <header className="flex flex-col gap-4">
+            {urgencyLabel && (
+              <div>
+                <UrgencyLabel label={urgencyLabel} />
+              </div>
+            )}
+            <h1
+              lang={title.lang}
+              className="text-headline text-[clamp(2.5rem,5.5vw,5.75rem)] text-balance"
+            >
+              {title.text}
+            </h1>
+            <p className="font-serif text-2xl leading-tight tracking-tight italic lg:text-3xl">
+              {exhibition.venues.map((venue, index) => {
+                const name = localized(venue, "name", locale);
+                return (
+                  <span key={venue.slug}>
+                    {index > 0 && ", "}
+                    <span lang={name.lang}>{name.text}</span>
+                  </span>
+                );
+              })}
+              {city && `, ${city}`}
+            </p>
+          </header>
 
-        <aside className="sm:border-rule-soft flex flex-col gap-6 sm:sticky sm:top-6 sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:self-start sm:border-l sm:pl-6">
-          <dl className="divide-rule-soft border-rule-soft grid grid-cols-[auto_1fr] gap-x-4 divide-y border-y font-sans text-sm leading-snug">
+          <TimeBar {...timeBarProps(exhibition, today, i18n)} />
+
+          {session?.user ? (
+            <ExhibitionStatusControl
+              exhibitionId={exhibition.id}
+              initialStatus={exhibition.status}
+              startDate={exhibition.startDate}
+              initialVisits={exhibition.visits}
+              initialRating={exhibition.rating}
+            />
+          ) : (
+            <SignInPrompt
+              message={t.pages.signIn.status}
+              callbackUrl={`/exhibitions/${slug}`}
+            />
+          )}
+
+          <dl className="divide-rule-soft border-rule-soft grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 divide-y border-y font-sans text-sm leading-snug">
             <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
               <dt className="text-kicker text-muted">
                 {t.pages.detail.museum}
@@ -271,20 +291,6 @@ export default async function ExhibitionDetailPage({
             )}
           </dl>
 
-          <TimeBar {...timeBarProps(exhibition, today, i18n)} />
-
-          {session?.user ? (
-            <ExhibitionStatusControl
-              exhibitionId={exhibition.id}
-              initialStatus={exhibition.status}
-              startDate={exhibition.startDate}
-              initialVisits={exhibition.visits}
-              initialRating={exhibition.rating}
-            />
-          ) : (
-            <SignInPrompt message={t.pages.signIn.status} />
-          )}
-
           <div className="flex flex-col gap-1 font-sans text-xs">
             {exhibition.sourceUrl && (
               <a
@@ -311,7 +317,7 @@ export default async function ExhibitionDetailPage({
         </aside>
 
         {description.text && (
-          <div className="max-w-prose sm:col-start-1">
+          <div className="max-w-prose lg:col-start-1">
             <ExhibitionDescription description={description} />
           </div>
         )}

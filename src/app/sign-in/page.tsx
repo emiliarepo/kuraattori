@@ -32,8 +32,8 @@ export default async function SignInPage({
   if (session?.user) redirect(redirectTo);
 
   return (
-    <div className="mx-auto max-w-sm py-8">
-      <h1 className="text-headline mb-6 text-4xl">{t.auth.signIn.title}</h1>
+    <div className="mx-auto max-w-md py-12 sm:py-16">
+      <h1 className="page-title mb-6">{t.auth.signIn.title}</h1>
       <div className="flex flex-col gap-8">
         <form
           action={async () => {
@@ -42,7 +42,10 @@ export default async function SignInPage({
             await signIn("google", { redirectTo });
           }}
         >
-          <button type="submit" className="btn btn-primary w-full">
+          <button
+            type="submit"
+            className="btn btn-primary min-h-14 w-full text-base"
+          >
             {t.auth.signIn.google}
           </button>
         </form>
@@ -77,7 +80,7 @@ export default async function SignInPage({
                 type="email"
                 name="email"
                 defaultValue="dev@kuraattori.local"
-                className="border-rule-soft bg-bg border px-2 py-2 text-base"
+                className="border-rule-soft bg-bg min-h-11 rounded-3xl border px-4 py-2 text-base"
               />
             </label>
             <label className="flex flex-col gap-1 text-sm">
@@ -86,7 +89,7 @@ export default async function SignInPage({
                 type="text"
                 name="name"
                 defaultValue="Devaaja"
-                className="border-rule-soft bg-bg border px-2 py-2 text-base"
+                className="border-rule-soft bg-bg min-h-11 rounded-3xl border px-4 py-2 text-base"
               />
             </label>
             <button type="submit" className="btn btn-secondary">

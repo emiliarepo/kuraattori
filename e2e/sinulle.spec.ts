@@ -25,7 +25,6 @@ test("dev sign-in, set an interest and a region, then Sinulle shows reasons", as
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: t.pages.home.forYou }) });
   await expect(forYou.getByRole("link").first()).toBeVisible();
-  // Every "Sinulle" card carries a rust "why" kicker line above the title.
   await expect(forYou.getByText("Taide").first()).toBeVisible();
 
   assertPageClean();

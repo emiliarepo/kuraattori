@@ -72,7 +72,7 @@ export function ExhibitionRow({
           href={href}
           className={`group flex gap-4 sm:gap-6 ${showRating ? "pt-5 pb-2" : "py-5"} group-first/row:pt-0`}
         >
-          <div className="w-24 flex-shrink-0 sm:w-40">
+          <div className="w-24 flex-shrink-0 sm:w-48">
             <ImageFallback
               sources={imageSources}
               alt={imageAlt}
@@ -81,14 +81,16 @@ export function ExhibitionRow({
             />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-            {whyLabel && <p className="text-kicker text-signal">{whyLabel}</p>}
+            {whyLabel && (
+              <p className="text-kicker text-signal pr-12">{whyLabel}</p>
+            )}
             <p
               lang={title.lang}
-              className={`line-clamp-3 text-xl leading-tight font-medium group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 sm:text-2xl ${signedIn ? "pr-12" : ""}`}
+              className={`text-headline line-clamp-3 text-2xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 sm:text-4xl ${signedIn ? "pr-12" : ""}`}
             >
               {title.text}
             </p>
-            <p className="text-muted leading-snug italic">
+            <p className="text-muted font-serif text-lg leading-snug italic">
               <span lang={museum.lang}>{museum.text}</span>
               {city && `, ${city}`}
             </p>
@@ -119,7 +121,7 @@ export function ExhibitionRow({
           />
         )}
         {showRating && (
-          <div className="pb-5 pl-28 sm:pl-46">
+          <div className="pb-5 pl-28 sm:pl-54">
             <VisitRating exhibitionId={exhibitionId} initialRating={rating} />
           </div>
         )}

@@ -44,9 +44,7 @@ export default async function NearbyPage({
 
   return (
     <div className="py-8">
-      <h1 className="text-headline text-4xl sm:text-5xl">
-        {t.pages.nearby.title}
-      </h1>
+      <h1 className="page-title">{t.pages.nearby.title}</h1>
       <p className="text-muted mt-2 mb-6 italic">{t.pages.nearby.intro}</p>
       <NearbyFinder
         cityGroups={cityGroups}

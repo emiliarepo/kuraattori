@@ -10,7 +10,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 export function CardSkeleton() {
   return (
     <div className="flex h-full w-full flex-col gap-1.5">
-      <Skeleton className="aspect-[4/5] w-full" />
+      <Skeleton className="aspect-square w-full" />
       <Skeleton className="mt-0.5 h-3.5 w-2/3" />
       <Skeleton className="h-10 w-full sm:h-11.25" />
       <Skeleton className="h-4 w-1/2" />
@@ -25,7 +25,7 @@ export function CardSkeleton() {
 export function RowSkeleton() {
   return (
     <div className="border-rule-soft flex gap-4 border-t py-5 first:border-t-0 sm:gap-6">
-      <Skeleton className="aspect-[4/3] w-24 flex-shrink-0 sm:w-40" />
+      <Skeleton className="aspect-[4/3] w-24 flex-shrink-0 sm:w-48" />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <Skeleton className="h-6.25 w-2/3 sm:h-7.5" />
         <Skeleton className="h-5.5 w-1/3" />
