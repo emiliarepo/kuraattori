@@ -14,7 +14,7 @@ const { handleCompanion } = await import("./http");
 const key = "a".repeat(64);
 const today = todayInHelsinki();
 const yesterday = addDays(today, -1);
-const config = { userId: "me", key, write: true, expires: addDays(today, 1) };
+const config = { userId: "me", key, write: true };
 const env = { KURAATTORI_OWNER: "site-owner", KURAATTORI_KEY: key };
 let db: ReturnType<typeof drizzle<typeof schema>>;
 const getDb = async () => db as unknown as Db;
@@ -97,6 +97,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("accepts a key without an expiry and honors an explicit future date", async () => {
+  for (const settings of [config, { ...config, expires: addDays(today, 1) }]) {
+    const response = await call({ action: "history" }, settings);
+    expect(response.status).toBe(200);
+  }
+});
+
 it("fails closed before looking up data, including after expiry", async () => {
   const noDb = vi.fn(getDb);
   for (const [secret, token, status] of [
@@ -104,6 +111,7 @@ it("fails closed before looking up data, including after expiry", async () => {
     ["{}", key, 404],
     [JSON.stringify(config), "b".repeat(64), 401],
     [JSON.stringify({ ...config, expires: today }), key, 401],
+    [JSON.stringify({ ...config, expires: "" }), key, 404],
   ] as const) {
     const res = await handleCompanion(
       request({ action: "profile" }, token),
