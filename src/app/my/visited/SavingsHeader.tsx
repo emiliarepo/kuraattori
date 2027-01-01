@@ -46,12 +46,14 @@ export async function SavingsHeader({
           {savings.unpricedTitles.join(" · ")}
         </p>
       )}
-      <Link
-        href={`/my/year/${savings.year}`}
-        className="hover:text-signal mt-4 inline-block font-sans text-sm underline underline-offset-4"
-      >
-        {t.profile.year.cta(savings.year)}
-      </Link>
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link href="/my/passport" className="btn btn-primary">
+          {t.pages.my.seePassport}
+        </Link>
+        <Link href={`/my/year/${savings.year}`} className="btn btn-secondary">
+          {t.profile.year.cta(savings.year)}
+        </Link>
+      </div>
     </section>
   );
 }

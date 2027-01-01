@@ -289,6 +289,8 @@ export const t = {
       cutShort: (close: string) => `Museet stänger kl. ${close}`,
     },
     detail: {
+      visitInfo: "Besöksinformation",
+      planWith: "Planera ett besök",
       breadcrumb: "Sökväg",
       exhibitions: "Utställningar",
       categories: "Ämnen",
@@ -451,6 +453,12 @@ export const t = {
         route: "Visa rutten",
       },
       emptyInterested: "Inga intressanta utställningar än.",
+      saveHint:
+        "Spara en utställning med hjärtat och planera en museidag från din lista.",
+      visitHint:
+        "Hitta en utställning och välj Besökt. Du kan lägga till besöksdag och en anteckning.",
+      findVisited: "Hitta en utställning du besökt",
+      seePassport: "Visa ditt museipass",
       emptyVisited: "Inga besökta utställningar än.",
       emptyHidden: "Inga dolda utställningar.",
       calendarPrompt: "Slutdatumen i din kalender →",

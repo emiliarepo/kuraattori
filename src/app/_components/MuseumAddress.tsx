@@ -22,7 +22,7 @@ export function MuseumAddress({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${t.pages.museums.showOnMap}: ${name}`}
-        className="hover:text-signal inline-block py-2 underline underline-offset-4"
+        className="hover:text-signal inline-flex min-h-11 items-center underline underline-offset-4"
       >
         {t.pages.museums.showOnMap}
       </a>

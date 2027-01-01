@@ -1,6 +1,7 @@
 import { ExhibitionList } from "~/app/_components/ExhibitionList";
 import { Section } from "~/app/_components/Section";
 import { SignInPrompt } from "~/app/_components/SignInPrompt";
+import { EmptyList } from "~/app/my/EmptyList";
 import { toRowView } from "~/app/_lib/row";
 import { todayInHelsinki } from "~/domain/dates";
 import { sortForStatus, type MyStatus } from "~/domain/my-sort";
@@ -29,6 +30,13 @@ export async function MyStatusPage({
   const sort = sortForStatus(status, (await searchParams).sort);
   const items = await api.my.list({ status, sort, locale });
   const today = todayInHelsinki();
+  if (!items.length)
+    return (
+      <>
+        <EmptyList status={status} message={emptyMessage} />
+        {renderHeader?.(items, today)}
+      </>
+    );
   const endedAt =
     status === "interested" && sort === "ending"
       ? items.findIndex((item) => item.endDate !== null && item.endDate < today)

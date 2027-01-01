@@ -27,11 +27,11 @@ Use tokens from `src/styles/tokens.css`. The masthead, poster and footer keep `-
 - The page is at most 1600 px wide. The masthead and main content share `--gutter`, 5vw on phones and 3.75vw up to 60 px elsewhere. Only full-width bands and posters cancel that margin.
 - Use Tailwind spacing steps 1, 2, 3, 4, 6, 8, 10 and 12. Most pages start with `py-8`. `TabbedPage` keeps 24 px between its heading and tabs and another 24 px before the panel. Keep the first row flush with the panel.
 - Use `btn` with `btn-primary` or `btn-secondary`. The main action has a solid fill. Secondary actions have a thin outline. Give controls at least 44 px of height, except in dense desktop filter lists and the region popover.
-- Use short state transitions. The landing page reveals features once on scroll. Respect reduced motion. The poster never advances automatically.
+- Use short state transitions. The guest feature examples on the home page appear once on scroll. Respect reduced motion. The poster never advances automatically.
 
 ## Components
 
-- **Header** links the wordmark to `/`. The region selector stays available at every width. Desktop shows navigation and sign-in or the account menu. Phones keep the fixed bottom tabs. The Helsinki date and import time appear in the footer.
+- **Header** links the wordmark to `/`. The region selector stays available at every width. Desktop shows navigation and sign-in or the account menu. Phones keep fixed bottom tabs with an icon and label for each destination. The current tab reverses the cobalt and cream colours and sets `aria-current`. Leave room for the bottom safe area and the poster controls. The Helsinki date and import time appear in the footer.
 - **LeadStory** shows one exhibition at a time. The server builds up to five localized slides from the queries already used by the page. Signed-in recommendations keep their ranking and reasons. The public fallback uses new and closing exhibitions, then upcoming ones where available. It excludes ended, hidden and visited items. The weekly edition supplies its single lead.
 - **Poster titles** come from exhibition data. A spaced dash or a colon can separate headline and subtitle. Otherwise the subtitle can show a category or recommendation reason. Keep the complete title as the accessible heading. Let long words wrap and scale the type to the available column.
 - **Poster layout** puts copy and artwork in adjacent 49% and 51% columns. On phones the artwork comes first and the burst overlaps its lower edge. Show days remaining only during a dated run. Use the localized closing message on the last day. A missing end date uses the existing open-ended time label.
@@ -42,7 +42,7 @@ Use tokens from `src/styles/tokens.css`. The masthead, poster and footer keep `-
 - **StatusHeart** sits outside the exhibition link. A filled heart means Kiinnostaa. A check marks a visit and disables the toggle. Signed-in changes update optimistically and refresh other copies of the exhibition.
 - **TimeBar** shows progress as a thin line with dates and remaining time in text. The last 14 days use `--signal`. An open-ended run omits the progress value and keeps the same space on cards.
 - **Pending navigation** dims the page and marks it busy. Controls show the localized update message until navigation finishes.
-- **Landing** opens with the same masthead and poster as the feed, then more exhibitions, browse and sign-in actions, and the feature demonstrations. It uses the two existing new and closing queries with the active regions.
+- **Landing** follows the discovery rails for guests. Its browse and sign-in actions and feature demonstrations use the same new and closing exhibitions the home page already loaded.
 - **RegionSelector** opens a bottom sheet on phones and a desktop popover. It stores the choice on the account or in a cookie for anonymous visitors and filters both home and browse.
 - **StatusActions** offers Kiinnostaa, Käyty and Piilota as separate round-ended buttons. Pressing the selected action clears it. Käyty exposes dates, visit notes and rating controls.
 - **Museokortti** marks only ineligible exhibitions. Show its browse filter only when there is an exception.
@@ -54,13 +54,13 @@ Use tokens from `src/styles/tokens.css`. The masthead, poster and footer keep `-
 
 ## Navigation and screens
 
-The five destinations are **Koti · Selaa · Matkalla · Omat · Asetukset**. Koti opens `/feed`. Omat shows a count on desktop and a dot on mobile for interested exhibitions ending within seven days. The accessible name includes the count. Routes and identifiers stay in English. Slugs follow Finnish titles.
+The five destinations are **Koti · Selaa · Matkalla · Omat · Asetukset**. Koti and the wordmark open `/`. Selaa opens `/exhibitions`. Omat shows a count on desktop and a dot on mobile for interested exhibitions ending within seven days. The accessible name includes the count. Routes and identifiers stay in English. Slugs follow Finnish titles.
 
 | Route | Content |
 | --- | --- |
-| `/`, `/feed` | Anonymous visitors see Landing at the root. Signed-in visitors get HomeFeed there. The feed is public at `/feed`. It includes the poster, closing exhibitions, nearby and edition links, then personal picks and followed museums when available, new exhibitions and upcoming exhibitions. |
-| `/exhibitions` | Browse shows a gallery, period shortcuts, URL filters and pagination. The detailed filters open in a mobile sheet or desktop sidebar. |
-| `/exhibitions/[slug]` | The breadcrumb precedes the artwork and description on the left and the title, venue, TimeBar, actions and details on the right. Mobile puts the image first and the description after the details. |
+| `/`, `/feed` | The canonical home is `/`. Old `/feed` links show the same page. It includes the poster, closing exhibitions, nearby and edition links, then personal picks and followed museums when available, new exhibitions and upcoming exhibitions. |
+| `/exhibitions` | Browse shows a gallery, period shortcuts, URL filters and pagination. Live search stays visible above the results on phones and above the desktop filters. It shares the URL with the period links and the mobile filter sheet. Changing any filter starts at page one. |
+| `/exhibitions/[slug]` | The breadcrumb precedes the artwork and description on the left and the title, venue, TimeBar, actions and details on the right. The visit section beside the status actions shows opening hours, the next free day, address and map when available. It opens the planner with this exhibition selected on its first possible visit day. Mobile puts the image first and the description after the details. |
 | `/museums`, `/museums/[slug]` | Museum list and museum page with its exhibitions (current, upcoming, past). |
 | `/my`                         | Tabs (`/my/interested`, `/my/visited`, `/my/passport`, `/my/year`, `/my/hidden`): Kiinnostavat, Käydyt (history, including ended ones), Museopassi, Vuosi (the year in review, `/my/year/[yyyy]`), Piilotetut. Museopassi: "38 / 249 museota" with per-region counts, then a section per region (`groupRegions()`) with a Stamp for every museum that has a Käyty exhibition (dated by the first visit there), and the rest collapsed under "Vielä leimaamatta". "Jaa passi" shares like the web games: one tap opens the native share sheet with a 1080×1080 PNG from `/my/passport/share.png` (wordmark, a large count, the stamp grid of up to 60 stamps, the site host; light mode, no user name) and a short text from `passportShareText()`: `Museopassi 2026 🏛️ 38/249 museota`, then the three regions with the most stamps as five-cell bars (`Pääkaupunkiseutu ▰▰▱▱▱ · …`), with the site URL. The PNG is fetched when the page loads, because Safari only allows `navigator.share` inside the tap. If the tap comes before the image is ready, the disabled button reads "Valmistellaan…" until it is. Without file sharing it shares the text and URL; without Web Share it copies them, downloads the image and shows "Kopioitu". `/my/interested` also has a compact calendar line under the tabs: a link to `/settings/calendar`, or, once a feed exists, a direct "Lisää kalenteriin" webcal link plus "Asetukset". |
 | `/trip`, `/trip/day`          | Matkalla, with sub-tabs in the `/my` style. Saved trips (signed in) sit above the tabs. _Matka_ (`/trip?place&from&to`): what is open at a place during a date range, "Suunnittele museopäivä" (a city and a day of the trip) and "Tallenna matka". _Museopäivä_ (`/trip/day?city&date&ids&start`, keeping the trip's `place/from/to`): candidates are the user's Kiinnostaa exhibitions open that day in the city, plus a "Lisää" list of the rest; choosing 2–6 gives a numbered itinerary. The museum page links here for its city and today. |
@@ -83,6 +83,11 @@ The five destinations are **Koti · Selaa · Matkalla · Omat · Asetukset**. Ko
 - **LanguageSelector:** "Kieli / Language / Språk" radios (Suomi, English, Svenska) in the Forms style on `/settings/account` and in the sign-in page footer. Follows the Pending state rules.
 
 ## Museum day planner
+
+- **Saved exhibitions:** Kiinnostavat uses the loaded list to offer cities and a date. It starts with the city with the most matches today in Helsinki time. The shortcuts select today or the next Saturday, a week ahead if today is Saturday. The count includes exhibitions running on the date in that city. Known closures count separately. When hours are missing, advise visitors to check with the museum.
+- **Selection:** Send the first six eligible IDs in list order to `/trip/day` and explain the limit when more qualify. With fewer than two, invite the visitor to add stops. The planner keeps selections when changing dates and reports unavailable stops. Only the explicit save action writes a trip.
+- **Exhibition detail:** Start on the later of today and opening day. Skip closed weekdays within the run. Omit the plan link for ended or hidden exhibitions, missing cities and runs without a possible visit day.
+- **Visit history:** Empty lists link to browse. Käydyt explains how to log a visit. Once there are visits, the savings section links to Museopassi and the selected year's review.
 
 - **Order:** nearest neighbour from the first chosen stop, then 2-opt with that stop fixed, on haversine distances (`src/domain/day-plan.ts`). "Aloita tästä" moves a stop first. Stops without coordinates go last, marked "sijainti ei tiedossa".
 - **Legs:** straight line at 5 km/h, rounded to whole minutes (at least 1). No routing API; the page says the times are straight-line.

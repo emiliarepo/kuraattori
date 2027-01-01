@@ -289,6 +289,8 @@ export const t = {
       cutShort: (close: string) => `The museum closes at ${close}`,
     },
     detail: {
+      visitInfo: "Visit information",
+      planWith: "Plan a visit",
       breadcrumb: "Breadcrumb",
       exhibitions: "Exhibitions",
       categories: "Topics",
@@ -449,6 +451,12 @@ export const t = {
         route: "View route",
       },
       emptyInterested: "No exhibitions you're interested in yet.",
+      saveHint:
+        "Save an exhibition with the heart to plan a museum day from your list.",
+      visitHint:
+        "Find an exhibition and select Visited. You can add the date and a note.",
+      findVisited: "Find an exhibition you visited",
+      seePassport: "View your museum passport",
       emptyVisited: "No visited exhibitions yet.",
       emptyHidden: "No hidden exhibitions.",
       calendarPrompt: "Closing dates in your calendar →",

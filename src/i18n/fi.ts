@@ -291,6 +291,8 @@ export const t = {
       cutShort: (close: string) => `Museo sulkeutuu klo ${close}`,
     },
     detail: {
+      visitInfo: "Käyntitiedot",
+      planWith: "Suunnittele käynti",
       breadcrumb: "Murupolku",
       exhibitions: "Näyttelyt",
       categories: "Aiheet",
@@ -455,6 +457,12 @@ export const t = {
         route: "Katso reitti",
       },
       emptyInterested: "Ei kiinnostavia näyttelyitä vielä.",
+      saveHint:
+        "Tallenna näyttely sydämestä, niin voit suunnitella museopäivän omalta listaltasi.",
+      visitHint:
+        "Etsi näyttely ja valitse Käyty. Voit lisätä käyntipäivän ja muistiinpanon.",
+      findVisited: "Etsi käymäsi näyttely",
+      seePassport: "Katso museopassisi",
       emptyVisited: "Ei käytyjä näyttelyitä vielä.",
       emptyHidden: "Ei piilotettuja näyttelyitä.",
       calendarPrompt: "Päättymispäivät kalenteriisi →",

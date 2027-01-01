@@ -6,6 +6,7 @@ import { cache } from "react";
 import { CategoryList } from "~/app/_components/CategoryList";
 import { ExhibitionDescription } from "~/app/_components/ExhibitionDescription";
 import { ExhibitionStatusControl } from "~/app/_components/ExhibitionStatusControl";
+import { Icon } from "~/app/_components/Icon";
 import { ImageFallback } from "~/app/_components/ImageFallback";
 import { MuseumAddress } from "~/app/_components/MuseumAddress";
 import { Rail } from "~/app/_components/Rail";
@@ -18,11 +19,13 @@ import {
   timeBarProps,
   urgencyLabelText,
 } from "~/app/_lib/exhibition-format";
+import { dayPlanHref } from "~/app/_lib/day-plan-params";
 import { toRowView } from "~/app/_lib/row";
 import { getPhase, todayInHelsinki } from "~/domain/dates";
 import { archivedImagePath, imageSources } from "~/domain/images";
 import { localized } from "~/domain/localized";
 import { formatHours, hoursOn, nextFreeDay } from "~/domain/opening-hours";
+import { firstVisitDay } from "~/domain/saved-day";
 import { getI18n } from "~/i18n/server";
 import { formatDate, formatDayMonth } from "~/i18n/format";
 import { INTL_LOCALE } from "~/i18n/locales";
@@ -95,10 +98,12 @@ export default async function ExhibitionDetailPage({
   const description = localized(exhibition, "description", locale);
 
   const city = exhibition.museum.city;
-  const isCurrent = getPhase(exhibition, today) === "current";
-  const todayHours = isCurrent
-    ? hoursOn(exhibition.museum.openingHours?.days, today)
-    : undefined;
+  const phase = getPhase(exhibition, today);
+  const isCurrent = phase === "current";
+  const hours = exhibition.museum.openingHours?.days;
+  const todayHours = hoursOn(hours, today);
+  const visitDay = firstVisitDay(exhibition, hours, today);
+  const visitHours = visitDay ? hoursOn(hours, visitDay) : undefined;
   const freeDay = isCurrent
     ? nextFreeDay(exhibition.museum.freeDays, today, FREE_DAY_WINDOW_DAYS)
     : undefined;
@@ -186,6 +191,63 @@ export default async function ExhibitionDetailPage({
             />
           )}
 
+          {(phase !== "ended" || Boolean(exhibition.museum.address)) && (
+            <section
+              aria-label={t.pages.detail.visitInfo}
+              className="bg-surface flex flex-wrap items-center justify-between gap-4 p-4"
+            >
+              <div className="flex min-w-0 flex-col gap-2 text-sm">
+                {phase !== "ended" && (
+                  <div className="flex flex-col gap-1 tabular-nums">
+                    {isCurrent && todayHours !== undefined && (
+                      <p className="font-bold">
+                        {todayHours
+                          ? t.pages.hours.openToday(formatHours(todayHours))
+                          : t.pages.hours.closedToday}
+                      </p>
+                    )}
+                    {visitDay && visitDay !== today && (
+                      <p className="font-bold">
+                        {formatDate(visitDay, locale)}
+                        {visitHours &&
+                          ` · ${t.pages.day.openOn(formatHours(visitHours))}`}
+                      </p>
+                    )}
+                    {!hours && <p>{t.pages.hours.unknown}</p>}
+                    {!visitDay && !isCurrent && <p>{t.pages.hours.closed}</p>}
+                    {freeDay && (
+                      <p>
+                        {t.pages.hours.nextFreeDay(
+                          formatDayMonth(freeDay, locale),
+                        )}
+                      </p>
+                    )}
+                  </div>
+                )}
+                {exhibition.museum.address && (
+                  <MuseumAddress
+                    name={museumName.text}
+                    address={exhibition.museum.address}
+                  />
+                )}
+              </div>
+              {city && visitDay && exhibition.status !== "hidden" && (
+                <Link
+                  prefetch={false}
+                  href={dayPlanHref({
+                    city,
+                    date: visitDay,
+                    ids: [exhibition.id],
+                  })}
+                  className="btn btn-primary gap-2"
+                >
+                  <Icon name="calendar" />
+                  {t.pages.detail.planWith}
+                </Link>
+              )}
+            </section>
+          )}
+
           <dl className="divide-rule-soft border-rule-soft grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 divide-y border-y font-sans text-sm leading-snug">
             <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
               <dt className="text-kicker text-muted">
@@ -209,52 +271,18 @@ export default async function ExhibitionDetailPage({
                 })}
               </dd>
             </div>
-            <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
-              <dt className="text-kicker text-muted">{t.pages.detail.city}</dt>
-              <dd>{city}</dd>
-            </div>
-            {exhibition.museum.address && (
-              <>
-                <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
-                  <dt className="text-kicker text-muted">
-                    {t.pages.detail.address}
-                  </dt>
-                  <dd>
-                    <MuseumAddress
-                      name={museumName.text}
-                      address={exhibition.museum.address}
-                    />
-                  </dd>
-                </div>
-              </>
+            {city && (
+              <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
+                <dt className="text-kicker text-muted">
+                  {t.pages.detail.city}
+                </dt>
+                <dd>{city}</dd>
+              </div>
             )}
             <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
               <dt className="text-kicker text-muted">{t.pages.detail.open}</dt>
               <dd className="tabular-nums">{openLabel}</dd>
             </div>
-            {(todayHours !== undefined || freeDay) && (
-              <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
-                <dt className="text-kicker text-muted">
-                  {t.pages.hours.label}
-                </dt>
-                <dd className="flex flex-col gap-1 tabular-nums">
-                  {todayHours !== undefined && (
-                    <span>
-                      {todayHours
-                        ? t.pages.hours.openToday(formatHours(todayHours))
-                        : t.pages.hours.closedToday}
-                    </span>
-                  )}
-                  {freeDay && (
-                    <span>
-                      {t.pages.hours.nextFreeDay(
-                        formatDayMonth(freeDay, locale),
-                      )}
-                    </span>
-                  )}
-                </dd>
-              </div>
-            )}
             {!exhibition.museumCardEligible && (
               <>
                 <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
