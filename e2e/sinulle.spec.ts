@@ -7,6 +7,7 @@ test("dev sign-in, set an interest and a region, then Sinulle shows reasons", as
   assertPageClean,
   resetPageClean,
 }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await devSignIn(page, uniqueEmail("sinulle"), "/settings/interests");
   resetPageClean();
 
@@ -21,6 +22,14 @@ test("dev sign-in, set an interest and a region, then Sinulle shows reasons", as
   await page.getByRole("checkbox", { name: "Pääkaupunkiseutu" }).check();
 
   await page.goto("/");
+  const next = page.getByRole("button", { name: t.pages.home.nextExhibition });
+  const tabs = page.getByRole("navigation", { name: t.ui.nav.main });
+  await expect(next).toBeVisible();
+  expect(
+    await next.evaluate((button) => button.getBoundingClientRect().bottom),
+  ).toBeLessThanOrEqual(
+    await tabs.evaluate((nav) => nav.getBoundingClientRect().top),
+  );
   const forYou = page
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: t.pages.home.forYou }) });

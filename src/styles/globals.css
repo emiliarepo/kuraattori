@@ -160,7 +160,11 @@
   }
 
   body {
-    @apply bg-bg text-fg font-sans;
+    @apply bg-bg text-fg flex min-h-dvh flex-col font-sans;
+
+    > main {
+      flex-grow: 1;
+    }
     --gutter: min(3.75vw, 3.75rem);
     max-width: 100rem;
     margin-inline: auto;

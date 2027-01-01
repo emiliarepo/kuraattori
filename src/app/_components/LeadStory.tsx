@@ -15,6 +15,14 @@ function numberLabel(value: number) {
   return String(value).padStart(2, "0");
 }
 
+function headlineSize(headline: string) {
+  const words = headline.split(/\s+/);
+  const longest = Math.max(...words.map((word) => word.length));
+  const twoLines = words.length > 1 && headline.length > 8;
+  const maxWidth = twoLines ? 17 : 32;
+  return `max(2rem, min(${maxWidth}cqw, ${218 / longest}cqw, ${412 / headline.length}cqw))`;
+}
+
 export function LeadStory({
   slides,
   signedIn = false,
@@ -31,8 +39,6 @@ export function LeadStory({
   const slide = slides[index];
   if (!slide) return null;
   const { title, headline, subtitle, city, museum, days, dayLabel } = slide;
-  // Fit roughly two lines at the condensed face’s average uppercase width.
-  const longest = Math.max(...headline.split(/\s+/).map((word) => word.length));
   const kicker =
     label ??
     (slide.phase === "upcoming" ? home.upcoming : t.pages.detail.exhibitions);
@@ -74,9 +80,7 @@ export function LeadStory({
             className={styles.headline}
             lang={title.lang}
             aria-label={title.text}
-            style={{
-              fontSize: `max(2rem, min(32cqw, ${218 / longest}cqw, ${412 / headline.length}cqw))`,
-            }}
+            style={{ fontSize: headlineSize(headline) }}
           >
             {headline}
           </h2>

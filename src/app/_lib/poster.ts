@@ -36,11 +36,10 @@ export function posterSlide(
     ? `${formatDate(dates.startDate, locale)} – ${formatDate(dates.endDate, locale)}`
     : view.timeBar.remainingLabel;
 
-  // A separator belongs to the imported title. Never infer an artist from a name.
-  const parts = /^(.+?)(?:\s+[–—-]\s+|:\s+)(.+)$/.exec(title.text);
+  const importedTitleParts = /^(.+?)(?:\s+[–—-]\s+|:\s+)(.+)$/.exec(title.text);
   const category = view.categories[0];
-  const subtitle = parts
-    ? { text: parts[2]!, lang: title.lang }
+  const subtitle = importedTitleParts
+    ? { text: importedTitleParts[2]!, lang: title.lang }
     : category && { text: category.label, lang: category.lang };
 
   return {
@@ -53,7 +52,7 @@ export function posterSlide(
     city,
     status,
     whyLabel: subtitle ? whyLabel : null,
-    headline: parts?.[1] ?? title.text,
+    headline: importedTitleParts?.[1] ?? title.text,
     subtitle:
       subtitle ?? (whyLabel ? { text: whyLabel, lang: undefined } : null),
     date,
