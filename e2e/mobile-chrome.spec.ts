@@ -35,9 +35,13 @@ test("Omat tabs fit or scroll sideways, never vertically", async ({ page }) => {
   expect(box.vertical).toBe(0);
   expect(box.right).toBeLessThanOrEqual(390);
   await page.goto("/my/hidden");
-  await expect(tabs.locator('[aria-current="page"]')).toBeInViewport({
-    ratio: 0.99,
-  });
+  const active = tabs.locator('[aria-current="page"]');
+  await expect(active).toHaveAttribute("href", "/my/hidden");
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [390, 320, 412, 375]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(active).toBeInViewport({ ratio: 0.99 });
+  }
 });
 
 test("mobile tabs distinguish the current destination and leave the poster controls clear", async ({

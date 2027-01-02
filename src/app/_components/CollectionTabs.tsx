@@ -20,13 +20,20 @@ export function CollectionTabs({
     const bar = tab?.parentElement;
     if (!tab || !bar) return;
     // Scroll only the tab strip; leave the page's restored scroll position alone.
-    const bounds = bar.getBoundingClientRect();
-    const rect = tab.getBoundingClientRect();
-    if (rect.left < bounds.left || rect.right > bounds.right)
-      bar.scrollBy({
-        left: rect.left - bounds.left + (rect.width - bounds.width) / 2,
-        behavior: "auto",
-      });
+    const reveal = () => {
+      const bounds = bar.getBoundingClientRect();
+      const rect = tab.getBoundingClientRect();
+      if (rect.left < bounds.left || rect.right > bounds.right)
+        bar.scrollBy({
+          left: rect.left - bounds.left + (rect.width - bounds.width) / 2,
+          behavior: "auto",
+        });
+    };
+    // A font swap can move the active tab when an earlier label changes width.
+    const observer = new ResizeObserver(reveal);
+    observer.observe(bar);
+    for (const link of bar.children) observer.observe(link);
+    return () => observer.disconnect();
   }, [current]);
   return (
     <nav aria-label={label} className="collection-tabs">
