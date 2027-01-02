@@ -73,12 +73,18 @@ test("swiping the poster changes the sign-in return destination", async ({
       new TouchEvent("touchstart", { bubbles: true, touches: [touch(300)] }),
     );
     target.dispatchEvent(
+      new TouchEvent("touchmove", { bubbles: true, touches: [touch(200)] }),
+    );
+    if (!target.hasAttribute("data-dragging"))
+      throw new Error("Deck did not follow swipe");
+    target.dispatchEvent(
       new TouchEvent("touchend", {
         bubbles: true,
         changedTouches: [touch(40)],
       }),
     );
   });
+  await expect(poster).not.toHaveAttribute("data-dragging");
   await expect(open).not.toHaveAttribute("href", first!);
   const destination = await open.getAttribute("href");
   await poster
@@ -137,6 +143,41 @@ for (const width of [390, 1280]) {
       await step.click();
       await expect(step).toHaveAttribute("aria-pressed", "true");
       expect(await top()).toEqual(initial);
+    }
+  });
+}
+
+for (const width of [390, 1280]) {
+  test(`ticket faces meet their stubs in grids and rails at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    for (const selector of [".ticket-grid", ".card-rail"]) {
+      const row = page.locator(selector).first();
+      await expect(row.locator(".ticket").nth(1)).toBeAttached();
+      const bounds = await row.evaluate((list) => {
+        const tickets = Array.from(list.querySelectorAll(".ticket")).slice(
+          0,
+          2,
+        );
+        tickets[0]!.querySelector(".ticket-title")!.textContent = "Taide";
+        tickets[1]!.querySelector(".ticket-title")!.textContent =
+          "Värejä ja siveltimen kulkua – maalauksia kokoelmasta";
+        return tickets.map((el) => {
+          const rect = (selector: string) =>
+            el.querySelector(selector)!.getBoundingClientRect();
+          return [
+            rect(".ticket-copy").bottom,
+            rect(".ticket-stub").top,
+            rect(".ticket-title").top,
+          ];
+        });
+      });
+      for (const [bottom, top] of bounds)
+        expect(Math.abs(bottom! - top!)).toBeLessThan(1);
+      expect(bounds[0]).toEqual(bounds[1]);
     }
   });
 }

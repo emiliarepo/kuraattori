@@ -93,6 +93,9 @@ export const t = {
     finish: "Done",
   },
   profile: {
+    preferNearby: "Prefer nearby exhibitions",
+    nearbyInfo:
+      "Your location influences For you for 15 minutes or until you reload the page. It stays on this device.",
     formats: {
       heading: "Fine-tune recommendations",
       hint: "Choose exhibition types or add names and keywords. We look for them in Finnish exhibition titles and descriptions.",
@@ -192,8 +195,6 @@ export const t = {
       forYou: "For you",
       new: "New exhibitions",
       upcoming: "Coming up",
-      preferNearby: "Prefer nearby exhibitions",
-      stopNearby: "Stop using location",
       nearbyFailed: "Location unavailable. Your recommendations are unchanged.",
       whyNew: "New",
       whyFollowed: (museum: string) => `You follow: ${museum}`,
@@ -416,6 +417,7 @@ export const t = {
     },
     museums: {
       title: "Museums",
+      website: "Museum website",
       showOnMap: "Show on map",
       current: "On now",
       upcoming: "Coming up",

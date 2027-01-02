@@ -17,6 +17,11 @@ export function LeadStory({
   const home = t.pages.home;
   const [index, setIndex] = useState(0);
   const start = useRef<React.Touch | null>(null);
+  const resetDrag = (el: HTMLElement) => {
+    start.current = null;
+    el.removeAttribute("data-dragging");
+    el.style.removeProperty("--drag");
+  };
   const slide = slides[index];
   if (!slide) return null;
   const move = (step: number) =>
@@ -29,9 +34,29 @@ export function LeadStory({
       onTouchStart={(event) => {
         start.current = event.touches.length === 1 ? event.touches[0]! : null;
       }}
+      onTouchMove={(event) => {
+        const from = start.current;
+        const to = event.touches[0];
+        const el = event.currentTarget;
+        if (!from || !to || event.touches.length !== 1 || slides.length < 2) {
+          resetDrag(el);
+          return;
+        }
+        const dx = to.clientX - from.clientX;
+        if (Math.abs(to.clientY - from.clientY) > Math.abs(dx)) {
+          if (Math.abs(to.clientY - from.clientY) > 10) resetDrag(el);
+          return;
+        }
+        el.dataset.dragging = "true";
+        el.style.setProperty(
+          "--drag",
+          Math.max(-120, Math.min(120, dx * 0.65)) + "px",
+        );
+      }}
+      onTouchCancel={(event) => resetDrag(event.currentTarget)}
       onTouchEnd={(event) => {
         const from = start.current;
-        start.current = null;
+        resetDrag(event.currentTarget);
         const to = event.changedTouches[0];
         if (!from || !to) return;
         const dx = to.clientX - from.clientX;
@@ -44,6 +69,8 @@ export function LeadStory({
       onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || slides.length < 2)
           return;
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft")
+          event.preventDefault();
         if (event.key === "ArrowRight") move(1);
         if (event.key === "ArrowLeft") move(-1);
       }}
@@ -111,6 +138,7 @@ export function LeadStory({
           {/* Stack explanations in one cell so the longest one sets the height. */}
           {slides.map((item, i) => (
             <p
+              aria-hidden={i !== index}
               key={item.exhibitionId}
               className={
                 i === index

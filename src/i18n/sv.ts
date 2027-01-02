@@ -94,6 +94,9 @@ export const t = {
     finish: "Klar",
   },
   profile: {
+    preferNearby: "Prioritera utställningar i närheten",
+    nearbyInfo:
+      "Din plats påverkar tipsen i För dig i 15 minuter eller tills du laddar om sidan. Platsen stannar på din enhet.",
     formats: {
       heading: "Anpassa rekommendationerna",
       hint: "Välj utställningstyper eller lägg till namn och sökord. Vi söker i finska utställningstitlar och beskrivningar.",
@@ -193,8 +196,6 @@ export const t = {
       forYou: "För dig",
       new: "Nya utställningar",
       upcoming: "Kommande",
-      preferNearby: "Prioritera utställningar i närheten",
-      stopNearby: "Sluta använda platsen",
       nearbyFailed:
         "Platsen kunde inte hämtas. Rekommendationerna är oförändrade.",
       whyNew: "Ny",
@@ -419,6 +420,7 @@ export const t = {
     },
     museums: {
       title: "Museer",
+      website: "Museets webbplats",
       showOnMap: "Visa på kartan",
       current: "Pågår",
       upcoming: "Kommande",

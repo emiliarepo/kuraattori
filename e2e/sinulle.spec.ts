@@ -136,18 +136,43 @@ test("Sinulle asks only on tap and restores the list on reset or denial", async 
     .click();
   await expect(page.getByText(t.profile.saved)).toBeVisible();
   await page.goto("/feed/for-you");
-  const start = page.getByRole("button", { name: t.pages.home.preferNearby });
-  await expect(start).toBeVisible();
-  const rows = page.getByRole("main").locator("ul > li");
-  const before = await rows.allTextContents();
+  const setting = page.getByRole("switch", { name: t.profile.preferNearby });
+  const tickets = page.locator("main .ticket-grid:visible .ticket-face");
+  await expect(tickets.first()).toBeVisible();
+  const before = await tickets.allTextContents();
+  await expect(page.getByText(t.profile.preferNearby)).toHaveCount(0);
+  await page.goto("/");
+  await expect(
+    page.getByRole("region", { name: t.pages.home.featured }),
+  ).toBeVisible();
+  await expect(page.getByText(t.profile.preferNearby)).toHaveCount(0);
+  await page.goto("/settings/regions");
+  await expect(setting).not.toBeChecked();
   expect(await page.locator("html").getAttribute("data-located")).toBeNull();
-  await start.click();
+  await setting.click();
+  await expect(setting).toBeChecked();
   await expect(page.locator("html")).toHaveAttribute("data-located", "1");
-  await page.getByRole("button", { name: t.pages.home.stopNearby }).click();
-  await expect(start).toBeVisible();
-  expect(await rows.allTextContents()).toEqual(before);
-  await start.click();
+  const home = page
+    .getByRole("navigation", { name: t.ui.nav.main })
+    .getByRole("link", { name: t.ui.nav.home });
+  await home.click();
+  await expect(
+    page.getByRole("region", { name: t.pages.home.featured }),
+  ).toBeVisible();
+  await page.goBack();
+  await expect(setting).toBeChecked();
+  await setting.click();
+  await expect(setting).not.toBeChecked();
+  await setting.click();
   await expect(page.getByText(t.pages.home.nearbyFailed)).toBeVisible();
-  expect(await rows.allTextContents()).toEqual(before);
+  await expect(setting).not.toBeChecked();
+  await home.click();
+  await page
+    .getByRole("link", {
+      name: t.pages.home.seeAll + ": " + t.pages.home.forYou,
+    })
+    .click();
   await expect(page).toHaveURL(/\/feed\/for-you$/);
+  await expect(tickets).toHaveCount(before.length);
+  expect(await tickets.allTextContents()).toEqual(before);
 });

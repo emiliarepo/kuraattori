@@ -65,3 +65,31 @@ test("museum page shows its visit address and map link", async ({
   ).toHaveAttribute("href", kiasmaMapDestination);
   assertPageClean();
 });
+
+test("the venue under the exhibition title opens the museum without changing the dark canvas", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/feed");
+  await page
+    .getByRole("link", { name: /Oliver Beer/ })
+    .first()
+    .click();
+  const link = page
+    .locator(".detail-intro")
+    .getByRole("link", { name: "Nykytaiteen museo Kiasma", exact: true });
+  await expect(link).toBeVisible();
+  const canvas = () =>
+    page.locator("html").evaluate((el) => getComputedStyle(el).backgroundColor);
+  const background = await canvas();
+  await link.click();
+  await expect(page).toHaveURL(/\/museums\/nykytaiteen-museo-kiasma$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Nykytaiteen museo Kiasma" }),
+  ).toBeVisible();
+  expect(await canvas()).toEqual(background);
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await page.goBack();
+  await expect(link).toBeVisible();
+});

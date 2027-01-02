@@ -147,7 +147,7 @@ export async function HomeFeed() {
         }))}
       />
 
-      <div className="border-rule-soft mt-8 grid gap-x-8 border-y py-2 sm:grid-cols-2">
+      <div className="feed-shortcuts">
         <NearbyBanner />
         <FeedShortcut
           href={`/edition/${editionSlug}`}

@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { CollectionTabs } from "./CollectionTabs";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useOptimistic } from "react";
 
 import { usePendingNavigation } from "~/app/_components/PendingNavigation";
 
-import { usePendingLink } from "~/app/_components/usePendingLink";
 import { MY_SORTS, sortForStatus, type MyStatus } from "~/domain/my-sort";
 import { useI18n } from "~/i18n/client";
 
@@ -28,27 +27,12 @@ export function MyTabs() {
       ? sortForStatus(status, searchParams.get("sort"))
       : null;
   const { pending, start } = usePendingNavigation();
-  const { target, onClick } = usePendingLink();
+
   const [shownSort, setShownSort] = useOptimistic(sort);
 
   return (
     <div className="collection-controls">
-      <nav aria-label={t.ui.nav.mine} className="collection-tabs">
-        {TABS.map((tab) => {
-          const active = (target ?? pathname).startsWith(tab.href);
-          return (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              onClick={onClick}
-              aria-current={active ? "page" : undefined}
-              className="collection-tab"
-            >
-              {tab.label}
-            </Link>
-          );
-        })}
-      </nav>
+      <CollectionTabs tabs={TABS} label={t.ui.nav.mine} />
       {status && status in MY_SORTS && sort && (
         <div className="collection-sort flex items-center justify-end gap-3">
           <span role="status" className="text-muted font-sans text-xs">

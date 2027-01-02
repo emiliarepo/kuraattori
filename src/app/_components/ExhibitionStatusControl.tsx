@@ -275,19 +275,33 @@ function VisitEditor({
             {detail.changeDay}
           </button>
         ) : (
-          <label className="flex flex-col gap-1">
-            <span className="text-kicker text-muted">{detail.visitDate}</span>
-            <input
-              type="date"
-              min={startDate}
-              max={today}
-              value={draft.visitedOn}
-              onChange={(event) =>
-                onDraft({ ...draft, visitedOn: event.target.value })
-              }
-              className={inputClass}
-            />
-          </label>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-1 flex-col gap-1">
+              <span className="text-kicker text-muted">{detail.visitDate}</span>
+              <input
+                type="date"
+                min={startDate}
+                max={today}
+                value={draft.visitedOn}
+                onChange={(event) =>
+                  onDraft({ ...draft, visitedOn: event.target.value })
+                }
+                className={inputClass}
+              />
+            </label>
+            <button
+              type="button"
+              className="change-day"
+              disabled={update.isPending}
+              onClick={() => {
+                onDraft({ ...draft, visitedOn: visit.visitedOn });
+                setDuplicate(false);
+                setEditingDate(false);
+              }}
+            >
+              {detail.cancelVisit}
+            </button>
+          </div>
         )}
         <label className="flex flex-col gap-1">
           <span className="text-kicker text-muted">{detail.visitNote}</span>

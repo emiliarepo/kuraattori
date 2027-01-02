@@ -38,7 +38,7 @@ export function PendingContent({ children }: { children: React.ReactNode }) {
   return (
     <div
       aria-busy={pending}
-      className={`transition-opacity duration-150 ${pending ? "opacity-50" : ""}`}
+      className={`transition-opacity duration-150 ${pending ? "opacity-75 delay-150" : ""}`}
     >
       {children}
     </div>

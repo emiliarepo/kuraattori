@@ -1,3 +1,4 @@
+import { Icon } from "~/app/_components/Icon";
 import { type Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -76,79 +77,79 @@ export default async function MuseumDetailPage({
   };
 
   return (
-    <div className="py-8">
-      <div className="flex items-start gap-4">
-        <h1
-          lang={name.lang}
-          className="text-headline min-w-0 text-4xl sm:text-6xl"
-        >
-          {name.text}
-        </h1>
-        {signedIn && (
-          <div className="text-headline flex h-[1lh] shrink-0 items-center text-4xl sm:text-6xl">
-            <FollowToggle
-              museumId={museum.id}
-              museumName={name.text}
-              initialFollowing={isFollowing}
-            />
+    <div className="museum-page py-8">
+      <Link href="/museums" className="back-museums">
+        <Icon name="arrow" className="size-5 rotate-180" />
+        {t.pages.museums.title}
+      </Link>
+      <header className="museum-hero">
+        <div className="museum-intro">
+          {museum.city && (
+            <p className="text-signal flex items-center gap-2 font-semibold">
+              <Icon name="pin" />
+              {museum.city}
+            </p>
+          )}
+          <h1 className="text-headline" lang={name.lang}>
+            {name.text}
+          </h1>
+          {museum.address && (
+            <MuseumAddress name={name.text} address={museum.address} />
+          )}
+          <div className="flex flex-wrap gap-3">
+            {museum.city && (
+              <Link
+                href={dayPlanHref({ city: museum.city, date: today })}
+                className="btn btn-primary gap-2"
+              >
+                <Icon name="calendar" />
+                {t.pages.day.fromMuseum}
+              </Link>
+            )}
+            {signedIn && (
+              <FollowToggle
+                museumId={museum.id}
+                museumName={name.text}
+                initialFollowing={isFollowing}
+                className="rounded-full"
+              />
+            )}
           </div>
-        )}
-      </div>
-      {museum.city && (
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-4">
-          <span className="text-muted text-xl italic">{museum.city}</span>
-          <Link
-            href={dayPlanHref({ city: museum.city, date: today })}
-            className="hover:text-signal font-sans text-sm underline underline-offset-4"
-          >
-            {t.pages.day.fromMuseum}
-          </Link>
-        </p>
-      )}
-      {museum.address && (
-        <div className="mt-3">
-          <MuseumAddress name={name.text} address={museum.address} />
+          {museum.websiteUrl && (
+            <a
+              className="hover:text-signal inline-flex min-h-11 items-center gap-1 text-sm font-semibold"
+              href={museum.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t.pages.museums.website}
+              <Icon name="arrow" className="size-4 -rotate-45" />
+            </a>
+          )}
         </div>
-      )}
-      {museum.websiteUrl && (
-        <a
-          href={museum.websiteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hover:text-signal mt-3 inline-block font-sans text-sm break-all underline underline-offset-4"
-        >
-          {museum.websiteUrl}
-        </a>
-      )}
-      <OpeningHoursList
-        hours={museum.openingHours}
-        freeDays={museum.freeDays}
-        today={today}
-      />
-
-      <Section title={t.pages.museums.current}>
-        <ExhibitionList
-          items={byPhase.current.map((item) => toRowView(item, today, i18n))}
-          emptyMessage={t.pages.museums.empty}
-          signedIn={signedIn}
+        <OpeningHoursList
+          hours={museum.openingHours}
+          freeDays={museum.freeDays}
+          today={today}
         />
-      </Section>
-
-      <Section title={t.pages.museums.upcoming}>
-        <ExhibitionList
-          items={byPhase.upcoming.map((item) => toRowView(item, today, i18n))}
-          emptyMessage={t.pages.museums.empty}
-          signedIn={signedIn}
-        />
-      </Section>
-
-      <Section title={t.pages.museums.past}>
-        <ExhibitionList
-          items={byPhase.ended.map((item) => toRowView(item, today, i18n))}
-          emptyMessage={t.pages.museums.empty}
-          signedIn={signedIn}
-        />
-      </Section>
+      </header>
+      {(["current", "upcoming", "ended"] as const).map((phase) => {
+        const items = byPhase[phase];
+        if (!items.length && (phase !== "current" || exhibitions.length))
+          return null;
+        return (
+          <Section
+            key={phase}
+            title={t.pages.museums[phase === "ended" ? "past" : phase]}
+          >
+            <ExhibitionList
+              items={items.map((item) => toRowView(item, today, i18n))}
+              emptyMessage={t.pages.museums.empty}
+              signedIn={signedIn}
+            />
+          </Section>
+        );
+      })}
     </div>
   );
 }

@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { CollectionTabs } from "./CollectionTabs";
 
-import { usePendingLink } from "~/app/_components/usePendingLink";
 import { useI18n } from "~/i18n/client";
 
 export function ProfileTabs() {
@@ -14,25 +12,6 @@ export function ProfileTabs() {
     { href: "/settings/calendar", label: t.profile.tabs.calendar },
     { href: "/settings/account", label: t.profile.tabs.account },
   ] as const;
-  const pathname = usePathname();
-  const { target, onClick } = usePendingLink();
 
-  return (
-    <nav aria-label={t.ui.nav.profile} className="collection-tabs">
-      {TABS.map((tab) => {
-        const active = (target ?? pathname).startsWith(tab.href);
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            onClick={onClick}
-            aria-current={active ? "page" : undefined}
-            className="collection-tab"
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  return <CollectionTabs tabs={TABS} label={t.ui.nav.profile} />;
 }
