@@ -191,6 +191,10 @@ export const t = {
       forYou: "För dig",
       new: "Nya utställningar",
       upcoming: "Kommande",
+      preferNearby: "Prioritera utställningar i närheten",
+      stopNearby: "Sluta använda platsen",
+      nearbyFailed:
+        "Platsen kunde inte hämtas. Rekommendationerna är oförändrade.",
       whyNew: "Ny",
       whyFollowed: (museum: string) => `Du följer: ${museum}`,
       whyLikedSimilar: "Du gillade liknande",

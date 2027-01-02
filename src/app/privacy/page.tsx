@@ -1,5 +1,6 @@
 import { type Metadata } from "next";
 
+import { privacyUpdates as copy } from "~/i18n/fi";
 import { LegalPage } from "~/app/_components/LegalPage";
 import { getI18n } from "~/i18n/server";
 
@@ -14,7 +15,7 @@ export default async function PrivacyPage() {
     <LegalPage
       lang={locale === "fi" ? undefined : "fi"}
       title={t.legal.privacyTitle}
-      kicker="Versio 4 · Päivitetty 27.9.2026"
+      kicker={copy.version}
     >
       <p>
         Tämä seloste kertoo, mitä henkilötietoja Kuraattori käsittelee ja miksi
@@ -35,14 +36,8 @@ export default async function PrivacyPage() {
           Googlen kirjautumisen yhteydessä antamat tunnisteet.
         </li>
         <li>Kirjautumisistunto ja sen voimassaoloaika.</li>
-        <li>
-          Valitsemasi alueet, aiheiden kiinnostuspainot, seuraamasi museot ja
-          käyttöliittymän kieli.
-        </li>
-        <li>
-          Näyttelymerkintäsi (kiinnostaa, käyty, piilotettu), käyntipäivät,
-          muistiinpanot ja käyntien arviot.
-        </li>
+        <li>{copy.preferences}</li>
+        <li>{copy.ratings}</li>
         <li>
           Tallentamasi matkat: paikka, päivämäärät, valitut näyttelyt ja
           museopäivien suunnitelmat.
@@ -70,8 +65,10 @@ export default async function PrivacyPage() {
         suositusten ja omien näyttelyiden näyttämiseen, kalenterisyötteeseen
         sekä pyytämiisi muistutuksiin. Oikeusperuste on sopimus eli palvelun
         tarjoaminen sinulle (6 artiklan 1 kohdan b alakohta). Palvelussa ei ole
-        analytiikkaa eikä mainoksia, eikä tietoja myydä tai luovuteta muille.
+        analytiikkaa eikä mainoksia, eikä tietoja myydä.
       </p>
+
+      <p>{copy.ranking}</p>
 
       <h2>Käsittelijät ja siirrot EU:n ulkopuolelle</h2>
       <ul>
@@ -90,6 +87,8 @@ export default async function PrivacyPage() {
           </a>{" "}
           mukaisesti.
         </li>
+        <li>{copy.calendar}</li>
+        <li>{copy.companion}</li>
         <li>
           Muistutukset kulkevat selaimesi valmistajan ilmoituspalvelun kautta
           (esimerkiksi Google, Apple tai Mozilla). Palvelu saa vain salatun
@@ -97,9 +96,10 @@ export default async function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Cloudflare ja Google ovat yhdysvaltalaisia yrityksiä. Tietoja voidaan
-        siirtää Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen
-        (Data Privacy Framework) tai EU:n vakiosopimuslausekkeiden perusteella.
+        Cloudflare, Google ja OpenAI ovat yhdysvaltalaisia yrityksiä. Tietoja
+        voidaan siirtää Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen
+        tietosuojakehyksen (Data Privacy Framework) tai EU:n
+        vakiosopimuslausekkeiden perusteella.
       </p>
 
       <h2>Sijainti</h2>
@@ -111,6 +111,8 @@ export default async function PrivacyPage() {
         tietokantaan, evästeisiin eikä lokeihin, eikä sitä liitetä tiliisi. Jos
         et anna lupaa sijaintiin, voit valita kaupungin.
       </p>
+
+      <p>{copy.location}</p>
 
       <h2>Karttatiedot</h2>
       <p>
@@ -129,8 +131,7 @@ export default async function PrivacyPage() {
       <p>
         Tilin tiedot säilytetään, kunnes poistat tilisi. Ilmoitustilaus poistuu,
         kun poistat muistutukset käytöstä tai ilmoituspalvelu kertoo sen
-        vanhentuneen. Kirjautumisistunto vanhenee 30 päivässä. Palvelimen lokit
-        poistuvat Cloudflaren lokien säilytysajan mukaan muutamassa päivässä.
+        vanhentuneen. Kirjautumisistunto vanhenee 30 päivässä. {copy.retention}
       </p>
 
       <h2>Evästeet</h2>

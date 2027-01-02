@@ -192,6 +192,9 @@ export const t = {
       forYou: "Sinulle",
       new: "Uudet näyttelyt",
       upcoming: "Tulossa",
+      preferNearby: "Suosi lähellä olevia näyttelyitä",
+      stopNearby: "Älä käytä sijaintia",
+      nearbyFailed: "Sijaintia ei saatu. Suositukset ennallaan.",
       whyNew: "Uusi",
       whyFollowed: (museum: string) => `Seuraat: ${museum}`,
       whyLikedSimilar: "Pidit samankaltaisista",
@@ -631,3 +634,21 @@ export const companionText = {
   visited: "Käyty",
   interested: "Kiinnostaa",
 };
+
+export const privacyUpdates = {
+  retention:
+    "Cloudflaren Workers-lokeja säilytetään enintään 7 päivää. Poistettuja tietoja voi olla tietokannan palautushistoriassa enintään 30 päivää palvelutasosta riippuen.",
+  version: "Versio 5 · Päivitetty 2.1.2027",
+  preferences:
+    "Valitsemasi alueet, aiheiden kiinnostuspainot, näyttelymuodot, avainsanat, seuraamasi museot ja käyttöliittymän kieli.",
+  ratings:
+    "Näyttelymerkintäsi (kiinnostaa, käyty, piilotettu), käyntipäivät, muistiinpanot ja näyttelyiden arviot (1–5 tähteä). Aiempi peukku ylös vastaa neljää ja peukku alas kahta tähteä.",
+  ranking:
+    "Sinulle-suosituksissa vertaamme valintojasi, tallennuksiasi, käyntihistoriaasi ja arvioitasi näyttelyiden ja museoiden tietoihin. Esimerkiksi toistuvat käynnit samassa museossa voivat nostaa sen näyttelyitä listalla. Muistiinpanojasi ei käytetä suositteluun. Voit muuttaa kiinnostuksenkohteitasi asetuksissa ja arvioitasi näyttelyiden sivuilla.",
+  location:
+    "Sinulle-suosituksissa voit halutessasi suosia lähellä olevia näyttelyitä. Kun painat painiketta, selain pyytää sijaintisi ja pyöristää sen noin 100 metrin tarkkuuteen. Sijainti säilyy vain tämän välilehden muistissa enintään 15 minuuttia. Voit poistaa sen käytöstä heti. Suositusten järjestämistä varten sijaintia ei lähetetä palvelimelle.",
+  calendar:
+    "Jos tilaat kalenterisyötteen, kalenteripalvelusi ja muut henkilökohtaisen linkin saaneet voivat nähdä syötteessä kiinnostaviksi merkitsemiäsi näyttelyitä. Pidä linkki salassa.",
+  companion:
+    "Yksityinen ChatGPT-yhteys koskee vain ylläpitäjän siihen liittämää tiliä. Rajapinnan kautta OpenAI voi saada esimerkiksi tämän tilin kiinnostuksenkohteet, seuratut museot, suositukset, tallennukset, käyntipäivät ja arviot. Yhteyden kautta voi myös muuttaa merkintöjä ja asetuksia. Rajapinta ei palauta muistiinpanoja, mutta ChatGPT:lle sanellut muistiinpanot kulkevat sen kautta. Kirjautuneella pilviselaimella on samat oikeudet kuin tilin käyttäjällä.",
+} as const;

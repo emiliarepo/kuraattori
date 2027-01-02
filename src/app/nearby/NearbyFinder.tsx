@@ -1,5 +1,6 @@
 "use client";
 
+import { locateDevice } from "~/app/_lib/device-location";
 import Link from "next/link";
 import { useEffect, useEffectEvent, useState } from "react";
 
@@ -14,7 +15,6 @@ import {
   NEARBY_RADII_KM,
   allNearby,
   openNearby,
-  roundCoordinates,
   type Distance,
   type HelsinkiClock,
   type NearbyRadiusKm,
@@ -69,30 +69,18 @@ export function NearbyFinder({
 
   function locate() {
     setFailure(undefined);
-    if (!("geolocation" in navigator)) {
-      setFailure("unavailable");
-      return;
-    }
     setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
+    locateDevice(
+      (coordinates) => {
         setLocating(false);
-        const coordinates = roundCoordinates(coords);
         setOrigin({ kind: "device", coordinates });
         updateUrl({ km: radius });
         museums.mutate(coordinates);
       },
-      (error) => {
+      (reason) => {
         setLocating(false);
-        setFailure(
-          error.code === error.PERMISSION_DENIED
-            ? "denied"
-            : error.code === error.TIMEOUT
-              ? "timeout"
-              : "unavailable",
-        );
+        setFailure(reason);
       },
-      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 60_000 },
     );
   }
 

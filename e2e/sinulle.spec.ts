@@ -98,3 +98,44 @@ test("optional formats and keywords persist and find an exhibition without onboa
     page.getByText(copy.match("Intervallum"), { exact: false }).first(),
   ).toBeVisible();
 });
+
+test("Sinulle asks only on tap and restores the list on reset or denial", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let calls = 0;
+    navigator.geolocation.getCurrentPosition = (success, failure) => {
+      document.documentElement.dataset.located = String(++calls);
+      if (calls === 1)
+        success({
+          coords: { latitude: 60.17, longitude: 24.94 },
+        } as GeolocationPosition);
+      else
+        failure?.({
+          code: 1,
+          PERMISSION_DENIED: 1,
+        } as GeolocationPositionError);
+    };
+  });
+  await devSignIn(page, uniqueEmail("sinulle-geo"), "/settings/interests");
+  await page
+    .getByRole("radiogroup", { name: "Taide", exact: true })
+    .getByRole("radio", { name: t.ui.interest.interested })
+    .click();
+  await expect(page.getByText(t.profile.saved)).toBeVisible();
+  await page.goto("/feed/for-you");
+  const start = page.getByRole("button", { name: t.pages.home.preferNearby });
+  await expect(start).toBeVisible();
+  const rows = page.getByRole("main").locator("ul > li");
+  const before = await rows.allTextContents();
+  expect(await page.locator("html").getAttribute("data-located")).toBeNull();
+  await start.click();
+  await expect(page.locator("html")).toHaveAttribute("data-located", "1");
+  await page.getByRole("button", { name: t.pages.home.stopNearby }).click();
+  await expect(start).toBeVisible();
+  expect(await rows.allTextContents()).toEqual(before);
+  await start.click();
+  await expect(page.getByText(t.pages.home.nearbyFailed)).toBeVisible();
+  expect(await rows.allTextContents()).toEqual(before);
+  await expect(page).toHaveURL(/\/feed\/for-you$/);
+});

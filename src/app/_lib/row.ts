@@ -130,3 +130,17 @@ export function forYouToRowView(
     rating: null,
   };
 }
+
+export function personalPick(
+  item: RouterOutputs["recommendation"]["forYou"][number],
+  today: string,
+  i18n: I18n,
+) {
+  const { latitude, longitude } = item.museum;
+  return {
+    view: forYouToRowView(item, today, i18n),
+    score: item.score,
+    location:
+      latitude === null || longitude === null ? null : { latitude, longitude },
+  };
+}
