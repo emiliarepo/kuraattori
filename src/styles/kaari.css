@@ -482,6 +482,8 @@
 .collection-tabs {
   display: flex;
   gap: 4px;
+  /* Leave room for scroll offsets rounded to whole CSS pixels. */
+  padding-inline-end: 4px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -493,7 +495,7 @@
   font-size: clamp(0.875rem, 1.35vw, 1.125rem);
   font-weight: 600;
   white-space: nowrap;
-  line-height: 1.2;
+  line-height: 1.375rem;
   border-radius: 1rem 1rem 0 0;
   background: color-mix(in srgb, var(--plum) 65%, var(--night));
 }
