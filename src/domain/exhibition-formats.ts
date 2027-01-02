@@ -8,7 +8,7 @@ export type ExhibitionFormat = (typeof EXHIBITION_FORMATS)[number];
 
 // Look for specific forms in the Finnish source copy, independent of UI locale.
 // A mention of music, a video guide or the size of the venue alone says too little.
-const patterns: Record<ExhibitionFormat, RegExp> = {
+export const formatPatterns: Record<ExhibitionFormat, RegExp> = {
   installation: /installaatio|immersiivi|moniaisti/iu,
   media:
     /äänitaide|äänitaite|ääniteo[skt]|ääni-installaatio|videotaide|videotaite|videoteo[skt]|videoinstallaatio|video-ooppera|mediataide|mediataite|liikkuvan? kuva/iu,
@@ -23,14 +23,15 @@ export function preferredFormat(
   if (!preferences.length) return undefined;
   const text = show.titleFi + " " + (show.descriptionFi ?? "");
   return EXHIBITION_FORMATS.find(
-    (format) => preferences.includes(format) && patterns[format].test(text),
+    (format) =>
+      preferences.includes(format) && formatPatterns[format].test(text),
   );
 }
 
 export const MAX_KEYWORDS = 12;
 export const MAX_KEYWORD_LENGTH = 60;
 
-function words(text: string) {
+export function words(text: string) {
   return text
     .normalize("NFC")
     .toLocaleLowerCase("fi")

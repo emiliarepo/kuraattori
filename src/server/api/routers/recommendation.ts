@@ -1,6 +1,7 @@
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { learnContent } from "~/domain/exhibition-content";
 import { keywordMatcher, preferredFormat } from "~/domain/exhibition-formats";
 import { todayInHelsinki } from "~/domain/dates";
 import {
@@ -10,7 +11,7 @@ import {
 } from "~/domain/learned-affinity";
 import { getRelevance, type RelevanceReason } from "~/domain/relevance";
 import {
-  compareSinulle,
+  rankSinulle,
   getSinulleScore,
   isSinulleEligible,
 } from "~/domain/ranking";
@@ -50,6 +51,11 @@ function reasonLabel(
       if (name === undefined) return null;
       return reason.weight === 2 ? `${name} ★` : name;
     }
+    case "content":
+      if (reason.points < 3) return null;
+      return reason.basis === "related"
+        ? context.t.pages.home.whyLikedMuseum(context.museumName)
+        : context.t.pages.home.whyLikedSimilar;
     case "keyword":
       return context.t.profile.formats.match(reason.keyword);
     case "format":
@@ -127,7 +133,12 @@ export const recommendationRouter = createTRPCRouter({
             exhibitionId: userExhibitions.exhibitionId,
             rating: userExhibitions.rating,
             museumId: exhibitions.museumId,
-            categoryId: exhibitionCategories.categoryId,
+            titleFi: exhibitions.titleFi,
+            descriptionFi: exhibitions.descriptionFi,
+            // Return each description only once, including visits without topics.
+            categories: sql<
+              string | null
+            >`group_concat(${exhibitionCategories.categoryId})`,
           })
           .from(userExhibitions)
           .innerJoin(
@@ -144,7 +155,8 @@ export const recommendationRouter = createTRPCRouter({
               eq(userExhibitions.status, "visited"),
               isNotNull(userExhibitions.rating),
             ),
-          ),
+          )
+          .groupBy(userExhibitions.exhibitionId),
         ctx.db
           .select({
             exhibitionId: userExhibitionVisits.exhibitionId,
@@ -194,20 +206,22 @@ export const recommendationRouter = createTRPCRouter({
       }
       const ratedVisits = new Map<
         number,
-        RatedVisit & { categoryIds: number[] }
+        RatedVisit & { titleFi: string; descriptionFi: string | null }
       >();
       for (const row of ratingRows) {
         if (row.rating === null) continue;
-        const visit = ratedVisits.get(row.exhibitionId) ?? {
-          categoryIds: [],
+        ratedVisits.set(row.exhibitionId, {
+          categoryIds: row.categories?.split(",").map(Number) ?? [],
           museumId: row.museumId,
+          titleFi: row.titleFi,
+          descriptionFi: row.descriptionFi,
           rating: row.rating,
           visitedAt: lastVisitOn.get(row.exhibitionId) ?? null,
-        };
-        if (row.categoryId !== null) visit.categoryIds.push(row.categoryId);
-        ratedVisits.set(row.exhibitionId, visit);
+        });
       }
       const today = todayInHelsinki();
+      const visits = [...ratedVisits.values()];
+      const matchContent = learnContent(visits, today);
       const savedIds = new Set(
         states.filter((x) => x.status === "interested").map((x) => x.id),
       );
@@ -231,17 +245,18 @@ export const recommendationRouter = createTRPCRouter({
         excludedCategoryIds,
         preferredRegions: new Set(regions.map((x) => x.region)),
         followedMuseumIds: new Set(followed.map((x) => x.id)),
-        learnedAffinity: learnAffinity([...ratedVisits.values()], today),
+        learnedAffinity: learnAffinity(visits, today),
       };
       const hasMultipleImports = secondSucceededImport.length > 0;
       const groups = groupExhibitionRows(rows);
       const matchKeyword = keywordMatcher(user?.keywords ?? []);
-      return groups
-        .flatMap(({ exhibition, museum, venues, memberIds }) => {
+      const picks = groups.flatMap(
+        ({ exhibition, museum, venues, memberIds }) => {
           const relevance = getRelevance(
             {
               categoryIds: categoryIdsByExhibition.get(exhibition.id) ?? [],
               keywordMatch: matchKeyword(exhibition),
+              contentMatch: matchContent(exhibition),
               preferredFormat: preferredFormat(exhibition, user?.formats ?? []),
               region: museum.region,
               museumId: museum.id,
@@ -282,7 +297,7 @@ export const recommendationRouter = createTRPCRouter({
               venues,
               relevance,
               status,
-              reasons,
+              reasons: [...new Set(reasons)],
               urgency,
               score: getSinulleScore({
                 relevance,
@@ -293,8 +308,8 @@ export const recommendationRouter = createTRPCRouter({
               }),
             },
           ];
-        })
-        .sort(compareSinulle)
-        .slice(0, input?.limit ?? 20);
+        },
+      );
+      return rankSinulle(picks).slice(0, input?.limit ?? 20);
     }),
 });

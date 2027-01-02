@@ -10,7 +10,7 @@ export interface SinulleEligibilityInput {
 }
 
 /**
- * With interests set, eligibility requires a matching topic, format or keyword (urgency alone
+ * With interests set, eligibility requires a matching topic, format, keyword or strong content match (urgency alone
  * cannot qualify an exhibition). Without interests, it falls back to region.
  * A category the user marked "Ei kiinnosta" excludes the exhibition, unless
  * it also matches a category weighted "Erityisesti" (2).
@@ -28,7 +28,10 @@ export function isSinulleEligible(input: SinulleEligibilityInput): boolean {
 
   if (
     input.relevance.reasons.some(
-      (reason) => reason.type === "format" || reason.type === "keyword",
+      (reason) =>
+        reason.type === "format" ||
+        reason.type === "keyword" ||
+        (reason.type === "content" && reason.points >= 8),
     )
   )
     return true;
@@ -79,4 +82,25 @@ export function compareSinulle(
     b.urgency - a.urgency ||
     a.exhibition.id - b.exhibition.id
   );
+}
+
+/** A small, bounded cost for showing the same venue repeatedly gives other
+ * museums a turn among close matches. No quota, and no loss in small regions. */
+export function rankSinulle<
+  T extends {
+    score: number;
+    urgency: number;
+    exhibition: { id: number };
+    museum: { id: number };
+  },
+>(picks: readonly T[]) {
+  const counts = new Map<number, number>();
+  return [...picks]
+    .sort(compareSinulle)
+    .map((pick) => {
+      const previous = counts.get(pick.museum.id) ?? 0;
+      counts.set(pick.museum.id, previous + 1);
+      return { ...pick, score: pick.score - Math.min(2, previous) * 8 };
+    })
+    .sort(compareSinulle);
 }
