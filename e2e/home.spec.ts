@@ -119,7 +119,6 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await page.evaluate(() => document.fonts.ready);
     const poster = page.getByRole("region", { name: t.pages.home.featured });
     const next = poster.getByRole("button", {
       name: t.pages.home.nextExhibition,
@@ -131,6 +130,8 @@ for (const width of [390, 1280]) {
       await next.evaluate((el) => el.getBoundingClientRect().top + scrollY),
       await gallery.evaluate((el) => el.getBoundingClientRect().top + scrollY),
     ];
+    await expect(gallery).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     const initial = await top();
     for (const step of await poster.locator("button[aria-pressed]").all()) {
       await step.click();

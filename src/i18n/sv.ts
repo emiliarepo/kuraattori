@@ -176,7 +176,7 @@ export const t = {
   pages: {
     signIn: {
       cta: "Logga in",
-      home: "Logga in för att se utställningar utvalda för dig.",
+      home: "Bläddra utan konto. Logga in för att spara utställningar och få personliga tips.",
       status: "Logga in för att markera den här utställningen.",
       my: "Logga in för att se dina utställningar.",
     },
@@ -551,7 +551,7 @@ export const t = {
     metaTitle: "Kuraattori · Utställningar i Finlands museer",
     metaDescription:
       "Utställningar i Finlands museer på ett ställe: vad som visas, när det slutar och vad som passar dig.",
-    hero: "Utställningar i Finlands museer, utvalda för dig.",
+    hero: "Vad visas i Finland just nu?",
     pitch:
       "Se vad som visas och när det slutar. Kuraattori påminner dig innan du missar det.",
     browse: "Bläddra bland utställningar",

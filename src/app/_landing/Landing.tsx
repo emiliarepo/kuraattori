@@ -10,7 +10,7 @@ export async function Landing({ categories }: { categories: string[] }) {
       <div>
         <h2 className="text-headline">{t.landing.hero}</h2>
         <p>{t.pages.signIn.home}</p>
-        <Actions t={t} inverse />
+        <Actions t={t} />
       </div>
       <div className="welcome-guide">
         {[t.landing.forYou, t.landing.reminders, t.landing.passport].map(

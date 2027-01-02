@@ -175,7 +175,7 @@ export const t = {
   pages: {
     signIn: {
       cta: "Sign in",
-      home: "Sign in to see exhibitions picked for you.",
+      home: "Browse without an account. Sign in to save exhibitions and get personal recommendations.",
       status: "Sign in to mark this exhibition.",
       my: "Sign in to see your exhibitions.",
     },
@@ -547,7 +547,7 @@ export const t = {
     metaTitle: "Kuraattori · Exhibitions in Finnish museums",
     metaDescription:
       "Exhibitions in Finnish museums in one place: what is on, when it closes and what suits you.",
-    hero: "Exhibitions in Finnish museums, picked for you.",
+    hero: "What’s on in Finland?",
     pitch:
       "See what is on and when it closes. Kuraattori reminds you before you miss it.",
     browse: "Browse exhibitions",

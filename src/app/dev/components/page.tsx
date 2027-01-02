@@ -365,13 +365,12 @@ export default function ComponentLibraryPage() {
         </div>
       </Section>
 
-      <Section title="ExhibitionRow (TimeBar, CategoryList, ImageFallback yhdessä)">
+      <Section title="ExhibitionRow (käyntipäiväkirja)">
         <ul>
           {EXHIBITIONS.map((exhibition, index) => (
             <ExhibitionRow
               key={exhibition.slug}
               {...toView(exhibition, index)}
-              signedIn
             />
           ))}
         </ul>

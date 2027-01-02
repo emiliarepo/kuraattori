@@ -35,6 +35,18 @@ test("dev sign-in, set an interest and a region, then Sinulle shows reasons", as
     .filter({ has: page.getByRole("heading", { name: t.pages.home.forYou }) });
   await expect(forYou.getByRole("link").first()).toBeVisible();
   await expect(forYou.getByText("Taide").first()).toBeVisible();
+  const gallery = page.getByRole("heading", { name: t.pages.home.endingSoon });
+  await expect(gallery).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const position = () =>
+    gallery.evaluate((el) => el.getBoundingClientRect().top + scrollY);
+  const initial = await position();
+  const steps = page.locator(".deck-controls button[aria-pressed]");
+  for (const step of await steps.all()) {
+    await step.click();
+    await expect(step).toHaveAttribute("aria-pressed", "true");
+    expect(await position()).toEqual(initial);
+  }
 
   assertPageClean();
 });

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { EmptyState } from "~/app/_components/EmptyState";
-import { ExhibitionRow } from "~/app/_components/ExhibitionRow";
+import { ExhibitionCard } from "~/app/_components/ExhibitionCard";
 import { LeadStory } from "~/app/_components/LeadStory";
 import { Rail } from "~/app/_components/Rail";
 import { Section } from "~/app/_components/Section";
@@ -124,9 +124,9 @@ export default async function EditionPage({ params }: { params: Params }) {
 
       {gemView && (
         <Section title={t.pages.edition.hiddenGem}>
-          <ul>
-            <ExhibitionRow {...gemView} signedIn={signedIn} />
-          </ul>
+          <div className="max-w-sm">
+            <ExhibitionCard item={gemView} signedIn={signedIn} />
+          </div>
         </Section>
       )}
 

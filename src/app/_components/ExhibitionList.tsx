@@ -18,7 +18,7 @@ export function ExhibitionList({
 }) {
   if (items.length === 0) return <EmptyState message={emptyMessage} />;
 
-  if (!ratable && items.every((item) => !item.visits.length))
+  if (!ratable || !signedIn)
     return (
       <ul className={["ticket-grid", className].filter(Boolean).join(" ")}>
         {items.map((item) => (
@@ -31,12 +31,7 @@ export function ExhibitionList({
   return (
     <ul className={className}>
       {items.map((item) => (
-        <ExhibitionRow
-          key={item.href}
-          {...item}
-          signedIn={signedIn}
-          ratable={ratable}
-        />
+        <ExhibitionRow key={item.href} {...item} />
       ))}
     </ul>
   );

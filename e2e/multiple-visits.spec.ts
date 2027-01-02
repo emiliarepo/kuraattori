@@ -165,3 +165,20 @@ test("logging, correcting and undoing a visit stays on the exhibition", async ({
   await expect(log).toBeVisible();
   await expect(page).toHaveURL(url);
 });
+
+test("a logged visit keeps its ticket in the museum gallery", async ({
+  page,
+}) => {
+  const path = "/exhibitions/intervallum-nakymia-kiertokulkuihin";
+  await devSignIn(page, uniqueEmail("gallery-visit"), path);
+  await Promise.all([
+    responded(page, "userExhibition.setStatus"),
+    page.getByRole("button", { name: detail.logVisit, exact: true }).click(),
+  ]);
+  await expect(page.getByText(detail.logged, { exact: true })).toBeVisible();
+  await page.locator('main a[href^="/museums/"]').first().click();
+  await expect(page).toHaveURL(/\/museums\//);
+  await expect(
+    page.locator('.ticket-grid a[href="' + path + '"]'),
+  ).toBeVisible();
+});

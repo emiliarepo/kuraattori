@@ -177,7 +177,7 @@ export const t = {
   pages: {
     signIn: {
       cta: "Kirjaudu sisään",
-      home: "Kirjaudu sisään nähdäksesi sinulle poimitut näyttelyt.",
+      home: "Selaa näyttelyitä ilman tiliä. Kirjaudu sisään, kun haluat tallentaa suosikkeja ja saada omia suosituksia.",
       status: "Kirjaudu sisään merkitäksesi tämän näyttelyn.",
       my: "Kirjaudu sisään nähdäksesi omat näyttelysi.",
     },
@@ -553,7 +553,7 @@ export const t = {
     metaTitle: "Kuraattori · Suomen museoiden näyttelyt",
     metaDescription:
       "Suomen museoiden näyttelyt yhdessä paikassa: mitä on auki, milloin se päättyy ja mikä sopii juuri sinulle.",
-    hero: "Suomen museoiden näyttelyt, poimittuna sinulle.",
+    hero: "Mitä Suomessa on nyt esillä?",
     pitch:
       "Näet mitä on auki ja milloin se päättyy. Kuraattori muistuttaa ennen kuin myöhästyt.",
     browse: "Selaa näyttelyitä",

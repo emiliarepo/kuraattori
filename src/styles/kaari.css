@@ -325,12 +325,14 @@
   margin-top: 0.75rem;
 }
 .welcome {
-  border-block: 1px solid var(--rule-soft);
+  --paper: var(--cream);
+  border-radius: 1.25rem;
   padding-block: clamp(1.5rem, 3vw, 3rem);
   margin-top: 1rem;
   gap: 2rem;
 }
 .welcome > div {
+  min-width: 0;
   flex: 1;
 }
 .welcome h2 {
@@ -340,6 +342,10 @@
 .welcome p {
   margin-block: 0.75rem 1.25rem;
   color: var(--muted);
+}
+.welcome .welcome-guide {
+  border-left: 1px dashed var(--rule-soft);
+  padding-left: 2rem;
 }
 .welcome summary {
   display: flex;
@@ -399,8 +405,11 @@
   .welcome {
     display: block;
   }
-  .welcome-guide {
-    margin-top: 1rem;
+  .welcome .welcome-guide {
+    margin-top: 1.5rem;
+    padding-left: 0;
+    border-left: none;
+    border-top: 1px dashed var(--rule-soft);
   }
   .deck {
     --width: min(77vw, 24rem);
@@ -497,6 +506,7 @@
   background: var(--paper);
   color: var(--ink);
 }
+.welcome,
 .collection-sort,
 .visit-paper,
 .collection [data-tab-panel] {

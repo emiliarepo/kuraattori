@@ -107,10 +107,22 @@ export function LeadStory({
         </div>
       )}
       {label && (
-        <p className="deck-reason">
-          {label}
-          {slide.whyLabel && " · " + slide.whyLabel}
-        </p>
+        <div className="deck-reason grid">
+          {/* Stack explanations in one cell so the longest one sets the height. */}
+          {slides.map((item, i) => (
+            <p
+              key={item.exhibitionId}
+              className={
+                i === index
+                  ? "col-start-1 row-start-1"
+                  : "invisible col-start-1 row-start-1"
+              }
+            >
+              {label}
+              {item.whyLabel && " · " + item.whyLabel}
+            </p>
+          ))}
+        </div>
       )}
     </section>
   );

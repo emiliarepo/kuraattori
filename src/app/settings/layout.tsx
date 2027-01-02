@@ -29,7 +29,7 @@ export default async function ProfileLayout({
     <TabbedPage
       title={t.profile.title}
       tabs={<ProfileTabs />}
-      className="mx-auto max-w-2xl"
+      className="collection mx-auto max-w-3xl"
     >
       {children}
     </TabbedPage>
