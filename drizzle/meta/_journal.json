@@ -120,6 +120,20 @@
       "when": 1798847410268,
       "tag": "0016_visit_stars",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1798848538746,
+      "tag": "0017_preferred_formats",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798848582363,
+      "tag": "0018_preferred_keywords",
+      "breakpoints": true
     }
   ]
 }

@@ -93,6 +93,21 @@ export const t = {
     finish: "Klar",
   },
   profile: {
+    formats: {
+      heading: "Anpassa rekommendationerna",
+      hint: "Välj utställningstyper eller lägg till namn och sökord. Vi söker i finska utställningstitlar och beskrivningar.",
+      installation: "Installationer och multisensorisk konst",
+      media: "Ljud- och videokonst",
+      retrospective: "Retrospektiv",
+      major: "Stora utställningar",
+      keywords: "Konstnärer och sökord",
+      example: "Separera med kommatecken, t.ex. Hilma af Klint, surrealismi",
+      save: "Spara val",
+      error: "Kunde inte spara. Försök igen.",
+      invalid:
+        "Ange högst 12 sökord med 1–60 tecken, varav minst en bokstav eller siffra.",
+      match: (keyword: string) => "Sökord · " + keyword,
+    },
     title: "Inställningar",
     saved: "Sparat",
     tabs: {

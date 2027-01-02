@@ -1,6 +1,7 @@
 import { and, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 
+import { keywordMatcher, preferredFormat } from "~/domain/exhibition-formats";
 import { todayInHelsinki } from "~/domain/dates";
 import {
   learnAffinity,
@@ -31,6 +32,7 @@ import {
   userFollowedMuseums,
   userInterests,
   userRegions,
+  users,
 } from "~/server/db/schema";
 
 function reasonLabel(
@@ -48,6 +50,10 @@ function reasonLabel(
       if (name === undefined) return null;
       return reason.weight === 2 ? `${name} ★` : name;
     }
+    case "keyword":
+      return context.t.profile.formats.match(reason.keyword);
+    case "format":
+      return context.t.profile.formats[reason.format];
     case "region":
       return context.region && context.t.regionName(context.region);
     case "museum":
@@ -84,6 +90,7 @@ export const recommendationRouter = createTRPCRouter({
         allCategories,
         ratingRows,
         visitDays,
+        [user],
       ] = await Promise.all([
         ctx.db
           .select({
@@ -145,6 +152,13 @@ export const recommendationRouter = createTRPCRouter({
           })
           .from(userExhibitionVisits)
           .where(eq(userExhibitionVisits.userId, userId)),
+        ctx.db
+          .select({
+            formats: users.preferredFormats,
+            keywords: users.preferredKeywords,
+          })
+          .from(users)
+          .where(eq(users.id, userId)),
       ]);
       // Sinulle follows the masthead region choice; none chosen means all of Finland.
       const chosenRegions = new Set(regions.map((row) => row.region));
@@ -221,11 +235,14 @@ export const recommendationRouter = createTRPCRouter({
       };
       const hasMultipleImports = secondSucceededImport.length > 0;
       const groups = groupExhibitionRows(rows);
+      const matchKeyword = keywordMatcher(user?.keywords ?? []);
       return groups
         .flatMap(({ exhibition, museum, venues, memberIds }) => {
           const relevance = getRelevance(
             {
               categoryIds: categoryIdsByExhibition.get(exhibition.id) ?? [],
+              keywordMatch: matchKeyword(exhibition),
+              preferredFormat: preferredFormat(exhibition, user?.formats ?? []),
               region: museum.region,
               museumId: museum.id,
               firstSeenAt: hasMultipleImports

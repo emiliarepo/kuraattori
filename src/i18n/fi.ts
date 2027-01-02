@@ -94,6 +94,21 @@ export const t = {
     finish: "Valmis",
   },
   profile: {
+    formats: {
+      heading: "Tarkenna suosituksia",
+      hint: "Valitse näyttelytyyppejä tai lisää nimiä ja hakusanoja. Etsimme niitä näyttelyiden suomenkielisistä nimistä ja kuvauksista.",
+      installation: "Installaatiot ja moniaistinen taide",
+      media: "Ääni- ja videotaide",
+      retrospective: "Retrospektiivit",
+      major: "Suurnäyttelyt",
+      keywords: "Taiteilijat ja hakusanat",
+      example: "Erota pilkulla, esimerkiksi Hilma af Klint, surrealismi",
+      save: "Tallenna valinnat",
+      error: "Tallennus epäonnistui. Yritä uudelleen.",
+      invalid:
+        "Lisää enintään 12 hakusanaa. Käytä kussakin 1–60 merkkiä ja vähintään yhtä kirjainta tai numeroa.",
+      match: (keyword: string) => "Hakusana · " + keyword,
+    },
     title: "Asetukset",
     saved: "Tallennettu",
     tabs: {

@@ -35,6 +35,42 @@ afterEach(async () => {
 });
 
 describe("recommendation.forYou", () => {
+  it("finds an untagged exhibition by format and artist, and allows clearing both", async () => {
+    const api = createCaller(ctx);
+    await db.insert(schema.museums).values({
+      id: 1,
+      source: "test",
+      sourceId: "m",
+      name: "Museo",
+      slug: "m",
+    });
+    await db.insert(schema.exhibitions).values({
+      id: 1,
+      source: "test",
+      sourceId: "e",
+      museumId: 1,
+      slug: "e",
+      titleFi: "Esimerkki",
+      descriptionFi: "Taiteilija A. Kivi esittelee videoteoksen.",
+      startDate: "2026-01-01",
+      sourcePayloadHash: "a",
+    });
+    expect(await api.recommendation.forYou()).toHaveLength(0);
+    await api.profile.updateDiscovery({
+      formats: ["media"],
+      keywords: ["A. Kivi", "a. kivi"],
+    });
+    expect(await api.profile.get()).toMatchObject({
+      formats: ["media"],
+      keywords: ["A. Kivi"],
+    });
+    const [pick] = await api.recommendation.forYou();
+    expect(pick?.reasons).toContain("Ääni- ja videotaide");
+    expect(pick?.reasons).toContain("Hakusana · A. Kivi");
+    await api.profile.updateDiscovery({ formats: [], keywords: [] });
+    expect(await api.recommendation.forYou()).toHaveLength(0);
+  });
+
   it("ranks a followed museum's exhibition above an equally-matching one elsewhere, with a 'Seuraat' reason", async () => {
     await db.insert(schema.museums).values([
       {

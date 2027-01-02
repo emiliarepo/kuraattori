@@ -1,3 +1,4 @@
+import type { ExhibitionFormat } from "./exhibition-formats";
 import { daysBetween } from "./dates";
 import { NO_LEARNED_AFFINITY, type LearnedAffinity } from "./learned-affinity";
 
@@ -19,6 +20,16 @@ const LEARNED_SATURATION = 6;
 export type InterestWeight = 1 | 2;
 
 export type RelevanceReason =
+  | {
+      readonly type: "keyword";
+      readonly keyword: string;
+      readonly points: number;
+    }
+  | {
+      readonly type: "format";
+      readonly format: ExhibitionFormat;
+      readonly points: number;
+    }
   | {
       readonly type: "category";
       readonly categoryId: number;
@@ -44,6 +55,8 @@ export interface RelevanceResult {
 }
 
 export interface RelevanceExhibition {
+  readonly keywordMatch?: { keyword: string; inTitle: boolean };
+  readonly preferredFormat?: ExhibitionFormat;
   readonly categoryIds: readonly number[];
   readonly region: string | null;
   readonly museumId: number;
@@ -102,6 +115,18 @@ export function getRelevance(
 ): RelevanceResult {
   const reasons: RelevanceReason[] = [];
 
+  if (exhibition.keywordMatch)
+    reasons.push({
+      type: "keyword",
+      keyword: exhibition.keywordMatch.keyword,
+      points: exhibition.keywordMatch.inTitle ? 65 : 36,
+    });
+  if (exhibition.preferredFormat)
+    reasons.push({
+      type: "format",
+      format: exhibition.preferredFormat,
+      points: 24,
+    });
   const tags = [...new Set(exhibition.categoryIds)];
   const matches = tags
     .map((categoryId) => ({

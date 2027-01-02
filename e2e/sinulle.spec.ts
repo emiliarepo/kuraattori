@@ -69,3 +69,32 @@ test("Uudet näyttelyt has a Kaikki list", async ({ page }) => {
   await expect(page).toHaveURL(/\/feed\/new$/);
   await expect(page.getByRole("main").locator("ul > li").first()).toBeVisible();
 });
+
+test("optional formats and keywords persist and find an exhibition without onboarding", async ({
+  page,
+}) => {
+  await devSignIn(page, uniqueEmail("discovery"), "/settings/interests");
+  const copy = t.profile.formats;
+  await page.locator("summary").filter({ hasText: copy.heading }).click();
+  const media = page.getByRole("button", { name: copy.media, exact: true });
+  await media.click();
+  await page.getByLabel(copy.keywords).fill("Intervallum, intervallum");
+  await page.getByRole("button", { name: copy.save }).click();
+  await expect(page.getByText(t.profile.saved, { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(media).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel(copy.keywords)).toHaveValue("Intervallum");
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.goto("/feed/for-you");
+  await expect(
+    page.getByText(copy.match("Intervallum"), { exact: false }).first(),
+  ).toBeVisible();
+});

@@ -10,7 +10,7 @@ export interface SinulleEligibilityInput {
 }
 
 /**
- * With interests set, eligibility requires a matching category (urgency alone
+ * With interests set, eligibility requires a matching topic, format or keyword (urgency alone
  * cannot qualify an exhibition). Without interests, it falls back to region.
  * A category the user marked "Ei kiinnosta" excludes the exhibition, unless
  * it also matches a category weighted "Erityisesti" (2).
@@ -26,6 +26,12 @@ export function isSinulleEligible(input: SinulleEligibilityInput): boolean {
     if (!hasStrongMatch) return false;
   }
 
+  if (
+    input.relevance.reasons.some(
+      (reason) => reason.type === "format" || reason.type === "keyword",
+    )
+  )
+    return true;
   if (input.hasInterests) {
     return input.relevance.reasons.some((reason) => reason.type === "category");
   }

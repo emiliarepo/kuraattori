@@ -1,3 +1,4 @@
+import type { ExhibitionFormat } from "../../domain/exhibition-formats";
 import { STARS } from "../../domain/visit-rating";
 import { sql } from "drizzle-orm";
 import {
@@ -30,6 +31,8 @@ export const users = createTable("user", (d) => ({
   emailVerified: d.integer({ mode: "timestamp" }).default(sql`(unixepoch())`),
   image: d.text({ length: 255 }),
   locale: d.text({ enum: ["fi", "en", "sv"] }),
+  preferredKeywords: d.text({ mode: "json" }).$type<string[]>(),
+  preferredFormats: d.text({ mode: "json" }).$type<ExhibitionFormat[]>(),
 }));
 
 export const accounts = createTable(

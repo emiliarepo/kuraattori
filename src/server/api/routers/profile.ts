@@ -1,9 +1,20 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 
+import {
+  EXHIBITION_FORMATS,
+  MAX_KEYWORDS,
+  MAX_KEYWORD_LENGTH,
+  uniqueKeywords,
+} from "~/domain/exhibition-formats";
 import { protectedProcedure, createTRPCRouter } from "~/server/api/trpc";
 import { createCalendarToken } from "~/server/calendar";
-import { calendarFeeds, userInterests, userRegions } from "~/server/db/schema";
+import {
+  calendarFeeds,
+  userInterests,
+  userRegions,
+  users,
+} from "~/server/db/schema";
 
 export const profileRouter = createTRPCRouter({
   getCalendarFeed: protectedProcedure.query(async ({ ctx }) => {
@@ -42,7 +53,7 @@ export const profileRouter = createTRPCRouter({
   }),
   get: protectedProcedure.query(async ({ ctx }) => {
     const userId = ctx.session.user.id;
-    const [regions, interests] = await Promise.all([
+    const [regions, interests, [user]] = await Promise.all([
       ctx.db
         .select({ region: userRegions.region })
         .from(userRegions)
@@ -54,9 +65,51 @@ export const profileRouter = createTRPCRouter({
         })
         .from(userInterests)
         .where(eq(userInterests.userId, userId)),
+      ctx.db
+        .select({
+          formats: users.preferredFormats,
+          keywords: users.preferredKeywords,
+        })
+        .from(users)
+        .where(eq(users.id, userId)),
     ]);
-    return { regions: regions.map((row) => row.region), interests };
+    return {
+      formats: user?.formats ?? [],
+      keywords: user?.keywords ?? [],
+      regions: regions.map((row) => row.region),
+      interests,
+    };
   }),
+  updateDiscovery: protectedProcedure
+    .input(
+      z.object({
+        keywords: z
+          .array(
+            z
+              .string()
+              .trim()
+              .min(1)
+              .max(MAX_KEYWORD_LENGTH)
+              .regex(/[\p{L}\p{N}]/u),
+          )
+          .max(MAX_KEYWORDS),
+        formats: z
+          .array(z.enum(EXHIBITION_FORMATS))
+          .max(EXHIBITION_FORMATS.length),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const formats = [...new Set(input.formats)];
+      const keywords = uniqueKeywords(input.keywords);
+      await ctx.db
+        .update(users)
+        .set({
+          preferredKeywords: keywords.length ? keywords : null,
+          preferredFormats: formats.length ? formats : null,
+        })
+        .where(eq(users.id, ctx.session.user.id));
+      return { formats, keywords };
+    }),
   updateRegions: protectedProcedure
     .input(z.object({ regions: z.array(z.string().min(1).max(100)).max(50) }))
     .mutation(async ({ ctx, input }) => {

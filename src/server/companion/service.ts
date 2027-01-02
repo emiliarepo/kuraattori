@@ -147,6 +147,8 @@ export async function companion(db: Db, userId: string, input: Command) {
       ]);
       return {
         regions: profile.regions,
+        formats: profile.formats,
+        keywords: profile.keywords,
         interests: categories.map(({ id, name }) => ({
           categoryId: id,
           name,

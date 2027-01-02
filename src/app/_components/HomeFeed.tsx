@@ -40,7 +40,7 @@ export async function HomeFeed() {
     upcoming,
     freshest,
     forYou,
-    interests,
+    hasInterests,
     followedMuseumIds,
     followedExhibitions,
   ] = await Promise.all([
@@ -70,9 +70,14 @@ export async function HomeFeed() {
     signedIn
       ? api.profile
           .get()
-          .then((profile) => profile.interests)
-          .catch(() => [])
-      : [],
+          .then(
+            (profile) =>
+              profile.formats.length > 0 ||
+              profile.keywords.length > 0 ||
+              profile.interests.some((interest) => interest.weight !== -1),
+          )
+          .catch(() => false)
+      : false,
     signedIn
       ? api.museum
           .followed()
@@ -83,7 +88,6 @@ export async function HomeFeed() {
       ? api.museum.followedExhibitions({ limit: SECTION_LIMIT }).catch(() => [])
       : Promise.resolve([]),
   ]);
-  const hasInterests = interests.some((interest) => interest.weight !== -1);
 
   const endingSoonSorted = [...endingSoon.items].sort(
     (a, b) =>

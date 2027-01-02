@@ -92,6 +92,21 @@ export const t = {
     finish: "Done",
   },
   profile: {
+    formats: {
+      heading: "Fine-tune recommendations",
+      hint: "Choose exhibition types or add names and keywords. We look for them in Finnish exhibition titles and descriptions.",
+      installation: "Installations and multisensory art",
+      media: "Sound and video art",
+      retrospective: "Retrospectives",
+      major: "Major exhibitions",
+      keywords: "Artists and keywords",
+      example: "Separate with commas, e.g. Hilma af Klint, surrealismi",
+      save: "Save preferences",
+      error: "Couldn’t save. Try again.",
+      invalid:
+        "Enter up to 12 terms of 1–60 characters, each with a letter or number.",
+      match: (keyword: string) => "Keyword · " + keyword,
+    },
     title: "Settings",
     saved: "Saved",
     tabs: {
