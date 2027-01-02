@@ -121,7 +121,7 @@ export function ExhibitionRow({
           />
         )}
         {showRating && (
-          <div className="pb-5 pl-28 sm:pl-54">
+          <div className="pb-5 sm:pl-54">
             <VisitRating exhibitionId={exhibitionId} initialRating={rating} />
           </div>
         )}

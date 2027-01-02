@@ -16,7 +16,7 @@ export function ForYouDemo({ categories }: { categories: string[] }) {
   const [weights, setWeights] = useState<(InterestWeight | null)[]>(() =>
     categories.map((_, index) => (index === 0 ? 2 : 1)),
   );
-  const [rating, setRating] = useState<VisitRating | null>("up");
+  const [rating, setRating] = useState<VisitRating | null>("4");
 
   return (
     <div className="flex flex-col gap-4">
@@ -40,7 +40,7 @@ export function ForYouDemo({ categories }: { categories: string[] }) {
           </li>
         ))}
       </ul>
-      <div className="border-rule-soft flex items-center justify-between gap-4 border-t pt-4">
+      <div className="border-rule-soft flex flex-wrap items-center justify-between gap-4 border-t pt-4">
         <span className="text-muted text-sm italic">
           {t.landing.forYou.rating}
         </span>

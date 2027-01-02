@@ -20,6 +20,8 @@ export default async function ProfileInterestsPage() {
           return { id: category.id, name: name.text, lang: name.lang };
         })}
         initialInterests={profile.interests}
+        initialFormats={profile.formats}
+        initialKeywords={profile.keywords}
       />
       <FollowedMuseumsSection
         initialMuseums={followedMuseums.map((museum) => {

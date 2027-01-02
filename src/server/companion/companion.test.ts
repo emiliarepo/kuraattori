@@ -88,7 +88,7 @@ beforeEach(async () => {
     userId: "other",
     exhibitionId: 2,
     status: "visited",
-    rating: "down",
+    rating: "2",
   });
   await db.insert(schema.userExhibitionVisits).values({
     userId: "other",
@@ -164,14 +164,14 @@ it("checks every write permission and rejects out-of-range dates", async () => {
 it("records each day once, keeps notes and ratings and compares the museum to the latest visit", async () => {
   const watch = { action: "watch", exhibitionId: 1, interested: true };
   const visit = { action: "visit", exhibitionId: 1, visitedOn: yesterday };
-  for (const body of [watch, watch, { ...visit, rating: "up" }])
+  for (const body of [watch, watch, { ...visit, rating: "4" }])
     expect((await call(body)).status).toBe(200);
   for (const note of ["   ", "x".repeat(501)]) {
-    expect((await call({ ...visit, rating: "down", note })).status).toBe(400);
+    expect((await call({ ...visit, rating: "2", note })).status).toBe(400);
   }
   expect((await call({ ...visit, note: "  secret  " })).status).toBe(200);
   expect(await (await call(visit)).json()).toMatchObject({
-    result: { rating: "up", visits: [yesterday] },
+    result: { rating: "4", visits: [yesterday] },
   });
   expect((await call(watch)).status).toBe(409);
   await call({ ...watch, interested: false });
@@ -186,14 +186,14 @@ it("records each day once, keeps notes and ratings and compares the museum to th
 
   expect(
     await (await call({ ...visit, visitedOn: today })).json(),
-  ).toMatchObject({ result: { rating: "up", visits: [today, yesterday] } });
+  ).toMatchObject({ result: { rating: "4", visits: [today, yesterday] } });
   const read = await (await call({ action: "history" })).json();
   expect(read).toEqual({
     today,
     result: {
       items: [
         expect.objectContaining({
-          rating: "up",
+          rating: "4",
           visitedOn: today,
           visits: [today, yesterday],
           categories: ["Taide"],
@@ -305,11 +305,11 @@ it("routes Sites MCP tools through the authenticated API without accepting a for
   const receipt = await run("visit", {
     exhibitionId: 1,
     visitedOn: today,
-    rating: "up",
+    rating: "4",
     note: "Valo oli upea.",
   });
   expect(receipt).toMatchObject({
-    result: { noteSaved: true, rating: "up", visitedOn: today },
+    result: { noteSaved: true, rating: "4", visitedOn: today },
   });
   expect(JSON.stringify(receipt)).not.toContain("Valo oli upea.");
   expect(await db.select().from(schema.userExhibitions)).toContainEqual(
@@ -317,7 +317,7 @@ it("routes Sites MCP tools through the authenticated API without accepting a for
       userId: "me",
       exhibitionId: 1,
       status: "visited",
-      rating: "up",
+      rating: "4",
     }),
   );
   expect(await db.select().from(schema.userExhibitionVisits)).toContainEqual(
@@ -329,7 +329,7 @@ it("routes Sites MCP tools through the authenticated API without accepting a for
     }),
   );
   expect(await run("history")).toMatchObject({
-    result: { items: [{ rating: "up" }] },
+    result: { items: [{ rating: "4" }] },
   });
   expect(await run("museums", { query: "museo" })).toMatchObject({
     result: { items: [{ museumId: 1 }] },

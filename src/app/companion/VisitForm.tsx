@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
-import { companionText as t } from "~/i18n/fi";
+import { STARS } from "~/domain/visit-rating";
+import { companionText as t, t as messages } from "~/i18n/fi";
 import { recordVisit } from "./action";
 
 export function VisitForm({
@@ -39,8 +40,11 @@ export function VisitForm({
             name="rating"
           >
             <option value="">{t.unchanged}</option>
-            <option value="up">{t.up}</option>
-            <option value="down">{t.down}</option>
+            {STARS.map((value) => (
+              <option key={value} value={value}>
+                {messages.ui.rating.stars(value)}
+              </option>
+            ))}
           </select>
         </label>
         <button className="btn btn-primary" disabled={pending}>

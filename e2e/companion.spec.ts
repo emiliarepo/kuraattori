@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { devSignIn, uniqueEmail } from "./dev-sign-in";
-import { companionText as t } from "../src/i18n/fi";
+import { companionText as t, t as messages } from "../src/i18n/fi";
 
 test("the companion requires sign-in and records a rated visit without toggling it off", async ({
   page,
@@ -33,7 +33,7 @@ test("the companion requires sign-in and records a rated visit without toggling 
   }
   for (let attempt = 0; attempt < 2; attempt++) {
     await show.locator("summary").click();
-    if (!attempt) await show.getByLabel(t.rating).selectOption("up");
+    if (!attempt) await show.getByLabel(t.rating).selectOption("5");
     await show.getByRole("button", { name: t.visit }).click();
     await expect(show.getByRole("status")).toContainText(t.saved);
     await page.reload();
@@ -42,7 +42,10 @@ test("the companion requires sign-in and records a rated visit without toggling 
   await page.goto("/my/visited");
   await expect(page.getByRole("link", { name: /Intervallum/ })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: t.up, exact: true }),
+    page.getByRole("button", {
+      name: messages.ui.rating.stars("5"),
+      exact: true,
+    }),
   ).toHaveAttribute("aria-pressed", "true");
   assertPageClean();
 });

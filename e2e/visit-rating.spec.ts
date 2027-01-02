@@ -33,29 +33,48 @@ test("rate a visit on the detail page, then change and clear it in Käydyt", asy
       .click(),
   ]);
 
-  const up = page.getByRole("button", { name: t.ui.rating.up, exact: true });
-  const down = page.getByRole("button", {
-    name: t.ui.rating.down,
+  const five = page.getByRole("button", {
+    name: t.ui.rating.stars("5"),
     exact: true,
   });
+  const two = page.getByRole("button", {
+    name: t.ui.rating.stars("2"),
+    exact: true,
+  });
+  const group = page.getByRole("group", {
+    name: t.ui.rating.group,
+    exact: true,
+  });
+  await expect(group.getByRole("button")).toHaveCount(5);
   const saved = rated(page);
-  await up.click();
-  await expect(up).toHaveAttribute("aria-pressed", "true");
+  await five.click();
+  await expect(five).toHaveAttribute("aria-pressed", "true");
   await saved;
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      await expect(five).toBeVisible();
+      expect(
+        await group.evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+      await expect(group.locator('svg[fill="currentColor"]')).toHaveCount(5);
+    }
+  }
   await page.reload();
-  await expect(up).toHaveAttribute("aria-pressed", "true");
+  await expect(five).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/my/visited");
-  await expect(up).toHaveAttribute("aria-pressed", "true");
-  await Promise.all([rated(page), down.click()]);
-  await expect(down).toHaveAttribute("aria-pressed", "true");
-  await expect(up).toHaveAttribute("aria-pressed", "false");
-  await Promise.all([rated(page), down.click()]);
-  await expect(down).toHaveAttribute("aria-pressed", "false");
+  await expect(five).toHaveAttribute("aria-pressed", "true");
+  await Promise.all([rated(page), two.click()]);
+  await expect(two).toHaveAttribute("aria-pressed", "true");
+  await expect(five).toHaveAttribute("aria-pressed", "false");
+  await Promise.all([rated(page), two.click()]);
+  await expect(two).toHaveAttribute("aria-pressed", "false");
 
   await page.reload();
-  await expect(up).toHaveAttribute("aria-pressed", "false");
-  await expect(down).toHaveAttribute("aria-pressed", "false");
+  await expect(five).toHaveAttribute("aria-pressed", "false");
+  await expect(two).toHaveAttribute("aria-pressed", "false");
 
   assertPageClean();
 });

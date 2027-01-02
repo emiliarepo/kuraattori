@@ -38,6 +38,8 @@ export async function exportUserData(db: Db, userId: string) {
         email: users.email,
         image: users.image,
         locale: users.locale,
+        preferredFormats: users.preferredFormats,
+        preferredKeywords: users.preferredKeywords,
       })
       .from(users)
       .where(eq(users.id, userId)),

@@ -1,3 +1,5 @@
+import type { ExhibitionFormat } from "../../domain/exhibition-formats";
+import { STARS } from "../../domain/visit-rating";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -29,6 +31,8 @@ export const users = createTable("user", (d) => ({
   emailVerified: d.integer({ mode: "timestamp" }).default(sql`(unixepoch())`),
   image: d.text({ length: 255 }),
   locale: d.text({ enum: ["fi", "en", "sv"] }),
+  preferredKeywords: d.text({ mode: "json" }).$type<string[]>(),
+  preferredFormats: d.text({ mode: "json" }).$type<ExhibitionFormat[]>(),
 }));
 
 export const accounts = createTable(
@@ -329,7 +333,7 @@ export const userExhibitions = createTable(
     // Drop these columns and the compatibility triggers together after the Worker rollout.
     visitedAt: d.integer({ mode: "timestamp" }),
     note: d.text(),
-    rating: d.text({ enum: ["up", "down"] }),
+    rating: d.text({ enum: STARS }),
     createdAt: d
       .integer({ mode: "timestamp" })
       .default(sql`(unixepoch())`)

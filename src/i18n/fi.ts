@@ -47,8 +47,7 @@ export const t = {
     },
     rating: {
       group: "Arvio",
-      up: "Pidin",
-      down: "En pitänyt",
+      stars: (value: string) => value + (value === "1" ? " tähti" : " tähteä"),
       announceSet: (label: string) => `Arvio: ${label}`,
       announceCleared: "Arvio poistettu",
       saveError: "Arvion tallennus epäonnistui.",
@@ -95,6 +94,21 @@ export const t = {
     finish: "Valmis",
   },
   profile: {
+    formats: {
+      heading: "Tarkenna suosituksia",
+      hint: "Valitse näyttelytyyppejä tai lisää nimiä ja hakusanoja. Etsimme niitä näyttelyiden suomenkielisistä nimistä ja kuvauksista.",
+      installation: "Installaatiot ja moniaistinen taide",
+      media: "Ääni- ja videotaide",
+      retrospective: "Retrospektiivit",
+      major: "Suurnäyttelyt",
+      keywords: "Taiteilijat ja hakusanat",
+      example: "Erota pilkulla, esimerkiksi Hilma af Klint, surrealismi",
+      save: "Tallenna valinnat",
+      error: "Tallennus epäonnistui. Yritä uudelleen.",
+      invalid:
+        "Lisää enintään 12 hakusanaa. Käytä kussakin 1–60 merkkiä ja vähintään yhtä kirjainta tai numeroa.",
+      match: (keyword: string) => "Hakusana · " + keyword,
+    },
     title: "Asetukset",
     saved: "Tallennettu",
     tabs: {
@@ -178,6 +192,9 @@ export const t = {
       forYou: "Sinulle",
       new: "Uudet näyttelyt",
       upcoming: "Tulossa",
+      preferNearby: "Suosi lähellä olevia näyttelyitä",
+      stopNearby: "Älä käytä sijaintia",
+      nearbyFailed: "Sijaintia ei saatu. Suositukset ennallaan.",
       whyNew: "Uusi",
       whyFollowed: (museum: string) => `Seuraat: ${museum}`,
       whyLikedSimilar: "Pidit samankaltaisista",
@@ -530,7 +547,7 @@ export const t = {
     signIn: "Kirjaudu Googlella",
     forYou: {
       title: "Poiminnat, joissa lukee miksi.",
-      body: "Painota aiheita, niin poiminnat kertovat syynsä. Käynnin jälkeinen 👍 tai 👎 tarkentaa seuraavia.",
+      body: "Painota aiheita, niin poiminnat kertovat syynsä. Käynnin jälkeinen tähtiarvio tarkentaa seuraavia.",
       weights: "Kiinnostukset",
       rating: "Kävitkö? Kerro, osuiko.",
     },
@@ -604,8 +621,6 @@ export const companionText = {
   visitedOn: "Käyntipäivä",
   rating: "Arvio",
   unchanged: "Ei muutosta",
-  up: "Pidin",
-  down: "En pitänyt",
   saved: "Käynti tallennettu",
   error: "Tallennus epäonnistui. Tarkista käyntipäivä.",
   invalid: "Valitse tämä päivä tai tuleva päivä.",
@@ -619,3 +634,21 @@ export const companionText = {
   visited: "Käyty",
   interested: "Kiinnostaa",
 };
+
+export const privacyUpdates = {
+  retention:
+    "Cloudflaren Workers-lokeja säilytetään enintään 7 päivää. Poistettuja tietoja voi olla tietokannan palautushistoriassa enintään 30 päivää palvelutasosta riippuen.",
+  version: "Versio 5 · Päivitetty 2.1.2027",
+  preferences:
+    "Valitsemasi alueet, aiheiden kiinnostuspainot, näyttelymuodot, avainsanat, seuraamasi museot ja käyttöliittymän kieli.",
+  ratings:
+    "Näyttelymerkintäsi (kiinnostaa, käyty, piilotettu), käyntipäivät, muistiinpanot ja näyttelyiden arviot (1–5 tähteä). Aiempi peukku ylös vastaa neljää ja peukku alas kahta tähteä.",
+  ranking:
+    "Sinulle-suosituksissa vertaamme valintojasi, tallennuksiasi, käyntihistoriaasi ja arvioitasi näyttelyiden ja museoiden tietoihin. Esimerkiksi toistuvat käynnit samassa museossa voivat nostaa sen näyttelyitä listalla. Muistiinpanojasi ei käytetä suositteluun. Voit muuttaa kiinnostuksenkohteitasi asetuksissa ja arvioitasi näyttelyiden sivuilla.",
+  location:
+    "Sinulle-suosituksissa voit halutessasi suosia lähellä olevia näyttelyitä. Kun painat painiketta, selain pyytää sijaintisi ja pyöristää sen noin 100 metrin tarkkuuteen. Sijainti säilyy vain tämän välilehden muistissa enintään 15 minuuttia. Voit poistaa sen käytöstä heti. Suositusten järjestämistä varten sijaintia ei lähetetä palvelimelle.",
+  calendar:
+    "Jos tilaat kalenterisyötteen, kalenteripalvelusi ja muut henkilökohtaisen linkin saaneet voivat nähdä syötteessä kiinnostaviksi merkitsemiäsi näyttelyitä. Pidä linkki salassa.",
+  companion:
+    "Yksityinen ChatGPT-yhteys koskee vain ylläpitäjän siihen liittämää tiliä. Rajapinnan kautta OpenAI voi saada esimerkiksi tämän tilin kiinnostuksenkohteet, seuratut museot, suositukset, tallennukset, käyntipäivät ja arviot. Yhteyden kautta voi myös muuttaa merkintöjä ja asetuksia. Rajapinta ei palauta muistiinpanoja, mutta ChatGPT:lle sanellut muistiinpanot kulkevat sen kautta. Kirjautuneella pilviselaimella on samat oikeudet kuin tilin käyttäjällä.",
+} as const;

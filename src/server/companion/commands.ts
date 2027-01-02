@@ -1,10 +1,11 @@
+import { STARS } from "~/domain/visit-rating";
 import { z } from "zod";
 import { daysBetween } from "~/domain/dates";
 
 const id = z.number().int().positive().safe();
 const offset = z.number().int().min(0).max(100000).default(0);
 const day = z.string().date();
-const rating = z.enum(["up", "down"]);
+const rating = z.enum(STARS);
 export const command = z
   .discriminatedUnion("action", [
     z.object({ action: z.literal("exhibition"), exhibitionId: id }).strict(),

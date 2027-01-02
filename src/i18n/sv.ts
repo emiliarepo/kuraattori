@@ -45,8 +45,8 @@ export const t = {
     },
     rating: {
       group: "Betyg",
-      up: "Gillade",
-      down: "Gillade inte",
+      stars: (value: string) =>
+        value + (value === "1" ? " stjärna" : " stjärnor"),
       announceSet: (label: string) => `Betyg: ${label}`,
       announceCleared: "Betyg borttaget",
       saveError: "Betyget kunde inte sparas.",
@@ -93,6 +93,21 @@ export const t = {
     finish: "Klar",
   },
   profile: {
+    formats: {
+      heading: "Anpassa rekommendationerna",
+      hint: "Välj utställningstyper eller lägg till namn och sökord. Vi söker i finska utställningstitlar och beskrivningar.",
+      installation: "Installationer och multisensorisk konst",
+      media: "Ljud- och videokonst",
+      retrospective: "Retrospektiv",
+      major: "Stora utställningar",
+      keywords: "Konstnärer och sökord",
+      example: "Separera med kommatecken, t.ex. Hilma af Klint, surrealismi",
+      save: "Spara val",
+      error: "Kunde inte spara. Försök igen.",
+      invalid:
+        "Ange högst 12 sökord med 1–60 tecken, varav minst en bokstav eller siffra.",
+      match: (keyword: string) => "Sökord · " + keyword,
+    },
     title: "Inställningar",
     saved: "Sparat",
     tabs: {
@@ -176,6 +191,10 @@ export const t = {
       forYou: "För dig",
       new: "Nya utställningar",
       upcoming: "Kommande",
+      preferNearby: "Prioritera utställningar i närheten",
+      stopNearby: "Sluta använda platsen",
+      nearbyFailed:
+        "Platsen kunde inte hämtas. Rekommendationerna är oförändrade.",
       whyNew: "Ny",
       whyFollowed: (museum: string) => `Du följer: ${museum}`,
       whyLikedSimilar: "Du gillade liknande",
@@ -526,7 +545,7 @@ export const t = {
     signIn: "Logga in med Google",
     forYou: {
       title: "Tips som säger varför.",
-      body: "Vikta ämnen du gillar så visar varje tips sitt skäl. En 👍 eller 👎 efter besöket skärper nästa.",
+      body: "Vikta ämnen du gillar så visar varje tips sitt skäl. Ett stjärnbetyg efter besöket skärper nästa.",
       weights: "Intressen",
       rating: "Varit där? Säg om det träffade.",
     },

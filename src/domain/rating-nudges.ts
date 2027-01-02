@@ -3,7 +3,8 @@
  * yet: the proposals are data for tuning the weights later.
  */
 
-export type VisitRating = "up" | "down";
+import { ratingSignal, type VisitRating } from "./visit-rating";
+export type { VisitRating } from "./visit-rating";
 
 /** `-1` Ei kiinnosta, `0` no interest row, `1` Kiinnostaa, `2` Erityisesti. */
 export type CategoryWeightLevel = -1 | 0 | 1 | 2;
@@ -39,7 +40,9 @@ export function proposeWeightNudges(
   for (const visit of visits)
     for (const categoryId of new Set(visit.categoryIds)) {
       const count = counts.get(categoryId) ?? { up: 0, down: 0 };
-      count[visit.rating] += 1;
+      const signal = ratingSignal(visit.rating);
+      if (!signal) continue;
+      count[signal > 0 ? "up" : "down"] += 1;
       counts.set(categoryId, count);
     }
 

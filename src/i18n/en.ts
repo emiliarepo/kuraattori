@@ -45,8 +45,7 @@ export const t = {
     },
     rating: {
       group: "Rating",
-      up: "Liked it",
-      down: "Didn't like it",
+      stars: (value: string) => value + (value === "1" ? " star" : " stars"),
       announceSet: (label: string) => `Rating: ${label}`,
       announceCleared: "Rating removed",
       saveError: "Couldn't save the rating.",
@@ -93,6 +92,21 @@ export const t = {
     finish: "Done",
   },
   profile: {
+    formats: {
+      heading: "Fine-tune recommendations",
+      hint: "Choose exhibition types or add names and keywords. We look for them in Finnish exhibition titles and descriptions.",
+      installation: "Installations and multisensory art",
+      media: "Sound and video art",
+      retrospective: "Retrospectives",
+      major: "Major exhibitions",
+      keywords: "Artists and keywords",
+      example: "Separate with commas, e.g. Hilma af Klint, surrealismi",
+      save: "Save preferences",
+      error: "Couldn’t save. Try again.",
+      invalid:
+        "Enter up to 12 terms of 1–60 characters, each with a letter or number.",
+      match: (keyword: string) => "Keyword · " + keyword,
+    },
     title: "Settings",
     saved: "Saved",
     tabs: {
@@ -176,6 +190,9 @@ export const t = {
       forYou: "For you",
       new: "New exhibitions",
       upcoming: "Coming up",
+      preferNearby: "Prefer nearby exhibitions",
+      stopNearby: "Stop using location",
+      nearbyFailed: "Location unavailable. Your recommendations are unchanged.",
       whyNew: "New",
       whyFollowed: (museum: string) => `You follow: ${museum}`,
       whyLikedSimilar: "You liked similar ones",
@@ -524,7 +541,7 @@ export const t = {
     signIn: "Sign in with Google",
     forYou: {
       title: "Picks that say why.",
-      body: "Weight the topics you like and every pick shows its reason. A 👍 or 👎 after a visit sharpens the next ones.",
+      body: "Weight the topics you like and every pick shows its reason. A star rating after a visit sharpens the next ones.",
       weights: "Interests",
       rating: "Been there? Say if it hit.",
     },

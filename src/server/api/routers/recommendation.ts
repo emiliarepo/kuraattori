@@ -1,10 +1,21 @@
-import { and, eq, isNotNull, max } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import { learnContent } from "~/domain/exhibition-content";
+import { keywordMatcher, preferredFormat } from "~/domain/exhibition-formats";
 import { todayInHelsinki } from "~/domain/dates";
-import { learnAffinity, type RatedVisit } from "~/domain/learned-affinity";
+import {
+  learnAffinity,
+  museumInterest,
+  type RatedVisit,
+} from "~/domain/learned-affinity";
 import { getRelevance, type RelevanceReason } from "~/domain/relevance";
-import { getSinulleScore, isSinulleEligible } from "~/domain/ranking";
+import {
+  rankSinulle,
+  getSinulleScore,
+  isSinulleEligible,
+} from "~/domain/ranking";
+import { ratingSignal } from "~/domain/visit-rating";
 import { getUrgency } from "~/domain/urgency";
 import { localized } from "~/domain/localized";
 import { i18nFor, type Messages } from "~/i18n";
@@ -22,6 +33,7 @@ import {
   userFollowedMuseums,
   userInterests,
   userRegions,
+  users,
 } from "~/server/db/schema";
 
 function reasonLabel(
@@ -39,6 +51,15 @@ function reasonLabel(
       if (name === undefined) return null;
       return reason.weight === 2 ? `${name} ★` : name;
     }
+    case "content":
+      if (reason.points < 3) return null;
+      return reason.basis === "related"
+        ? context.t.pages.home.whyLikedMuseum(context.museumName)
+        : context.t.pages.home.whyLikedSimilar;
+    case "keyword":
+      return context.t.profile.formats.match(reason.keyword);
+    case "format":
+      return context.t.profile.formats[reason.format];
     case "region":
       return context.region && context.t.regionName(context.region);
     case "museum":
@@ -46,7 +67,7 @@ function reasonLabel(
     case "new":
       return context.t.pages.home.whyNew;
     case "learned":
-      if (reason.points <= 0) return null;
+      if (reason.points < 3) return null;
       return reason.basis === "museum"
         ? context.t.pages.home.whyLikedMuseum(context.museumName)
         : context.t.pages.home.whyLikedSimilar;
@@ -74,7 +95,8 @@ export const recommendationRouter = createTRPCRouter({
         pool,
         allCategories,
         ratingRows,
-        lastVisits,
+        visitDays,
+        [user],
       ] = await Promise.all([
         ctx.db
           .select({
@@ -111,7 +133,12 @@ export const recommendationRouter = createTRPCRouter({
             exhibitionId: userExhibitions.exhibitionId,
             rating: userExhibitions.rating,
             museumId: exhibitions.museumId,
-            categoryId: exhibitionCategories.categoryId,
+            titleFi: exhibitions.titleFi,
+            descriptionFi: exhibitions.descriptionFi,
+            // Return each description only once, including visits without topics.
+            categories: sql<
+              string | null
+            >`group_concat(${exhibitionCategories.categoryId})`,
           })
           .from(userExhibitions)
           .innerJoin(
@@ -128,15 +155,22 @@ export const recommendationRouter = createTRPCRouter({
               eq(userExhibitions.status, "visited"),
               isNotNull(userExhibitions.rating),
             ),
-          ),
+          )
+          .groupBy(userExhibitions.exhibitionId),
         ctx.db
           .select({
             exhibitionId: userExhibitionVisits.exhibitionId,
-            visitedOn: max(userExhibitionVisits.visitedOn),
+            visitedOn: userExhibitionVisits.visitedOn,
           })
           .from(userExhibitionVisits)
-          .where(eq(userExhibitionVisits.userId, userId))
-          .groupBy(userExhibitionVisits.exhibitionId),
+          .where(eq(userExhibitionVisits.userId, userId)),
+        ctx.db
+          .select({
+            formats: users.preferredFormats,
+            keywords: users.preferredKeywords,
+          })
+          .from(users)
+          .where(eq(users.id, userId)),
       ]);
       // Sinulle follows the masthead region choice; none chosen means all of Finland.
       const chosenRegions = new Set(regions.map((row) => row.region));
@@ -165,39 +199,65 @@ export const recommendationRouter = createTRPCRouter({
           excludedCategoryIds.add(interest.categoryId);
         else interestWeights.set(interest.categoryId, interest.weight as 1 | 2);
       }
-      const lastVisitOn = new Map(
-        lastVisits.map((row) => [row.exhibitionId, row.visitedOn]),
-      );
+      const lastVisitOn = new Map<number, string>();
+      for (const { exhibitionId, visitedOn } of visitDays) {
+        if (visitedOn > (lastVisitOn.get(exhibitionId) ?? ""))
+          lastVisitOn.set(exhibitionId, visitedOn);
+      }
       const ratedVisits = new Map<
         number,
-        RatedVisit & { categoryIds: number[] }
+        RatedVisit & { titleFi: string; descriptionFi: string | null }
       >();
       for (const row of ratingRows) {
         if (row.rating === null) continue;
-        const visit = ratedVisits.get(row.exhibitionId) ?? {
-          categoryIds: [],
+        ratedVisits.set(row.exhibitionId, {
+          categoryIds: row.categories?.split(",").map(Number) ?? [],
           museumId: row.museumId,
+          titleFi: row.titleFi,
+          descriptionFi: row.descriptionFi,
           rating: row.rating,
           visitedAt: lastVisitOn.get(row.exhibitionId) ?? null,
-        };
-        if (row.categoryId !== null) visit.categoryIds.push(row.categoryId);
-        ratedVisits.set(row.exhibitionId, visit);
+        });
       }
       const today = todayInHelsinki();
+      const visits = [...ratedVisits.values()];
+      const matchContent = learnContent(visits, today);
+      const savedIds = new Set(
+        states.filter((x) => x.status === "interested").map((x) => x.id),
+      );
+      const interestAtMuseum = museumInterest(
+        visitDays.flatMap(({ exhibitionId, visitedOn }) => {
+          const visit = ratedVisits.get(exhibitionId);
+          return visit && ratingSignal(visit.rating) > 0
+            ? [{ museumId: visit.museumId, visitedOn }]
+            : [];
+        }),
+        pool
+          .filter(({ exhibition }) => savedIds.has(exhibition.id))
+          .map(({ museum, exhibition }) => ({
+            museumId: museum.id,
+            exhibitionId: exhibition.id,
+          })),
+        today,
+      );
       const preferences = {
         interestWeights,
         excludedCategoryIds,
         preferredRegions: new Set(regions.map((x) => x.region)),
         followedMuseumIds: new Set(followed.map((x) => x.id)),
-        learnedAffinity: learnAffinity([...ratedVisits.values()], today),
+        learnedAffinity: learnAffinity(visits, today),
       };
       const hasMultipleImports = secondSucceededImport.length > 0;
       const groups = groupExhibitionRows(rows);
-      return groups
-        .flatMap(({ exhibition, museum, venues, memberIds }) => {
+      const matchKeyword = keywordMatcher(user?.keywords ?? []);
+      const picks = groups.flatMap(
+        ({ exhibition, museum, venues, memberIds }) => {
           const relevance = getRelevance(
             {
               categoryIds: categoryIdsByExhibition.get(exhibition.id) ?? [],
+              keywordMatch: matchKeyword(exhibition),
+              contentMatch: matchContent(exhibition),
+              preferredFormat: preferredFormat(exhibition, user?.formats ?? []),
               region: museum.region,
               museumId: museum.id,
               firstSeenAt: hasMultipleImports
@@ -217,7 +277,9 @@ export const recommendationRouter = createTRPCRouter({
             })
           )
             return [];
-          const urgency = getUrgency(exhibition, today);
+          const urgency = relevance.hasExcludedMatch
+            ? 0
+            : getUrgency(exhibition, today);
           const reasons = relevance.reasons
             .map((reason) =>
               reasonLabel(reason, {
@@ -235,13 +297,19 @@ export const recommendationRouter = createTRPCRouter({
               venues,
               relevance,
               status,
-              reasons,
+              reasons: [...new Set(reasons)],
               urgency,
-              score: getSinulleScore({ relevance, urgency }),
+              score: getSinulleScore({
+                relevance,
+                dates: exhibition,
+                today,
+                saved: status === "interested",
+                museumInterest: interestAtMuseum(museum.id, memberIds),
+              }),
             },
           ];
-        })
-        .sort((a, b) => b.score - a.score || a.exhibition.id - b.exhibition.id)
-        .slice(0, input?.limit ?? 20);
+        },
+      );
+      return rankSinulle(picks).slice(0, input?.limit ?? 20);
     }),
 });

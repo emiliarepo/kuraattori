@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
@@ -440,6 +441,30 @@ describe("userExhibition visits", () => {
     return row ?? null;
   }
 
+  it("migrates only thumbs and preserves the visit", async () => {
+    await seed();
+    await caller().setStatus({
+      exhibitionId,
+      status: "visited",
+      expected: null,
+    });
+    const migrateRatings = readFileSync("drizzle/0016_visit_stars.sql", "utf8");
+    for (const [from, to] of [
+      ["up", "4"],
+      ["down", "2"],
+      [null, null],
+      ["5", "5"],
+    ] as const) {
+      await client.execute({
+        sql: "UPDATE kuraattori_user_exhibition SET rating = ?",
+        args: [from],
+      });
+      await client.execute(migrateRatings);
+      expect(await state()).toEqual({ status: "visited", rating: to });
+    }
+    expect(await db.select().from(schema.userExhibitionVisits)).toHaveLength(1);
+  });
+
   it("marks Käyty with today's visit, and a retried request keeps the visit and rating", async () => {
     await seed();
     const marked = await caller().setStatus({
@@ -448,14 +473,14 @@ describe("userExhibition visits", () => {
       expected: null,
     });
     expect(days(marked.visits)).toEqual(["2026-09-27"]);
-    await caller().setRating({ exhibitionId, rating: "up" });
+    await caller().setRating({ exhibitionId, rating: "4" });
     const retried = await caller().setStatus({
       exhibitionId,
       status: "visited",
       expected: null,
     });
     expect(retried.visits).toEqual(marked.visits);
-    expect(await state()).toEqual({ status: "visited", rating: "up" });
+    expect(await state()).toEqual({ status: "visited", rating: "4" });
     await expect(
       caller().setStatus({
         exhibitionId: 999,
@@ -468,7 +493,7 @@ describe("userExhibition visits", () => {
   it("adds visits on distinct days, takes a retried add as done and refuses a second visit on a taken day", async () => {
     await seed();
     await markVisited(exhibitionId, "2026-09-27");
-    await caller().setRating({ exhibitionId, rating: "down" });
+    await caller().setRating({ exhibitionId, rating: "2" });
     const add = { exhibitionId, visitedOn: "2026-09-01", note: " Toinen " };
     const added = await caller().addVisit(add);
     expect(
@@ -493,7 +518,7 @@ describe("userExhibition visits", () => {
       await expect(
         caller().addVisit({ exhibitionId, visitedOn, note: "" }),
       ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-    expect(await state()).toEqual({ status: "visited", rating: "down" });
+    expect(await state()).toEqual({ status: "visited", rating: "2" });
     expect(await db.select().from(schema.userExhibitionVisits)).toHaveLength(2);
   });
 
@@ -563,7 +588,7 @@ describe("userExhibition visits", () => {
       visitedOn: "2026-09-01",
       note: "Muisto",
     });
-    await caller().setRating({ exhibitionId, rating: "up" });
+    await caller().setRating({ exhibitionId, rating: "4" });
     await expect(
       caller().setStatus({
         exhibitionId,

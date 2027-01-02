@@ -24,11 +24,13 @@ async function visitAndLike(page: Page, slug: string) {
       (response) =>
         response.url().includes("userExhibition.setRating") && response.ok(),
     ),
-    page.getByRole("button", { name: t.ui.rating.up, exact: true }).click(),
+    page
+      .getByRole("button", { name: t.ui.rating.stars("5"), exact: true })
+      .click(),
   ]);
 }
 
-test("two 👍 on Nykytaide visits surface a 'Pidit samankaltaisista' pick on the home page", async ({
+test("two five-star ratings on Nykytaide visits surface a 'Pidit samankaltaisista' pick on the home page", async ({
   page,
   assertPageClean,
   resetPageClean,

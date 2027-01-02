@@ -35,6 +35,42 @@ afterEach(async () => {
 });
 
 describe("recommendation.forYou", () => {
+  it("finds an untagged exhibition by format and artist, and allows clearing both", async () => {
+    const api = createCaller(ctx);
+    await db.insert(schema.museums).values({
+      id: 1,
+      source: "test",
+      sourceId: "m",
+      name: "Museo",
+      slug: "m",
+    });
+    await db.insert(schema.exhibitions).values({
+      id: 1,
+      source: "test",
+      sourceId: "e",
+      museumId: 1,
+      slug: "e",
+      titleFi: "Esimerkki",
+      descriptionFi: "Taiteilija A. Kivi esittelee videoteoksen.",
+      startDate: "2026-01-01",
+      sourcePayloadHash: "a",
+    });
+    expect(await api.recommendation.forYou()).toHaveLength(0);
+    await api.profile.updateDiscovery({
+      formats: ["media"],
+      keywords: ["A. Kivi", "a. kivi"],
+    });
+    expect(await api.profile.get()).toMatchObject({
+      formats: ["media"],
+      keywords: ["A. Kivi"],
+    });
+    const [pick] = await api.recommendation.forYou();
+    expect(pick?.reasons).toContain("Ääni- ja videotaide");
+    expect(pick?.reasons).toContain("Hakusana · A. Kivi");
+    await api.profile.updateDiscovery({ formats: [], keywords: [] });
+    expect(await api.recommendation.forYou()).toHaveLength(0);
+  });
+
   it("ranks a followed museum's exhibition above an equally-matching one elsewhere, with a 'Seuraat' reason", async () => {
     await db.insert(schema.museums).values([
       {
@@ -99,9 +135,36 @@ describe("recommendation.forYou", () => {
     ]);
     expect(result[0]?.reasons).toContain("Seuraat: Kiasma");
     expect(result[0]!.score).toBeGreaterThan(result[1]!.score);
+
+    // Saving a third show changes only other picks at that venue.
+    await db.insert(schema.exhibitions).values({
+      id: 3,
+      source: "test",
+      sourceId: "e3",
+      museumId: 2,
+      slug: "saved",
+      titleFi: "Saved",
+      startDate: "2026-01-01",
+      endDate: "2026-12-01",
+      sourcePayloadHash: "c",
+    });
+    await db
+      .insert(schema.exhibitionCategories)
+      .values({ exhibitionId: 3, categoryId: 1 });
+    await db
+      .insert(schema.userExhibitions)
+      .values({ userId, exhibitionId: 3, status: "interested" });
+    const picks = await createCaller(ctx).recommendation.forYou();
+    expect(picks.find((x) => x.exhibition.id === 2)!.score).toBeGreaterThan(
+      result[1]!.score,
+    );
+    expect(picks.find((x) => x.exhibition.id === 1)!.score).toBe(
+      result[0]!.score,
+    );
+    expect(picks.at(-1)?.exhibition.id).toBe(3);
   });
 
-  it("ranks an exhibition like the user's 👍 visits above an equal match, with a 'Pidit' reason", async () => {
+  it("ranks an exhibition like the user's highly rated visits above an equal match, with a 'Pidit' reason", async () => {
     await db.insert(schema.museums).values([
       { id: 1, source: "test", sourceId: "m1", name: "Kiasma", slug: "kiasma" },
       {
@@ -162,7 +225,7 @@ describe("recommendation.forYou", () => {
         userId,
         exhibitionId,
         status: "visited" as const,
-        rating: "up" as const,
+        rating: "4" as const,
       })),
     );
     await db.insert(schema.userExhibitionVisits).values(

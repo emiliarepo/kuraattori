@@ -1,3 +1,4 @@
+import { PersonalLead, PersonalRail } from "./PersonalPicks";
 import Link from "next/link";
 
 import { DaysNumeral } from "~/app/_components/DaysNumeral";
@@ -9,8 +10,8 @@ import { NearbyBanner } from "~/app/nearby/NearbyBanner";
 import { SignInPrompt } from "~/app/_components/SignInPrompt";
 import { Landing } from "~/app/_landing/Landing";
 import { dayCaption } from "~/app/_lib/exhibition-format";
-import { posterSlide, POSTER_LIMIT, publicPosters } from "~/app/_lib/poster";
-import { forYouToRowView, toRowView } from "~/app/_lib/row";
+import { posterSlide, publicPosters } from "~/app/_lib/poster";
+import { personalPick, toRowView } from "~/app/_lib/row";
 import { getDaysRemaining, todayInHelsinki } from "~/domain/dates";
 import { editionSlugForRegion } from "~/domain/edition";
 import { getI18n } from "~/i18n/server";
@@ -40,7 +41,7 @@ export async function HomeFeed() {
     upcoming,
     freshest,
     forYou,
-    interests,
+    hasInterests,
     followedMuseumIds,
     followedExhibitions,
   ] = await Promise.all([
@@ -63,16 +64,19 @@ export async function HomeFeed() {
       .new({ regions: [...activeRegions], limit: SECTION_LIMIT })
       .catch(() => []),
     signedIn
-      ? api.recommendation
-          .forYou({ limit: SECTION_LIMIT + 1, locale })
-          .catch(() => [])
+      ? api.recommendation.forYou({ limit: 50, locale }).catch(() => [])
       : Promise.resolve([]),
     signedIn
       ? api.profile
           .get()
-          .then((profile) => profile.interests)
-          .catch(() => [])
-      : [],
+          .then(
+            (profile) =>
+              profile.formats.length > 0 ||
+              profile.keywords.length > 0 ||
+              profile.interests.some((interest) => interest.weight !== -1),
+          )
+          .catch(() => false)
+      : false,
     signedIn
       ? api.museum
           .followed()
@@ -83,41 +87,40 @@ export async function HomeFeed() {
       ? api.museum.followedExhibitions({ limit: SECTION_LIMIT }).catch(() => [])
       : Promise.resolve([]),
   ]);
-  const hasInterests = interests.some((interest) => interest.weight !== -1);
 
   const endingSoonSorted = [...endingSoon.items].sort(
     (a, b) =>
       Number(b.status === "interested") - Number(a.status === "interested"),
   );
-  const slides = forYou.length
-    ? forYou
-        .slice(0, POSTER_LIMIT)
-        .map((item) =>
-          posterSlide(
-            forYouToRowView(item, today, i18n),
-            item.exhibition,
-            today,
-            i18n,
-          ),
-        )
+  const picks = forYou.map((item) => {
+    const pick = personalPick(item, today, i18n);
+    return {
+      ...pick,
+      slide: posterSlide(pick.view, item.exhibition, today, i18n),
+    };
+  });
+  const slides = picks.length
+    ? []
     : publicPosters(
         [...freshest, ...endingSoon.items, ...upcoming.items],
         today,
         i18n,
       );
-  const forYouRest = forYou.slice(1);
   const editionSlug =
     activeRegions.map(editionSlugForRegion).find(Boolean) ?? "paakaupunkiseutu";
 
   return (
     <>
       <h1 className="sr-only">{t.app.name}</h1>
-      <LeadStory
-        key={slides.map((slide) => slide.exhibitionId).join(",")}
-        slides={slides}
-        signedIn={signedIn}
-        label={forYou.length ? t.pages.home.forYou : undefined}
-      />
+      {picks.length ? (
+        <PersonalLead picks={picks} />
+      ) : (
+        <LeadStory
+          key={slides.map((slide) => slide.exhibitionId).join(",")}
+          slides={slides}
+          signedIn={signedIn}
+        />
+      )}
       <Rail
         title={t.pages.home.endingSoon}
         emptyMessage={t.pages.browse.empty}
@@ -154,15 +157,7 @@ export async function HomeFeed() {
       {signedIn &&
         (hasInterests ? (
           forYou.length !== 1 && (
-            <Rail
-              title={t.pages.home.forYou}
-              emptyMessage={t.pages.browse.empty}
-              more={{ href: "/feed/for-you", label: t.pages.home.seeAll }}
-              signedIn={signedIn}
-              items={forYouRest.map((item) => ({
-                view: forYouToRowView(item, today, i18n),
-              }))}
-            />
+            <PersonalRail picks={picks} limit={SECTION_LIMIT} />
           )
         ) : (
           <Section title={t.pages.home.forYou}>

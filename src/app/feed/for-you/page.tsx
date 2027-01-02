@@ -1,8 +1,8 @@
 import { type Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { ExhibitionList } from "~/app/_components/ExhibitionList";
-import { forYouToRowView } from "~/app/_lib/row";
+import { PersonalList } from "~/app/_components/PersonalPicks";
+import { personalPick } from "~/app/_lib/row";
 import { todayInHelsinki } from "~/domain/dates";
 import { getI18n } from "~/i18n/server";
 import { auth } from "~/server/auth";
@@ -26,10 +26,8 @@ export default async function ForYouPage() {
   return (
     <div className="py-8">
       <h1 className="page-title mb-6">{t.pages.home.forYou}</h1>
-      <ExhibitionList
-        items={items.map((item) => forYouToRowView(item, today, i18n))}
-        emptyMessage={t.pages.browse.empty}
-        signedIn
+      <PersonalList
+        picks={items.map((item) => personalPick(item, today, i18n))}
       />
     </div>
   );

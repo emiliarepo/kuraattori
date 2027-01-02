@@ -1,3 +1,4 @@
+import { STARS } from "~/domain/visit-rating";
 import { and, count, eq, ne, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -222,7 +223,7 @@ export const userExhibitionRouter = createTRPCRouter({
     .input(
       z.object({
         exhibitionId,
-        rating: z.enum(["up", "down"]).nullable(),
+        rating: z.enum(STARS).nullable(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
