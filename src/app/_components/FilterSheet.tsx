@@ -278,6 +278,7 @@ export function FilterSheet(props: {
   }
 
   function handleReset() {
+    setCalendar(false);
     setFormKey((key) => key + 1);
     apply(parseBrowseFilters({}));
   }
@@ -293,6 +294,15 @@ export function FilterSheet(props: {
   function choose(on?: string) {
     update({ on, state: "current", endingWithinDays: null });
   }
+  const filterCount =
+    filters.museumIds.length +
+    filters.categoryIds.length +
+    Number(!!filters.city) +
+    Number(filters.museumCardOnly) +
+    Number(
+      !!filters.endingWithinDays &&
+        filters.endingWithinDays !== ENDING_SOON_DAYS,
+    );
   const periods = [
     {
       label: t.pages.browse.stateCurrent,
@@ -315,7 +325,7 @@ export function FilterSheet(props: {
     <>
       <nav
         aria-label={t.pages.browse.state}
-        className="mb-4 flex flex-wrap gap-2 sm:col-span-2 sm:mb-8"
+        className="browse-periods sm:col-span-2"
       >
         {periods.map(({ label, state, endingWithinDays }) => {
           const active =
@@ -336,6 +346,7 @@ export function FilterSheet(props: {
               prefetch={false}
               href={next}
               onNavigate={() => {
+                setCalendar(false);
                 clearTimeout(searchTimer.current);
                 setDraft(null);
               }}
@@ -349,6 +360,9 @@ export function FilterSheet(props: {
         <button
           type="button"
           className="btn btn-secondary gap-2"
+          aria-label={
+            filters.on ? t.pages.browse.allDays : t.pages.browse.pickDay
+          }
           aria-expanded={calendar || !!filters.on}
           onClick={() => {
             if (filters.on) choose();
@@ -356,7 +370,9 @@ export function FilterSheet(props: {
           }}
         >
           <Icon name="calendar" />
-          {filters.on ? t.pages.browse.allDays : t.pages.browse.pickDay}
+          <span className="hidden sm:inline">
+            {filters.on ? t.pages.browse.allDays : t.pages.browse.pickDay}
+          </span>
         </button>
       </nav>
       {(calendar || filters.on) && (
@@ -399,10 +415,10 @@ export function FilterSheet(props: {
           <p className="text-muted text-sm">{t.pages.browse.knownHours}</p>
         </section>
       )}
-      <aside className="mb-6 min-w-0 sm:sticky sm:top-6 sm:mb-0 sm:max-h-[calc(100dvh-3rem)] sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
+      <aside className="mb-6 min-w-0 max-sm:flex max-sm:gap-2 sm:sticky sm:top-6 sm:mb-0 sm:max-h-[calc(100dvh-3rem)] sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
         <form
           role="search"
-          className="relative mb-3 sm:mb-6"
+          className="relative min-w-0 flex-1 sm:mb-6"
           onSubmit={(event) => {
             event.preventDefault();
             applySearch(search);
@@ -462,15 +478,26 @@ export function FilterSheet(props: {
               dialogRef.current?.showModal();
               setSheetOpen(true);
             }}
-            className="btn btn-secondary w-full"
+            className={`btn relative size-11 p-0 ${filterCount ? "btn-primary" : "btn-secondary"}`}
+            aria-haspopup="dialog"
+            aria-expanded={sheetOpen}
+            aria-label={t.pages.browse.openFilters}
           >
-            {pending ? t.ui.updating : t.pages.browse.openFilters}
+            <Icon name="settings" />
+            {filterCount > 0 && (
+              <span className="bg-signal text-on-signal absolute -top-1 -right-1 grid size-5 place-items-center rounded-full text-xs">
+                {filterCount}
+              </span>
+            )}
           </button>
+          <span className="sr-only" role="status">
+            {pending ? t.ui.updating : ""}
+          </span>
           <dialog
             ref={dialogRef}
             aria-label={t.pages.browse.filters}
             onClose={() => setSheetOpen(false)}
-            className="border-rule bg-bg text-fg fixed inset-x-0 bottom-0 m-0 max-h-[85vh] w-full max-w-none overflow-y-auto border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop:bg-black/40"
+            className="border-rule-soft bg-bg text-fg fixed inset-x-0 bottom-0 m-0 max-h-[85vh] w-full max-w-none overflow-y-auto rounded-t-3xl border-t p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop:bg-black/40"
           >
             <form
               key={formKey}

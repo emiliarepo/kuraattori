@@ -28,32 +28,33 @@ export default async function MuseumsPage() {
     .sort((a, b) => collator.compare(a.name.text, b.name.text));
 
   return (
-    <div className="py-8">
+    <div className="museum-directory py-8">
       <h1 className="page-title mb-6">{t.pages.museums.title}</h1>
       <ul>
         {rows.map(({ museum, name }) => (
           <li
             key={museum.id}
-            className="border-rule-soft flex items-baseline justify-between gap-4 border-t py-3 first:border-t-0 first:pt-0"
+            className="border-rule-soft flex items-center justify-between gap-4 border-t py-3 first:border-t-0 first:pt-0"
           >
             <HoverPrefetchLink
               href={`/museums/${museum.slug}`}
-              className="group flex flex-1 items-baseline justify-between gap-4"
+              className="group flex min-h-11 min-w-0 flex-1 flex-col justify-center gap-1"
             >
               <span
                 lang={name.lang}
-                className="text-lg group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
+                className="text-headline text-2xl group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4"
               >
                 {name.text}
               </span>
               {museum.city && (
-                <span className="text-muted flex-none font-sans text-xs">
+                <span className="text-muted font-sans text-sm">
                   {museum.city}
                 </span>
               )}
             </HoverPrefetchLink>
             {signedIn && (
               <FollowToggle
+                className="rounded-full"
                 museumId={museum.id}
                 museumName={name.text}
                 initialFollowing={followedIds.has(museum.id)}

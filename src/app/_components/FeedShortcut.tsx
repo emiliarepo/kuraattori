@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import Link from "next/link";
 
 export function FeedShortcut({
@@ -12,15 +13,15 @@ export function FeedShortcut({
   onClick?: () => void;
 }) {
   return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className="group flex min-h-11 flex-col justify-center py-3"
-    >
-      <span className="text-headline group-hover:text-signal text-2xl sm:text-3xl">
-        {title} →
+    <Link href={href} onClick={onClick} className="feed-shortcut group">
+      <Icon name={href === "/nearby" ? "pin" : "calendar"} />
+      <span className="min-w-0">
+        <span className="block text-lg leading-tight font-semibold">
+          {title}
+        </span>
+        <span className="text-muted mt-1 block text-sm">{hint}</span>
       </span>
-      <span className="text-muted font-sans text-sm">{hint}</span>
+      <Icon name="arrow" />
     </Link>
   );
 }

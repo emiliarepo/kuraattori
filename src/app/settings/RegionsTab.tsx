@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { toggleProximity, useFix } from "~/app/_lib/useProximity";
 import { RegionsList } from "~/app/_components/RegionsList";
 import { refreshHeaderData } from "~/app/_components/refresh-header-action";
 import { useI18n } from "~/i18n/client";
@@ -15,6 +16,7 @@ export function RegionsTab({
   allRegions: readonly string[];
   initialRegions: readonly string[];
 }) {
+  const fix = useFix();
   const { t } = useI18n();
   const [regions, setRegions] = useState<readonly string[]>(initialRegions);
   const [announcement, setAnnouncement] = useState("");
@@ -47,6 +49,31 @@ export function RegionsTab({
       >
         {announcement}
       </p>
+      <div className="border-rule-soft mb-2 border-b pb-5">
+        <button
+          type="button"
+          role="switch"
+          aria-checked={!!fix && typeof fix === "object"}
+          aria-describedby="nearby-info"
+          disabled={fix === "pending"}
+          onClick={toggleProximity}
+          className="nearby-setting"
+        >
+          {t.profile.preferNearby}
+          <span aria-hidden="true" />
+        </button>
+        <p
+          id="nearby-info"
+          role="status"
+          className="text-muted mt-1 max-w-prose text-sm"
+        >
+          {fix === "failed"
+            ? t.pages.home.nearbyFailed
+            : fix === "pending"
+              ? t.pages.nearby.locating
+              : t.profile.nearbyInfo}
+        </p>
+      </div>
       <RegionsList
         allRegions={allRegions}
         regions={regions}

@@ -95,6 +95,9 @@ export const t = {
     finish: "Valmis",
   },
   profile: {
+    preferNearby: "Suosi lähellä olevia näyttelyitä",
+    nearbyInfo:
+      "Sijainti vaikuttaa Sinulle-suosituksiin 15 minuutin ajan tai kunnes lataat sivun uudelleen. Sijainti pysyy laitteellasi.",
     formats: {
       heading: "Tarkenna suosituksia",
       hint: "Valitse näyttelytyyppejä tai lisää nimiä ja hakusanoja. Etsimme niitä näyttelyiden suomenkielisistä nimistä ja kuvauksista.",
@@ -194,8 +197,6 @@ export const t = {
       forYou: "Sinulle",
       new: "Uudet näyttelyt",
       upcoming: "Tulossa",
-      preferNearby: "Suosi lähellä olevia näyttelyitä",
-      stopNearby: "Älä käytä sijaintia",
       nearbyFailed: "Sijaintia ei saatu. Suositukset ennallaan.",
       whyNew: "Uusi",
       whyFollowed: (museum: string) => `Seuraat: ${museum}`,
@@ -419,6 +420,7 @@ export const t = {
     },
     museums: {
       title: "Museot",
+      website: "Museon verkkosivut",
       showOnMap: "Näytä kartalla",
       current: "Käynnissä",
       upcoming: "Tulossa",

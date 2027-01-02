@@ -153,6 +153,16 @@ test("logging, correcting and undoing a visit stays on the exhibition", async ({
     EXHIBITION_TITLE,
   );
   await page.getByRole("button", { name: detail.changeDay }).click();
+  await page
+    .getByLabel(detail.visitDate, { exact: true })
+    .fill(addDays(e2eToday(), -2));
+  await page
+    .getByRole("button", { name: detail.cancelVisit, exact: true })
+    .click();
+  await page.getByRole("button", { name: detail.changeDay }).click();
+  await expect(page.getByLabel(detail.visitDate, { exact: true })).toHaveValue(
+    e2eToday(),
+  );
   const yesterday = addDays(e2eToday(), -1);
   await page.getByLabel(detail.visitDate, { exact: true }).fill(yesterday);
   await page

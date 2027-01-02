@@ -179,7 +179,13 @@ export default async function ExhibitionDetailPage({
                 return (
                   <span key={venue.slug}>
                     {index > 0 && ", "}
-                    <span lang={name.lang}>{name.text}</span>
+                    <Link
+                      href={`/museums/${venue.slug}`}
+                      lang={name.lang}
+                      className="venue-link"
+                    >
+                      {name.text}
+                    </Link>
                   </span>
                 );
               })}
