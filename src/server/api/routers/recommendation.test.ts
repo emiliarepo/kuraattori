@@ -99,6 +99,33 @@ describe("recommendation.forYou", () => {
     ]);
     expect(result[0]?.reasons).toContain("Seuraat: Kiasma");
     expect(result[0]!.score).toBeGreaterThan(result[1]!.score);
+
+    // Saving a third show changes only other picks at that venue.
+    await db.insert(schema.exhibitions).values({
+      id: 3,
+      source: "test",
+      sourceId: "e3",
+      museumId: 2,
+      slug: "saved",
+      titleFi: "Saved",
+      startDate: "2026-01-01",
+      endDate: "2026-12-01",
+      sourcePayloadHash: "c",
+    });
+    await db
+      .insert(schema.exhibitionCategories)
+      .values({ exhibitionId: 3, categoryId: 1 });
+    await db
+      .insert(schema.userExhibitions)
+      .values({ userId, exhibitionId: 3, status: "interested" });
+    const picks = await createCaller(ctx).recommendation.forYou();
+    expect(picks.find((x) => x.exhibition.id === 2)!.score).toBeGreaterThan(
+      result[1]!.score,
+    );
+    expect(picks.find((x) => x.exhibition.id === 1)!.score).toBe(
+      result[0]!.score,
+    );
+    expect(picks.at(-1)?.exhibition.id).toBe(3);
   });
 
   it("ranks an exhibition like the user's highly rated visits above an equal match, with a 'Pidit' reason", async () => {

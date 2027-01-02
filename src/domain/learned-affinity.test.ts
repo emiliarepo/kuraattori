@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { learnAffinity, type RatedVisit } from "./learned-affinity";
+import {
+  learnAffinity,
+  museumInterest,
+  type RatedVisit,
+} from "./learned-affinity";
 import { isSinulleEligible } from "./ranking";
 import {
   getRelevance,
@@ -187,4 +191,26 @@ describe("learned affinity from visit ratings", () => {
     ]);
     expect(getRelevance(candidate, noPreferences, today).reasons).toEqual([]);
   });
+});
+
+it("counts distinct return days and other saves, never the candidate itself", () => {
+  const visit = { museumId: 1, visitedOn: today };
+  const bonus = museumInterest(
+    [
+      visit,
+      visit,
+      { ...visit, visitedOn: "2026-09-20" },
+      { ...visit, visitedOn: "2024-01-01" },
+    ],
+    [
+      { museumId: 1, exhibitionId: 5 },
+      { museumId: 1, exhibitionId: 6 },
+    ],
+    today,
+  );
+  expect(bonus(1, [5, 6])).toBe(3);
+  expect(bonus(1, [5])).toBe(6);
+  expect(bonus(1, [7])).toBe(9);
+  expect(bonus(2, [8])).toBe(0);
+  expect(museumInterest([visit, visit], [], today)(1, [9])).toBe(0);
 });

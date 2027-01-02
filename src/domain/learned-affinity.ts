@@ -47,3 +47,38 @@ export function learnAffinity(
   }
   return { categories, museums };
 }
+
+/** A return trip is stronger evidence than seeing several shows in one outing.
+ * Only use this person's positive visits and active saves, never site traffic.
+ * Limit the effect to less than an explicit museum follow. */
+export function museumInterest(
+  visits: readonly { museumId: number; visitedOn: string }[],
+  saves: readonly { museumId: number; exhibitionId: number }[],
+  today: string,
+) {
+  const days = new Map<number, Set<string>>();
+  for (const { museumId, visitedOn } of visits) {
+    if (
+      visitedOn > today ||
+      daysBetween(visitedOn, today) > RATING_HALF_LIFE_DAYS
+    )
+      continue;
+    const set = days.get(museumId) ?? new Set<string>();
+    set.add(visitedOn);
+    days.set(museumId, set);
+  }
+  const saved = new Map<number, Set<number>>();
+  for (const { museumId, exhibitionId } of saves) {
+    const set = saved.get(museumId) ?? new Set<number>();
+    set.add(exhibitionId);
+    saved.set(museumId, set);
+  }
+  return (museumId: number, memberIds: readonly number[]) => {
+    const returns = Math.max(0, (days.get(museumId)?.size ?? 0) - 1);
+    const ids = saved.get(museumId);
+    const others = ids
+      ? ids.size - memberIds.filter((id) => ids.has(id)).length
+      : 0;
+    return Math.min(10, 3 * returns + 3 * Math.min(2, others));
+  };
+}

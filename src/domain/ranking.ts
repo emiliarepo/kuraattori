@@ -39,6 +39,7 @@ export function getSinulleScore(input: {
   readonly dates: ExhibitionDates;
   readonly today: string;
   readonly saved: boolean;
+  readonly museumInterest?: number;
 }): number {
   const { dates, today, saved, relevance } = input;
   const untilOpen = daysBetween(today, dates.startDate);
@@ -54,7 +55,8 @@ export function getSinulleScore(input: {
   // A strong match may rescue a disliked topic, but the explicit dislike still counts.
   const exclusionPenalty = relevance.hasExcludedMatch ? 20 : 0;
   return (
-    relevance.score -
+    relevance.score +
+    (input.museumInterest ?? 0) -
     upcomingPenalty -
     savedPenalty -
     permanentPenalty -

@@ -1,14 +1,19 @@
-import { and, eq, isNotNull, max } from "drizzle-orm";
+import { and, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 
 import { todayInHelsinki } from "~/domain/dates";
-import { learnAffinity, type RatedVisit } from "~/domain/learned-affinity";
+import {
+  learnAffinity,
+  museumInterest,
+  type RatedVisit,
+} from "~/domain/learned-affinity";
 import { getRelevance, type RelevanceReason } from "~/domain/relevance";
 import {
   compareSinulle,
   getSinulleScore,
   isSinulleEligible,
 } from "~/domain/ranking";
+import { ratingSignal } from "~/domain/visit-rating";
 import { getUrgency } from "~/domain/urgency";
 import { localized } from "~/domain/localized";
 import { i18nFor, type Messages } from "~/i18n";
@@ -78,7 +83,7 @@ export const recommendationRouter = createTRPCRouter({
         pool,
         allCategories,
         ratingRows,
-        lastVisits,
+        visitDays,
       ] = await Promise.all([
         ctx.db
           .select({
@@ -136,11 +141,10 @@ export const recommendationRouter = createTRPCRouter({
         ctx.db
           .select({
             exhibitionId: userExhibitionVisits.exhibitionId,
-            visitedOn: max(userExhibitionVisits.visitedOn),
+            visitedOn: userExhibitionVisits.visitedOn,
           })
           .from(userExhibitionVisits)
-          .where(eq(userExhibitionVisits.userId, userId))
-          .groupBy(userExhibitionVisits.exhibitionId),
+          .where(eq(userExhibitionVisits.userId, userId)),
       ]);
       // Sinulle follows the masthead region choice; none chosen means all of Finland.
       const chosenRegions = new Set(regions.map((row) => row.region));
@@ -169,9 +173,11 @@ export const recommendationRouter = createTRPCRouter({
           excludedCategoryIds.add(interest.categoryId);
         else interestWeights.set(interest.categoryId, interest.weight as 1 | 2);
       }
-      const lastVisitOn = new Map(
-        lastVisits.map((row) => [row.exhibitionId, row.visitedOn]),
-      );
+      const lastVisitOn = new Map<number, string>();
+      for (const { exhibitionId, visitedOn } of visitDays) {
+        if (visitedOn > (lastVisitOn.get(exhibitionId) ?? ""))
+          lastVisitOn.set(exhibitionId, visitedOn);
+      }
       const ratedVisits = new Map<
         number,
         RatedVisit & { categoryIds: number[] }
@@ -188,6 +194,24 @@ export const recommendationRouter = createTRPCRouter({
         ratedVisits.set(row.exhibitionId, visit);
       }
       const today = todayInHelsinki();
+      const savedIds = new Set(
+        states.filter((x) => x.status === "interested").map((x) => x.id),
+      );
+      const interestAtMuseum = museumInterest(
+        visitDays.flatMap(({ exhibitionId, visitedOn }) => {
+          const visit = ratedVisits.get(exhibitionId);
+          return visit && ratingSignal(visit.rating) > 0
+            ? [{ museumId: visit.museumId, visitedOn }]
+            : [];
+        }),
+        pool
+          .filter(({ exhibition }) => savedIds.has(exhibition.id))
+          .map(({ museum, exhibition }) => ({
+            museumId: museum.id,
+            exhibitionId: exhibition.id,
+          })),
+        today,
+      );
       const preferences = {
         interestWeights,
         excludedCategoryIds,
@@ -248,6 +272,7 @@ export const recommendationRouter = createTRPCRouter({
                 dates: exhibition,
                 today,
                 saved: status === "interested",
+                museumInterest: interestAtMuseum(museum.id, memberIds),
               }),
             },
           ];
