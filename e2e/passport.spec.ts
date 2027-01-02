@@ -60,7 +60,8 @@ test("without Web Share, Jaa passi copies the text and downloads the image", asy
       .filter({ hasText: t.pages.my.passport.shareCopied }),
   ).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toMatch(
+  // Windows converts clipboard line breaks to CRLF.
+  expect(copied.replaceAll("\r\n", "\n")).toMatch(
     /^Museopassi \d{4} 🏛️ 1\/\d+ museota\nPääkaupunkiseutu [▰▱]{5}\nhttps?:\/\/\S+$/,
   );
 
@@ -74,7 +75,7 @@ async function markIntervallumVisited(page: Page, email: string) {
     .first()
     .click();
   await page
-    .getByRole("button", { name: t.ui.status.visited, exact: true })
+    .getByRole("button", { name: t.pages.detail.logVisit, exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: t.pages.detail.addVisit, exact: true }),

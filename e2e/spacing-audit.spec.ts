@@ -310,8 +310,8 @@ async function prepareSignedIn(page: Page) {
       [...new Set(links.map((l) => l.getAttribute("href")!))].slice(0, 4),
     );
   const marks = [
-    t.ui.status.visited,
-    t.ui.status.visited,
+    t.pages.detail.logVisit,
+    t.pages.detail.logVisit,
     t.ui.status.interested,
     t.ui.status.hidden,
   ];
@@ -322,7 +322,11 @@ async function prepareSignedIn(page: Page) {
       exact: true,
     });
     await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
+    if (marks[index] === t.pages.detail.logVisit)
+      await expect(
+        page.getByText(t.pages.detail.logged, { exact: true }),
+      ).toBeVisible();
+    else await expect(button).toHaveAttribute("aria-pressed", "true");
   }
   return hrefs[0]!;
 }

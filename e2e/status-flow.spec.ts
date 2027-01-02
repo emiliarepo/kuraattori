@@ -42,12 +42,12 @@ test("heart from a rail, then mark Käyty on the detail page", async ({
         response.request().method() === "POST",
     ),
     page
-      .getByRole("button", { name: t.ui.status.visited, exact: true })
+      .getByRole("button", { name: t.pages.detail.logVisit, exact: true })
       .click(),
   ]);
   await expect(
-    page.getByRole("button", { name: t.ui.status.visited, exact: true }),
-  ).toHaveAttribute("aria-pressed", "true");
+    page.getByText(t.pages.detail.logged, { exact: true }),
+  ).toBeVisible();
 
   await page.goto("/my/interested");
   await expect(
@@ -83,7 +83,7 @@ test("empty lists lead to discovery and logged visits lead to the passport and y
     .first()
     .click();
   await page
-    .getByRole("button", { name: t.ui.status.visited, exact: true })
+    .getByRole("button", { name: t.pages.detail.logVisit, exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: t.pages.detail.addVisit, exact: true }),

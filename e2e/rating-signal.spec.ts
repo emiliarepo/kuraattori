@@ -16,7 +16,7 @@ async function visitAndLike(page: Page, slug: string) {
       response.url().includes("userExhibition.setStatus"),
     ),
     page
-      .getByRole("button", { name: t.ui.status.visited, exact: true })
+      .getByRole("button", { name: t.pages.detail.logVisit, exact: true })
       .click(),
   ]);
   await Promise.all([

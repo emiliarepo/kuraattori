@@ -4,47 +4,35 @@ Finnish-language exhibition discovery and visit tracking. Product spec: `docs/sp
 
 ## Visual direction
 
-Juliste uses a cobalt exhibition poster above a cream gallery. Photography fills its frame. Headlines, square images and generous margins separate exhibitions. Reserve curves for controls and the orange countdown burst.
+Kaari uses the same perforated ticket across discovery, browsing and saved exhibitions. A shallow arch frames the photograph. The date and bookmark stay together on the stub. The detail page carries the arch and paper colour into its larger photograph and visit planner.
 
 ### Type and colour
 
-`src/app/fonts.ts` loads Barlow Condensed ExtraBold, Inter and Newsreader through `next/font`. The masthead sets Kuraattori once in tightly tracked Inter Black. The last i has an orange burst for its dot. Set uppercase titles with `text-headline` or `page-title` for the larger page heading. Use italic Newsreader for subtitles, regular Newsreader for reading text and Inter for controls, dates and labels. Keep lining numerals and use tabular figures for counts and dates.
+Use local Fraunces for exhibition titles and reading text, Figtree for controls, places, dates and the wordmark. Keep natural capitalization, lining numerals and tabular figures for counts and dates. The gold folded mark is shared by the masthead and app icons.
 
-Use tokens from `src/styles/tokens.css`. The masthead, poster and footer keep `--cream` on `--cobalt` in both modes. Use `--ink` on `--orange` for the countdown and urgency badges. Text on page backgrounds uses `--fg`, `--muted` or `--signal`. The gallery follows `prefers-color-scheme`. The token tests check text contrast in both modes.
-
-| Token | Light | Dark |
-| --- | --- | --- |
-| `--bg` | `#fff8d9` | `#121326` |
-| `--fg`, `--rule` | `#2332e8` | `#fff8d9` |
-| `--muted` | `#373747` | `#c9cada` |
-| `--rule-soft` | `#c3c1cf` | `#424567` |
-| `--signal` | `#ab3510` | `#ff8963` |
-| `--on-signal` | `#fff8d9` | `#131316` |
-| `--surface` | `#f1eaca` | `#222440` |
+Use the paper, ink and interface tokens in `src/styles/tokens.css`. The exhibition ID selects the paper consistently. Home and exhibition detail use a dark background with two soft highlights. Sample the displayed archive image once at 48 × 28 pixels. Bound each gradient colour for readable foreground contrast. Neutral images use slate tones. Missing or inaccessible images retain the plum background. Other pages follow the system colour scheme.
 
 ### Layout and controls
 
-- The page is at most 1600 px wide. The masthead and main content share `--gutter`, 5vw on phones and 3.75vw up to 60 px elsewhere. Only full-width bands and posters cancel that margin.
+- The page is at most 1344 px wide. The masthead and main content share `--gutter`, 5vw on phones and 3.75vw up to 60 px elsewhere. Only full-width bands and decks cancel that margin.
 - Use Tailwind spacing steps 1, 2, 3, 4, 6, 8, 10 and 12. Most pages start with `py-8`. `TabbedPage` keeps 24 px between its heading and tabs and another 24 px before the panel. Keep the first row flush with the panel.
 - Use `btn` with `btn-primary` or `btn-secondary`. The main action has a solid fill. Secondary actions have a thin outline. Give controls at least 44 px of height, except in dense desktop filter lists and the region popover.
-- Use short state transitions. The guest feature examples on the home page appear once on scroll. Respect reduced motion. The poster never advances automatically.
+- Use short state transitions. Respect reduced motion. The deck never advances automatically.
 
 ## Components
 
-- **Header** links the wordmark to `/`. The region selector stays available at every width. Desktop shows navigation and sign-in or the account menu. Phones keep fixed bottom tabs with an icon and label for each destination. The current tab reverses the cobalt and cream colours and sets `aria-current`. Leave room for the bottom safe area and the poster controls. The Helsinki date and import time appear in the footer.
+- **Header** links the wordmark to `/`. The region selector stays available at every width. Desktop shows navigation and sign-in or the account menu. Phones keep fixed bottom tabs with an icon and label for each destination. The current tab uses a gold accent and sets `aria-current`. Leave room for the bottom safe area and the deck controls. The Helsinki date and import time appear in the footer.
 - **LeadStory** shows one exhibition at a time. The server builds up to five localized slides from the queries already used by the page. Signed-in recommendations keep their ranking and reasons. The public fallback uses new and closing exhibitions, then upcoming ones where available. It excludes ended, hidden and visited items. The weekly edition supplies its single lead.
-- **Poster titles** come from exhibition data. A spaced dash or a colon can separate headline and subtitle. Otherwise the subtitle can show a category or recommendation reason. Keep the complete title as the accessible heading. Let long words wrap and scale the type to the available column.
-- **Poster layout** puts copy and artwork in adjacent 49% and 51% columns. On phones the artwork comes first and the burst overlaps its lower edge. Show days remaining only during a dated run. Use the localized closing message on the last day. A missing end date uses the existing open-ended time label.
-- **Poster controls** share one active index. Swipe horizontally, use the arrows with focus inside the poster or select a segment. Hide the pager for a single slide. The image and main action open the same detail page. The heart toggles saved status. A signed-out visitor returns to that exhibition after sign-in.
+- **Deck** keeps the centre ticket and controls at a stable height. The photo takes the space left by the title and venue. The full title remains accessible when display text needs clamping. Swipe, use the arrows with focus inside the deck, select a segment or tap a neighbouring ticket. A single slide has no pager.
 - **Rail** uses `Section` for its heading and optional link. Show two cards across on phones and four on larger screens. Use horizontal scroll snap, restore the scroll position on return and show circular scroll buttons for fine pointers.
-- **ExhibitionCard** puts a square image above the headline and museum. Reserve the reason line across the rail when any item has one. All cards in a rail share a height, a title position and a bottom-aligned TimeBar. Closing cards replace the bar with a DaysNumeral badge over the image. Browse uses 4:3 gallery cards with an italic byline.
-- **ExhibitionRow** pairs a thumbnail with the same headline, an italic byline, categories, time and status. Saved lists also show visits, notes and ratings.
-- **StatusHeart** sits outside the exhibition link. A filled heart means Kiinnostaa. A check marks a visit and disables the toggle. Signed-in changes update optimistically and refresh other copies of the exhibition.
+- **ExhibitionCard** shares the Ticket component with the deck. Grids show two or three columns. Rails align photos, titles and date stubs and reserve space for recommendation reasons.
+- **Omat** uses a single tabbed paper folder. Interested and hidden exhibitions use the same tickets as discovery. In Käydyt, group chronological sorts by the month of the newest or oldest visit respectively. Keep the name sort alphabetical. Each entry has an arched photograph, visit date, venue, most recent note and editable star rating.
+- **StatusHeart** sits outside the exhibition link. A filled bookmark means Kiinnostaa. A check marks a visit and disables the toggle. Signed-in changes update optimistically and refresh other copies of the exhibition.
 - **TimeBar** shows progress as a thin line with dates and remaining time in text. The last 14 days use `--signal`. An open-ended run omits the progress value and keeps the same space on cards.
 - **Pending navigation** dims the page and marks it busy. Controls show the localized update message until navigation finishes.
-- **Landing** follows the discovery rails for guests. Its browse and sign-in actions and feature demonstrations use the same new and closing exhibitions the home page already loaded.
+- **Landing** sits between the deck and gallery for guests. Offer browsing and sign-in, then expandable examples of personalization, reminders and the passport.
 - **RegionSelector** opens a bottom sheet on phones and a desktop popover. It stores the choice on the account or in a cookie for anonymous visitors and filters both home and browse.
-- **StatusActions** offers Kiinnostaa, Käyty and Piilota as separate round-ended buttons. Pressing the selected action clears it. Käyty exposes dates, visit notes and rating controls.
+- **StatusActions** offers Kirjaa käynti on the exhibition page. The dated visit panel keeps rating and private notes together, with separate actions to change the date or remove the record. Browse defaults to all current exhibitions. Selecting a date includes only exhibitions running that day at museums with published opening hours for that weekday.
 - **Museokortti** marks only ineligible exhibitions. Show its browse filter only when there is an exception.
 - **CategoryList** separates names with a middle dot. Only link them outside a parent link.
 - **ImageFallback** tries each source in order, then displays the title on `--surface` within the same frame.
@@ -58,7 +46,7 @@ The five destinations are **Koti · Selaa · Matkalla · Omat · Asetukset**. Ko
 
 | Route | Content |
 | --- | --- |
-| `/`, `/feed` | The canonical home is `/`. Old `/feed` links show the same page. It includes the poster, closing exhibitions, nearby and edition links, then personal picks and followed museums when available, new exhibitions and upcoming exhibitions. |
+| `/`, `/feed` | The canonical home is `/`. Old `/feed` links show the same page. It includes the deck, closing exhibitions, nearby and edition links, then personal picks and followed museums when available, new exhibitions and upcoming exhibitions. |
 | `/exhibitions` | Browse shows a gallery, period shortcuts, URL filters and pagination. Live search stays visible above the results on phones and above the desktop filters. It shares the URL with the period links and the mobile filter sheet. Changing any filter starts at page one. |
 | `/exhibitions/[slug]` | The breadcrumb precedes the artwork and description on the left and the title, venue, TimeBar, actions and details on the right. The visit section beside the status actions shows opening hours, the next free day, address and map when available. It opens the planner with this exhibition selected on its first possible visit day. Mobile puts the image first and the description after the details. |
 | `/museums`, `/museums/[slug]` | Museum list and museum page with its exhibitions (current, upcoming, past). |

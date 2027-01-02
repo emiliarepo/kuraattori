@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./kaari.css";
 
 @custom-variant standalone (@media (display-mode: standalone));
 
@@ -8,7 +9,7 @@
   --color-cream: var(--cream);
   --color-orange: var(--orange);
   --color-ink: var(--ink);
-  --font-display: var(--font-barlow), Impact, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, serif;
   --color-bg: var(--bg);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
@@ -18,30 +19,30 @@
   --color-on-signal: var(--on-signal);
   --color-surface: var(--surface);
 
-  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, sans-serif,
+    var(--font-figtree), ui-sans-serif, system-ui, sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 @utility text-headline {
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 590;
   letter-spacing: -0.025em;
-  text-transform: uppercase;
+  text-wrap: pretty;
   overflow-wrap: anywhere;
-  line-height: 1;
+  line-height: 1.07;
   font-variant-numeric: lining-nums;
 }
 
 @utility page-title {
   @apply text-headline;
-  font-size: clamp(2.75rem, 6.6vw, 6.5rem);
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
 }
 
 @utility masthead {
-  @apply bg-cobalt text-cream border-cream/40 flex items-center justify-between border-b;
-  min-height: clamp(4.5rem, 7vw, 6.375rem);
+  @apply bg-cobalt text-cream flex items-center justify-between;
+  min-height: clamp(4.5rem, 6vw, 5.5rem);
   padding-inline: var(--gutter);
   gap: clamp(0.75rem, 2vw, 2rem);
   @media (40rem <= width < 50rem) {
@@ -66,12 +67,13 @@
 @utility wordmark {
   display: inline-flex;
   align-items: center;
-  font-size: clamp(1.875rem, 3.35vw, 3.375rem);
+  font-size: clamp(1.5rem, 3.35vw, 2.4rem);
   line-height: 1;
-  font-weight: 900;
+  gap: 0.26em;
+  font-weight: 800;
   letter-spacing: -0.059em;
   @media (width < 40rem) {
-    font-size: clamp(1.4375rem, 7.3vw, 2.125rem);
+    font-size: clamp(1.25rem, 6vw, 1.7rem);
   }
 }
 
@@ -118,12 +120,6 @@
   }
 }
 
-@utility poster-heart {
-  @apply hover:bg-orange hover:text-ink hover:border-orange inline-flex items-center justify-center rounded-full border;
-  width: var(--action-size);
-  height: var(--action-size);
-}
-
 @utility rail {
   display: flex;
   overflow-x: auto;
@@ -156,7 +152,7 @@
 
 @layer base {
   html {
-    scrollbar-gutter: stable;
+    background: var(--bg);
   }
 
   body {
@@ -166,7 +162,7 @@
       flex-grow: 1;
     }
     --gutter: min(3.75vw, 3.75rem);
-    max-width: 100rem;
+    max-width: 84rem;
     margin-inline: auto;
     @media (width < 40rem) {
       --gutter: 5vw;
@@ -193,16 +189,5 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-@utility reveal {
-  transition:
-    opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
-
-  &[data-hidden] {
-    opacity: 0;
-    transform: translateY(1.5rem);
   }
 }

@@ -15,7 +15,7 @@ export default async function MyLayout({
 }) {
   const { t } = await getI18n();
   return (
-    <TabbedPage title={t.ui.nav.mine} tabs={<MyTabs />}>
+    <TabbedPage className="collection" title={t.ui.nav.mine} tabs={<MyTabs />}>
       {children}
     </TabbedPage>
   );

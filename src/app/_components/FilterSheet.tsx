@@ -1,5 +1,7 @@
 "use client";
 
+import { addDays } from "~/domain/dates";
+import { INTL_LOCALE } from "~/i18n/locales";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -56,7 +58,7 @@ function FilterFields({
             type="radio"
             name="state"
             value="current"
-            checked={filters.state === "current"}
+            checked={!filters.on && filters.state === "current"}
             onChange={() => update({ state: "current" })}
             className="accent-signal h-4 w-4 flex-none"
           />
@@ -201,13 +203,14 @@ function FilterFields({
 }
 
 export function FilterSheet(props: {
+  today: string;
   filters: BrowseFilters;
   cities: readonly string[];
   museums: readonly FilterOption[];
   categories: readonly FilterOption[];
   showMuseumCardFilter: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [filters, showFilters] = useOptimistic(props.filters);
   const [draft, setDraft] = useState<string | null>(null);
@@ -215,6 +218,7 @@ export function FilterSheet(props: {
   const { pending, start } = usePendingNavigation();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [formKey, setFormKey] = useState(0);
+  const [calendar, setCalendar] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const releaseHistoryEntry = useBackToClose(sheetOpen, () =>
     dialogRef.current?.close(),
@@ -253,7 +257,15 @@ export function FilterSheet(props: {
   }
 
   function update(patch: Partial<BrowseFilters>) {
-    apply({ ...filters, search: search.trim() || null, page: 1, ...patch });
+    apply({
+      ...filters,
+      ...("state" in patch || "endingWithinDays" in patch
+        ? { on: undefined }
+        : {}),
+      search: search.trim() || null,
+      page: 1,
+      ...patch,
+    });
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -270,6 +282,17 @@ export function FilterSheet(props: {
     apply(parseBrowseFilters({}));
   }
 
+  const weekday = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    weekday: "short",
+    timeZone: "UTC",
+  });
+  const caption = new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    dateStyle: "full",
+    timeZone: "UTC",
+  });
+  function choose(on?: string) {
+    update({ on, state: "current", endingWithinDays: null });
+  }
   const periods = [
     {
       label: t.pages.browse.stateCurrent,
@@ -296,11 +319,13 @@ export function FilterSheet(props: {
       >
         {periods.map(({ label, state, endingWithinDays }) => {
           const active =
+            !filters.on &&
             filters.state === state &&
             filters.endingWithinDays === endingWithinDays;
           const next = href({
             ...filters,
             search: search.trim() || null,
+            on: undefined,
             state,
             endingWithinDays,
             page: 1,
@@ -321,7 +346,59 @@ export function FilterSheet(props: {
             </Link>
           );
         })}
+        <button
+          type="button"
+          className="btn btn-secondary gap-2"
+          aria-expanded={calendar || !!filters.on}
+          onClick={() => {
+            if (filters.on) choose();
+            setCalendar(!(calendar || filters.on));
+          }}
+        >
+          <Icon name="calendar" />
+          {filters.on ? t.pages.browse.allDays : t.pages.browse.pickDay}
+        </button>
       </nav>
+      {(calendar || filters.on) && (
+        <section className="date-picker sm:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-headline text-2xl">
+              {filters.on
+                ? caption.format(new Date(filters.on))
+                : t.pages.browse.pickDay}
+            </h2>
+            <input
+              aria-label={t.pages.browse.pickDay}
+              type="date"
+              min={props.today}
+              max="9999-12-31"
+              value={filters.on ?? ""}
+              onChange={(event) => {
+                if (event.target.validity.valid)
+                  choose(event.target.value || undefined);
+              }}
+            />
+          </div>
+          <div className="week-strip">
+            {Array.from({ length: 7 }, (_, i) => {
+              const date = addDays(props.today, i);
+              return (
+                <button
+                  key={date}
+                  type="button"
+                  aria-label={caption.format(new Date(date))}
+                  aria-pressed={date === filters.on}
+                  onClick={() => choose(date)}
+                >
+                  {weekday.format(new Date(date))}
+                  <b>{Number(date.slice(8))}</b>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-muted text-sm">{t.pages.browse.knownHours}</p>
+        </section>
+      )}
       <aside className="mb-6 min-w-0 sm:sticky sm:top-6 sm:mb-0 sm:max-h-[calc(100dvh-3rem)] sm:overflow-y-auto sm:overscroll-contain sm:pr-3">
         <form
           role="search"

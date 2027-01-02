@@ -89,7 +89,11 @@ export default async function ExhibitionDetailPage({
   // sinking the whole page. Already logged by the tRPC error-logging
   // middleware.
   const similar = await api.exhibition.similar({ slug }).catch(() => []);
-  const urgencyLabel = urgencyLabelText(exhibition, today, i18n);
+  const timing = timeBarProps(exhibition, today, i18n);
+  const urgencyLabel =
+    exhibition.startDate > today || timing.urgent
+      ? urgencyLabelText(exhibition, today, i18n)
+      : null;
   const openLabel = exhibition.endDate
     ? `${formatDate(exhibition.startDate, locale)}–${formatDate(exhibition.endDate, locale)}`
     : t.time.indefinite;
@@ -117,7 +121,7 @@ export default async function ExhibitionDetailPage({
   const showDetails = showHours || Boolean(exhibition.museum.address);
 
   return (
-    <article className="py-8">
+    <article className="kaari-detail py-6" data-stock={exhibition.id % 6}>
       <nav
         aria-label={t.pages.detail.breadcrumb}
         className="text-muted font-sans text-sm font-medium"
@@ -145,17 +149,18 @@ export default async function ExhibitionDetailPage({
         </Link>
       </nav>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-8">
-        <div>
+      <div className="detail-hero">
+        <div className="detail-art">
           <ImageFallback
             sources={imageSources(exhibition, today)}
             alt={imageAlt(title.text, museumName.text)}
             title={title.text}
             aspectRatio="4 / 3"
             priority
+            ambient
           />
         </div>
-        <aside className="flex min-w-0 flex-col gap-6 wrap-anywhere lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <aside className="detail-intro">
           <header className="flex flex-col gap-4">
             {urgencyLabel && (
               <div>
@@ -164,11 +169,11 @@ export default async function ExhibitionDetailPage({
             )}
             <h1
               lang={title.lang}
-              className="text-headline text-[clamp(2.5rem,5.5vw,5.75rem)] text-balance"
+              className="text-headline text-[clamp(2rem,4.6vw,4.5rem)] text-balance"
             >
               {title.text}
             </h1>
-            <p className="font-serif text-2xl leading-tight tracking-tight italic lg:text-3xl">
+            <p className="text-xl leading-tight tracking-tight">
               {exhibition.venues.map((venue, index) => {
                 const name = localized(venue, "name", locale);
                 return (
@@ -182,27 +187,12 @@ export default async function ExhibitionDetailPage({
             </p>
           </header>
 
-          <TimeBar {...timeBarProps(exhibition, today, i18n)} />
-
-          {session?.user ? (
-            <ExhibitionStatusControl
-              exhibitionId={exhibition.id}
-              initialStatus={exhibition.status}
-              startDate={exhibition.startDate}
-              initialVisits={exhibition.visits}
-              initialRating={exhibition.rating}
-            />
-          ) : (
-            <SignInPrompt
-              message={t.pages.signIn.status}
-              callbackUrl={`/exhibitions/${slug}`}
-            />
-          )}
+          <TimeBar {...timing} />
 
           {(showDetails || canPlan) && (
             <section
               aria-label={t.pages.detail.visitInfo}
-              className="bg-surface flex flex-wrap items-center justify-between gap-4 p-4"
+              className="flex flex-wrap items-center justify-between gap-4"
             >
               {showDetails && (
                 <div className="flex min-w-0 flex-col gap-2 text-sm">
@@ -248,7 +238,7 @@ export default async function ExhibitionDetailPage({
                     date: visitDay,
                     ids: [exhibition.id],
                   })}
-                  className="btn btn-primary gap-2"
+                  className="btn detail-plan gap-2"
                 >
                   <Icon name="calendar" />
                   {t.pages.detail.planWith}
@@ -257,6 +247,34 @@ export default async function ExhibitionDetailPage({
             </section>
           )}
 
+          <div className="detail-actions">
+            {session?.user ? (
+              <ExhibitionStatusControl
+                exhibitionId={exhibition.id}
+                initialStatus={exhibition.status}
+                startDate={exhibition.startDate}
+                initialVisits={exhibition.visits}
+                initialRating={exhibition.rating}
+              />
+            ) : (
+              <SignInPrompt
+                message={t.pages.signIn.status}
+                callbackUrl={`/exhibitions/${slug}`}
+              />
+            )}
+          </div>
+        </aside>
+      </div>
+      <div className="detail-body">
+        <div>
+          {description.text && (
+            <div className="max-w-prose lg:col-start-1">
+              <ExhibitionDescription description={description} />
+            </div>
+          )}
+        </div>
+        <div className="detail-facts flex min-w-0 flex-col gap-6">
+          <h2 className="text-headline text-3xl">{t.pages.detail.visitInfo}</h2>
           <dl className="divide-rule-soft border-rule-soft grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 divide-y border-y font-sans text-sm leading-snug">
             <div className="col-span-2 grid grid-cols-subgrid items-baseline py-2.5">
               <dt className="text-kicker text-muted">
@@ -351,13 +369,7 @@ export default async function ExhibitionDetailPage({
               </p>
             )}
           </div>
-        </aside>
-
-        {description.text && (
-          <div className="max-w-prose lg:col-start-1">
-            <ExhibitionDescription description={description} />
-          </div>
-        )}
+        </div>
       </div>
       <Rail
         title={t.pages.detail.similar}

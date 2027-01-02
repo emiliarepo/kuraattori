@@ -97,6 +97,7 @@ export default async function ExhibitionsPage({
     <div className="py-8 sm:grid sm:grid-cols-[minmax(12rem,22%)_minmax(0,1fr)] sm:items-start sm:gap-x-6 lg:gap-x-10">
       <h1 className="page-title mb-5 sm:col-span-2">{t.pages.browse.title}</h1>
       <FilterSheet
+        today={today}
         filters={filters}
         cities={cities}
         museums={filterOptions(museums, locale)}
@@ -105,6 +106,7 @@ export default async function ExhibitionsPage({
       />
       <div>
         <ExhibitionListClient
+          on={filters.on}
           items={items}
           loadMoreHref={loadMoreHref}
           today={today}

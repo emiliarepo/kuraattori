@@ -39,6 +39,7 @@ export function StatusActions({
       <div role="group" className="flex flex-wrap gap-2">
         {STATUS_ORDER.map((value) => {
           const pressed = status === value;
+          if (value === "visited" && pressed) return null;
           return (
             <button
               key={value}
@@ -46,9 +47,11 @@ export function StatusActions({
               disabled={disabledStatuses.includes(value)}
               aria-pressed={pressed}
               onClick={() => handleClick(value)}
-              className={`btn flex-1 px-3 disabled:cursor-not-allowed disabled:opacity-50 ${pressed ? "btn-primary" : "btn-secondary"}`}
+              className={`btn flex-auto px-3 disabled:cursor-not-allowed disabled:opacity-50 ${pressed ? "btn-primary" : "btn-secondary"}`}
             >
-              {t.ui.status[value]}
+              {value === "visited"
+                ? t.pages.detail.logVisit
+                : t.ui.status[value]}
             </button>
           );
         })}

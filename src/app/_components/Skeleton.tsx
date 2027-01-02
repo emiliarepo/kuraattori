@@ -9,19 +9,9 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function CardSkeleton() {
   return (
-    <div className="flex h-full w-full flex-col gap-1.5">
-      <Skeleton className="aspect-square w-full" />
-      <Skeleton className="mt-0.5 h-3.5 w-2/3" />
-      <Skeleton className="h-10 w-full sm:h-11.25" />
-      <Skeleton className="h-4 w-1/2" />
-      <Skeleton className="h-4 w-1/3" />
-      <div className="mt-auto pt-1">
-        <Skeleton className="h-10 w-full" />
-      </div>
-    </div>
+    <Skeleton className="aspect-[9/10] w-full rounded-[50%_50%_4%_4%/17%_17%_4%_4%]" />
   );
 }
-
 export function RowSkeleton() {
   return (
     <div className="border-rule-soft flex gap-4 border-t py-5 first:border-t-0 sm:gap-6">

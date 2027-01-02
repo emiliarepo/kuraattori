@@ -9,7 +9,7 @@ export default function BrowseLoading() {
       <aside className="mb-4 hidden sm:mb-0 sm:block">
         <Skeleton className="h-96 w-full" />
       </aside>
-      <div className="grid grid-cols-2 gap-5">
+      <div className="ticket-grid">
         {Array.from({ length: 4 }, (_, i) => (
           <CardSkeleton key={i} />
         ))}

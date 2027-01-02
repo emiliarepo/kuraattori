@@ -1,3 +1,5 @@
+import { formatDate, formatDayMonth } from "~/i18n/format";
+import { getPhase, type ExhibitionDates } from "~/domain/dates";
 import {
   timeBarProps,
   imageAlt,
@@ -41,6 +43,7 @@ export interface ExhibitionRowView {
   imageAlt: string;
   categories: Category[];
   timeBar: TimeBarProps;
+  ticketDate: string;
   status: ExhibitionStatus | null;
   whyLabel: string | null;
   visits: readonly Visit[];
@@ -56,6 +59,16 @@ function categoryLabels(
     const name = localized(category, "name", locale);
     return { label: name.text, lang: name.lang };
   });
+}
+
+function ticketDate(item: ExhibitionDates, today: string, i18n: I18n) {
+  const end = item.endDate;
+  if (!end || getPhase(item, today) !== "current")
+    return timeBarProps(item, today, i18n).remainingLabel;
+  if (end === today) return i18n.t.time.endsToday;
+  const format =
+    end.slice(0, 4) === today.slice(0, 4) ? formatDayMonth : formatDate;
+  return i18n.t.time.untilDate(format(end, i18n.locale));
 }
 
 export function toRowView(
@@ -77,6 +90,7 @@ export function toRowView(
     ),
     categories: categoryLabels(item.categories, i18n.locale),
     timeBar: timeBarProps(item, today, i18n),
+    ticketDate: ticketDate(item, today, i18n),
     status: item.status,
     whyLabel: null,
     visits: item.visits,
@@ -124,6 +138,7 @@ export function forYouToRowView(
     ),
     categories: [],
     timeBar: timeBarProps(item.exhibition, today, i18n),
+    ticketDate: ticketDate(item.exhibition, today, i18n),
     status: item.status,
     whyLabel: item.reasons.length > 0 ? item.reasons.join(" · ") : null,
     visits: [],

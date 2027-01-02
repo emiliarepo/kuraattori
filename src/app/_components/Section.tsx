@@ -14,7 +14,7 @@ export function Section({
   return (
     <section className="mt-[clamp(1.5rem,3.3vw,3.5rem)]">
       <div className="mb-[clamp(0.875rem,2vw,2rem)] flex items-center justify-between gap-4">
-        <h2 className="text-headline text-[clamp(2.25rem,5vw,5.25rem)]">
+        <h2 className="font-sans text-[clamp(1.55rem,3.8vw,3rem)] leading-tight font-semibold tracking-tight">
           {title}
         </h2>
         {more && (

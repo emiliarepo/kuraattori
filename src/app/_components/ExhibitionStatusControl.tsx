@@ -112,27 +112,35 @@ export function ExhibitionStatusControl({
   const takenDays = new Set(visits.map((visit) => visit.visitedOn));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="visit-controls flex flex-col gap-3">
       <StatusActions
         status={status}
         onChange={handleChange}
         disabledStatuses={startDate > today ? ["visited"] : []}
       />
-      {stale && (
+      {(stale || mutation.isError) && (
         <p role="alert" className="font-sans text-sm">
-          {detail.statusStale}
+          {stale ? detail.statusStale : detail.statusError}
         </p>
       )}
       {status === "visited" && (
-        <div className="border-rule-soft flex flex-col gap-3 border-b pb-4 font-sans text-sm">
-          <p className="text-kicker text-muted">
-            {detail.visitedOn(formatDay(latest))}
-            {visits.length > 1 && ` · ${detail.visitCount(visits.length)}`}
-          </p>
-          <VisitRating
-            exhibitionId={exhibitionId}
-            initialRating={initialRating}
-          />
+        <div className="visit-paper flex flex-col gap-4 text-sm">
+          <div className="visit-heading">
+            <strong role="status">
+              {mutation.isPending ? t.ui.updating : detail.logged}
+            </strong>
+            <p>
+              {detail.visitedOn(formatDay(latest))}
+              {visits.length > 1 && ` · ${detail.visitCount(visits.length)}`}
+            </p>
+          </div>
+          <div className="visit-rating">
+            <b>{detail.yourRating}</b>
+            <VisitRating
+              exhibitionId={exhibitionId}
+              initialRating={initialRating}
+            />
+          </div>
           {visits.map((visit, index) => (
             <VisitEditor
               key={visit.id}
@@ -153,20 +161,30 @@ export function ExhibitionStatusControl({
               formatDay={formatDay}
             />
           ))}
-          {!mutation.isPending && (
-            <AddVisit
-              exhibitionId={exhibitionId}
-              open={adding || visits.length === 0}
-              onOpen={setAdding}
-              onVisits={(next) => {
-                setAdding(false);
-                replaceVisits(next);
-              }}
-              startDate={startDate}
-              today={today}
-              takenDays={takenDays}
-            />
-          )}
+          <div className="visit-footer">
+            {!mutation.isPending && (
+              <AddVisit
+                exhibitionId={exhibitionId}
+                open={adding || visits.length === 0}
+                onOpen={setAdding}
+                onVisits={(next) => {
+                  setAdding(false);
+                  replaceVisits(next);
+                }}
+                startDate={startDate}
+                today={today}
+                takenDays={takenDays}
+              />
+            )}
+            <button
+              type="button"
+              className="undo-log"
+              disabled={mutation.isPending}
+              onClick={() => handleChange(null)}
+            >
+              {visits.length > 1 ? detail.clearAll : detail.undoLog}
+            </button>
+          </div>
         </div>
       )}
     </div>
@@ -206,6 +224,7 @@ function VisitEditor({
   const detail = t.pages.detail;
   const update = api.userExhibition.updateVisit.useMutation();
   const remove = api.userExhibition.removeVisit.useMutation();
+  const [editingDate, setEditingDate] = useState(false);
   const [duplicate, setDuplicate] = useState(false);
 
   function save() {
@@ -218,7 +237,10 @@ function VisitEditor({
     update.mutate(
       { exhibitionId, visitId: visit.id, ...draft },
       {
-        onSuccess: (result) => onVisits(result.visits),
+        onSuccess: (result) => {
+          setEditingDate(false);
+          onVisits(result.visits);
+        },
         onError: (error) => setDuplicate(error.data?.code === "CONFLICT"),
       },
     );
@@ -244,36 +266,53 @@ function VisitEditor({
         {legend}
       </legend>
       <div className="flex flex-col gap-3">
-        <label className="flex flex-col gap-1">
-          <span className="text-kicker text-muted">{detail.visitDate}</span>
-          <input
-            type="date"
-            min={startDate}
-            max={today}
-            value={draft.visitedOn}
-            onChange={(event) =>
-              onDraft({ ...draft, visitedOn: event.target.value })
-            }
-            className={inputClass}
-          />
-        </label>
+        {!editingDate ? (
+          <button
+            className="change-day"
+            type="button"
+            onClick={() => setEditingDate(true)}
+          >
+            {detail.changeDay}
+          </button>
+        ) : (
+          <label className="flex flex-col gap-1">
+            <span className="text-kicker text-muted">{detail.visitDate}</span>
+            <input
+              type="date"
+              min={startDate}
+              max={today}
+              value={draft.visitedOn}
+              onChange={(event) =>
+                onDraft({ ...draft, visitedOn: event.target.value })
+              }
+              className={inputClass}
+            />
+          </label>
+        )}
         <label className="flex flex-col gap-1">
           <span className="text-kicker text-muted">{detail.visitNote}</span>
           <textarea
+            placeholder={detail.notePrompt}
             maxLength={VISIT_NOTE_MAX_LENGTH}
             value={draft.note}
             onChange={(event) =>
               onDraft({ ...draft, note: event.target.value })
             }
-            rows={3}
-            className={inputClass}
+            rows={2}
+            className="visit-note"
           />
         </label>
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={save}
-            disabled={update.isPending || remove.isPending}
+            disabled={
+              update.isPending ||
+              remove.isPending ||
+              !draft.visitedOn ||
+              (draft.visitedOn === visit.visitedOn &&
+                draft.note === (visit.note ?? ""))
+            }
             className={`btn ${primary ? "btn-primary" : "btn-secondary"} disabled:opacity-60`}
           >
             {update.isPending ? detail.saving : detail.saveVisit}

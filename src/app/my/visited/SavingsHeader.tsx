@@ -13,10 +13,7 @@ export async function SavingsHeader({
   const { t, locale } = await getI18n();
   const amount = formatEuros(savings.savedCents, locale);
   return (
-    <section
-      aria-label={t.pages.my.savings.label}
-      className="border-rule-soft mb-5 border-b pb-5"
-    >
+    <section aria-label={t.pages.my.savings.label} className="mt-6">
       {savings.years.length > 1 && (
         <nav
           aria-label={t.pages.my.savings.years}
@@ -34,10 +31,7 @@ export async function SavingsHeader({
           ))}
         </nav>
       )}
-      <p aria-hidden className="text-headline text-5xl sm:text-6xl">
-        {amount}
-      </p>
-      <p className="text-muted mt-2 text-lg italic">
+      <p className="text-lg font-semibold">
         {t.pages.my.savings.sentence(amount, savings.year)}
       </p>
       {savings.unpricedTitles.length > 0 && (

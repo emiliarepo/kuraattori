@@ -1,18 +1,15 @@
 import { PersonalLead, PersonalRail } from "./PersonalPicks";
 import Link from "next/link";
 
-import { DaysNumeral } from "~/app/_components/DaysNumeral";
 import { LeadStory } from "~/app/_components/LeadStory";
 import { Rail } from "~/app/_components/Rail";
 import { Section } from "~/app/_components/Section";
 import { FeedShortcut } from "~/app/_components/FeedShortcut";
 import { NearbyBanner } from "~/app/nearby/NearbyBanner";
-import { SignInPrompt } from "~/app/_components/SignInPrompt";
 import { Landing } from "~/app/_landing/Landing";
-import { dayCaption } from "~/app/_lib/exhibition-format";
 import { posterSlide, publicPosters } from "~/app/_lib/poster";
 import { personalPick, toRowView } from "~/app/_lib/row";
-import { getDaysRemaining, todayInHelsinki } from "~/domain/dates";
+import { todayInHelsinki } from "~/domain/dates";
 import { editionSlugForRegion } from "~/domain/edition";
 import { getI18n } from "~/i18n/server";
 import { auth } from "~/server/auth";
@@ -96,7 +93,7 @@ export async function HomeFeed() {
     const pick = personalPick(item, today, i18n);
     return {
       ...pick,
-      slide: posterSlide(pick.view, item.exhibition, today, i18n),
+      slide: posterSlide(pick.view),
     };
   });
   const slides = picks.length
@@ -110,8 +107,13 @@ export async function HomeFeed() {
     activeRegions.map(editionSlugForRegion).find(Boolean) ?? "paakaupunkiseutu";
 
   return (
-    <>
+    <div className="kaari-home">
       <h1 className="sr-only">{t.app.name}</h1>
+      <div className="deck-heading">
+        <p className="text-headline">
+          {signedIn ? t.pages.detail.exhibitions : t.pages.home.intro}
+        </p>
+      </div>
       {picks.length ? (
         <PersonalLead picks={picks} />
       ) : (
@@ -121,23 +123,28 @@ export async function HomeFeed() {
           signedIn={signedIn}
         />
       )}
+      {!signedIn && (
+        <Landing
+          categories={[
+            ...new Set(
+              freshest.flatMap((item) =>
+                toRowView(item, today, i18n).categories.map(
+                  (category) => category.label,
+                ),
+              ),
+            ),
+          ].slice(0, 2)}
+        />
+      )}
       <Rail
+        grid
         title={t.pages.home.endingSoon}
         emptyMessage={t.pages.browse.empty}
         more={{ href: "/exhibitions?ending=14", label: t.pages.home.seeAll }}
         signedIn={signedIn}
-        items={endingSoonSorted.map((item) => {
-          const daysRemaining = getDaysRemaining(item, today) ?? 0;
-          return {
-            view: toRowView(item, today, i18n),
-            lead: (
-              <DaysNumeral
-                days={daysRemaining}
-                caption={dayCaption(daysRemaining, i18n)}
-              />
-            ),
-          };
-        })}
+        items={endingSoonSorted.map((item) => ({
+          view: toRowView(item, today, i18n),
+        }))}
       />
 
       <div className="border-rule-soft mt-8 grid gap-x-8 border-y py-2 sm:grid-cols-2">
@@ -148,11 +155,6 @@ export async function HomeFeed() {
           hint={t.pages.home.thisWeeksEditionHint}
         />
       </div>
-      {!signedIn && (
-        <div className="mt-6">
-          <SignInPrompt message={t.pages.signIn.home} />
-        </div>
-      )}
 
       {signedIn &&
         (hasInterests ? (
@@ -207,13 +209,6 @@ export async function HomeFeed() {
           view: toRowView(item, today, i18n),
         }))}
       />
-      {!signedIn && (
-        <Landing
-          freshest={freshest}
-          endingSoon={endingSoon.items}
-          today={today}
-        />
-      )}
-    </>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ export const t = {
     name: "Kuraattori",
   },
   time: {
+    untilDate: (date: string) => `Until ${date}`,
     endsToday: "Ends today",
     daysRemainingOne: "1 day left",
     daysRemaining: (days: number) => `${days} days left`,
@@ -180,6 +181,7 @@ export const t = {
     },
     home: {
       featured: "Featured exhibitions",
+      intro: "Find your next museum visit",
       openExhibition: "View exhibition",
       previousExhibition: "Previous exhibition",
       nextExhibition: "Next exhibition",
@@ -211,6 +213,10 @@ export const t = {
       search: "Search",
       searchPlaceholder: "Exhibition, museum or city",
       state: "Status",
+      pickDay: "Pick a day",
+      allDays: "Show all",
+      knownHours:
+        "Only museums with known hours. Check exceptions with the museum.",
       stateCurrent: "On now",
       stateUpcoming: "Coming up",
       city: "City",
@@ -305,6 +311,13 @@ export const t = {
       cutShort: (close: string) => `The museum closes at ${close}`,
     },
     detail: {
+      logVisit: "Log a visit",
+      logged: "Visit logged",
+      clearAll: "Remove all visits",
+      undoLog: "Remove visit record",
+      changeDay: "Change date",
+      yourRating: "Your rating",
+      notePrompt: "What stood out?",
       visitInfo: "Visit information",
       planWith: "Plan a visit",
       breadcrumb: "Breadcrumb",
@@ -468,7 +481,7 @@ export const t = {
       saveHint:
         "Save an exhibition with the heart to plan a museum day from your list.",
       visitHint:
-        "Find an exhibition and select Visited. You can add the date and a note.",
+        "Find an exhibition and select Log a visit. You can add the date and a note.",
       findVisited: "Find an exhibition you visited",
       seePassport: "View your museum passport",
       emptyVisited: "No visited exhibitions yet.",

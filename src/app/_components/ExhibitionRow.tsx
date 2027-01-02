@@ -65,12 +65,46 @@ export function ExhibitionRow({
         : "")
     : null;
   const visitNote = visits.find((visit) => visit.note)?.note;
+  if (showRating)
+    return (
+      <li className="journal-row">
+        <HoverPrefetchLink href={href} className="journal-link">
+          <div className="journal-thumbnail">
+            <ImageFallback
+              sources={imageSources}
+              alt={imageAlt}
+              title={title.text}
+              aspectRatio="4 / 3"
+            />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">{visitedLabel}</p>
+            <h3
+              lang={title.lang}
+              className="text-headline mt-1 text-[clamp(1.25rem,2.4vw,2.125rem)]"
+            >
+              {title.text}
+            </h3>
+            <p className="mt-1 text-sm">
+              <span lang={museum.lang}>{museum.text}</span>
+              {city && ", " + city}
+            </p>
+            {visitNote && (
+              <p className="mt-2 line-clamp-2 text-base wrap-anywhere">
+                {visitNote}
+              </p>
+            )}
+          </div>
+        </HoverPrefetchLink>
+        <VisitRating exhibitionId={exhibitionId} initialRating={rating} />
+      </li>
+    );
   return (
     <li className="group/row border-rule-soft border-t first:border-t-0">
       <div className="relative">
         <HoverPrefetchLink
           href={href}
-          className={`group flex gap-4 sm:gap-6 ${showRating ? "pt-5 pb-2" : "py-5"} group-first/row:pt-0`}
+          className={`group flex gap-4 py-5 group-first/row:pt-0 sm:gap-6`}
         >
           <div className="w-24 flex-shrink-0 sm:w-48">
             <ImageFallback
@@ -119,11 +153,6 @@ export function ExhibitionRow({
             status={status ?? null}
             className="absolute top-5 right-0 z-10 group-first/row:top-0"
           />
-        )}
-        {showRating && (
-          <div className="pb-5 sm:pl-54">
-            <VisitRating exhibitionId={exhibitionId} initialRating={rating} />
-          </div>
         )}
       </div>
     </li>

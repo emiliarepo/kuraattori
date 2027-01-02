@@ -47,7 +47,7 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
   await page.waitForURL(/\/exhibitions\//);
   const detailUrl = page.url();
   const visited = page.getByRole("button", {
-    name: t.ui.status.visited,
+    name: t.pages.detail.logVisit,
     exact: true,
   });
   await Promise.all([
@@ -56,7 +56,7 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
   ]);
   await expect(page.getByText(detail.visitedOn(format(today)))).toBeVisible();
   await expect(
-    page.getByRole("button", { name: detail.removeVisit }),
+    page.getByRole("button", { name: detail.removeVisit, exact: true }),
   ).toHaveCount(0);
 
   const summary = `${detail.visitedOn(format(today))} · ${detail.visitCount(2)}`;
@@ -100,13 +100,15 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
   const removeConfirm = nextConfirm(page, true);
   await Promise.all([
     responded(page, "userExhibition.removeVisit"),
-    earlierVisit.getByRole("button", { name: detail.removeVisit }).click(),
+    earlierVisit
+      .getByRole("button", { name: detail.removeVisit, exact: true })
+      .click(),
   ]);
   expect(await removeConfirm).toBe(detail.removeVisitConfirm(format(earlier)));
   await expect(earlierVisit).toHaveCount(0);
   await expect(page.getByText(detail.visitedOn(format(today)))).toBeVisible();
   await expect(
-    page.getByRole("button", { name: detail.removeVisit }),
+    page.getByRole("button", { name: detail.removeVisit, exact: true }),
   ).toHaveCount(0);
 
   await addVisit(earlier, "");
@@ -117,7 +119,7 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
   const dismissed = nextConfirm(page, false);
   await interested.click();
   expect(await dismissed).toBe(detail.clearVisitsConfirm(2));
-  await expect(visited).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(detail.logged, { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(summary)).toBeVisible();
 
@@ -132,4 +134,34 @@ test("add, edit and remove visit days on the detail page, with a guard before cl
   await expect(page.getByText(detail.visitDate)).toHaveCount(0);
 
   assertPageClean();
+});
+
+test("logging, correcting and undoing a visit stays on the exhibition", async ({
+  page,
+}) => {
+  await devSignIn(
+    page,
+    uniqueEmail("inline-visit"),
+    "/exhibitions/intervallum-nakymia-kiertokulkuihin",
+  );
+  const url = page.url();
+  const log = page.getByRole("button", { name: detail.logVisit, exact: true });
+  await log.click();
+  await expect(page.getByText(detail.logged, { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    EXHIBITION_TITLE,
+  );
+  await page.getByRole("button", { name: detail.changeDay }).click();
+  const yesterday = addDays(e2eToday(), -1);
+  await page.getByLabel(detail.visitDate, { exact: true }).fill(yesterday);
+  await page
+    .getByRole("button", { name: detail.saveVisit, exact: true })
+    .click();
+  await expect(
+    page.getByText(detail.visitedOn(format(yesterday))),
+  ).toBeVisible();
+  await page.getByRole("button", { name: detail.undoLog, exact: true }).click();
+  await expect(log).toBeVisible();
+  await expect(page).toHaveURL(url);
 });

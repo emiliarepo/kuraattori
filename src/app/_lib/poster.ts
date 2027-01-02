@@ -3,70 +3,36 @@ import {
   type ExhibitionRowView,
   type ExhibitionWithDetails,
 } from "~/app/_lib/row";
-import {
-  getDaysRemaining,
-  getPhase,
-  type ExhibitionDates,
-} from "~/domain/dates";
-import { type I18n } from "~/i18n";
-import { formatDate } from "~/i18n/format";
-
+import { getPhase } from "~/domain/dates";
+import type { I18n } from "~/i18n";
 export const POSTER_LIMIT = 5;
 
-export function posterSlide(
-  view: ExhibitionRowView,
-  dates: ExhibitionDates,
-  today: string,
-  { locale, t }: I18n,
-) {
+export function posterSlide(view: ExhibitionRowView) {
   const {
     exhibitionId,
     href,
-    imageSources,
-    imageAlt,
     title,
     museum,
     city,
+    imageSources,
+    imageAlt,
     status,
     whyLabel,
+    ticketDate,
   } = view;
-  const phase = getPhase(dates, today);
-  const days = phase === "current" ? getDaysRemaining(dates, today) : null;
-  const date = dates.endDate
-    ? `${formatDate(dates.startDate, locale)} – ${formatDate(dates.endDate, locale)}`
-    : view.timeBar.remainingLabel;
-
-  const importedTitleParts = /^(.+?)(?:\s+[–—-]\s+|:\s+)(.+)$/.exec(title.text);
-  const category = view.categories[0];
-  const subtitle = importedTitleParts
-    ? { text: importedTitleParts[2]!, lang: title.lang }
-    : category && { text: category.label, lang: category.lang };
-
   return {
     exhibitionId,
     href,
-    imageSources,
-    imageAlt,
     title,
     museum,
     city,
+    imageSources,
+    imageAlt,
     status,
-    whyLabel: subtitle ? whyLabel : null,
-    headline: importedTitleParts?.[1] ?? title.text,
-    subtitle:
-      subtitle ?? (whyLabel ? { text: whyLabel, lang: undefined } : null),
-    date,
-    days,
-    phase,
-    dayLabel:
-      days === null
-        ? null
-        : days === 0
-          ? t.time.endsToday
-          : t.pages.days.caption(days),
+    whyLabel,
+    ticketDate,
   };
 }
-
 export type PosterSlide = ReturnType<typeof posterSlide>;
 
 export function publicPosters(
@@ -83,7 +49,5 @@ export function publicPosters(
         getPhase(item, today) !== "ended",
     )
     .slice(0, POSTER_LIMIT)
-    .map((item) =>
-      posterSlide(toRowView(item, today, i18n), item, today, i18n),
-    );
+    .map((item) => posterSlide(toRowView(item, today, i18n)));
 }

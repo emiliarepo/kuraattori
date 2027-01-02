@@ -28,6 +28,51 @@ afterEach(async () => {
 });
 
 describe("exhibition API", () => {
+  it("filters by exhibition dates and known weekday hours before paging", async () => {
+    for (const id of [1, 2, 3]) {
+      await db.insert(schema.museums).values({
+        id,
+        source: "test",
+        sourceId: String(id),
+        slug: "museum-" + id,
+        name: "Museum " + id,
+        openingHours:
+          id === 1
+            ? null
+            : {
+                days: [
+                  null,
+                  id === 3 ? { open: "10:00", close: "17:00" } : null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                ],
+              },
+      });
+      await db.insert(schema.exhibitions).values({
+        id,
+        source: "test",
+        sourceId: String(id),
+        slug: "show-" + id,
+        titleFi: "Show " + id,
+        museumId: id,
+        startDate: "2026-09-28",
+        endDate: "2026-09-29",
+        sourcePayloadHash: String(id),
+      });
+    }
+    const api = createCaller(ctx).exhibition;
+    expect(
+      (
+        await api.list({ on: "2026-09-29", state: "current", limit: 1 })
+      ).items.map((item) => item.id),
+    ).toEqual([3]);
+    expect((await api.list({ on: "2026-09-28" })).items).toHaveLength(0);
+    expect((await api.list({ on: "2026-10-06" })).items).toHaveLength(0);
+    expect((await api.list({ state: "upcoming" })).items).toHaveLength(3);
+  });
   it("filters seeded SQLite exhibitions by region, phase, category and search", async () => {
     await db.insert(schema.museums).values({
       id: 1,

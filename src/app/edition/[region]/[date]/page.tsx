@@ -96,9 +96,7 @@ export default async function EditionPage({ params }: { params: Params }) {
 
       {lead ? (
         <LeadStory
-          slides={[
-            posterSlide(toRowView(lead, today, i18n), lead, today, i18n),
-          ]}
+          slides={[posterSlide(toRowView(lead, today, i18n))]}
           label={t.pages.edition.lead}
           signedIn={signedIn}
         />
