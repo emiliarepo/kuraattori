@@ -111,3 +111,17 @@ describe("regionsForBrowse", () => {
     ).toEqual([]);
   });
 });
+
+it("keeps a valid date across paging and ignores invalid dates", () => {
+  const filters = parseBrowseFilters({
+    on: "2027-01-03",
+    state: "upcoming",
+    ending: "7",
+    page: "2",
+  });
+  expect(browseFiltersToParams(filters).toString()).toBe(
+    "on=2027-01-03&page=2",
+  );
+  expect(browseFiltersToListInput(filters).on).toBe("2027-01-03");
+  expect(parseBrowseFilters({ on: "2027-02-29" }).on).toBeUndefined();
+});

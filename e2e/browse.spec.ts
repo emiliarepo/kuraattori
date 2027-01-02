@@ -86,7 +86,7 @@ test("a city filter overrides the masthead region", async ({ page }) => {
   await page.goto("/exhibitions");
   const byline = await page
     .getByRole("main")
-    .locator("ul > li p.italic")
+    .locator("ul > li .ticket-venue")
     .first()
     .textContent();
   const city = byline!.split(", ").at(-1)!;
@@ -205,4 +205,22 @@ test.describe("mobile live search", () => {
     ).toHaveAttribute("aria-current", "page");
     await expect(search).toHaveValue("Kiasma");
   });
+});
+
+test("a day is optional and clearing it restores the catalogue", async ({
+  page,
+}) => {
+  await page.goto("/exhibitions");
+  const rows = page.locator(".ticket-grid > li");
+  await expect(rows.first()).toBeVisible();
+  const count = await rows.count();
+  await page.getByRole("button", { name: t.pages.browse.pickDay }).click();
+  await page.locator(".week-strip button").first().click();
+  await expect(page).toHaveURL(/on=\d{4}-\d{2}-\d{2}/);
+  await expect(page.getByText(t.pages.browse.knownHours)).toBeVisible();
+  await page
+    .getByRole("button", { name: t.pages.browse.allDays, exact: true })
+    .click();
+  await expect(page).toHaveURL("/exhibitions");
+  await expect(rows).toHaveCount(count);
 });

@@ -111,3 +111,32 @@ test("a saved poster stays marked when returning to the feed", async ({
   await page.reload();
   await expect(heart).toHaveAttribute("aria-pressed", "true");
 });
+
+for (const width of [390, 1280]) {
+  test(`switching exhibitions keeps the deck controls and following content in place at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const poster = page.getByRole("region", { name: t.pages.home.featured });
+    const next = poster.getByRole("button", {
+      name: t.pages.home.nextExhibition,
+    });
+    const gallery = page.getByRole("heading", {
+      name: t.pages.home.endingSoon,
+    });
+    const top = async () => [
+      await next.evaluate((el) => el.getBoundingClientRect().top + scrollY),
+      await gallery.evaluate((el) => el.getBoundingClientRect().top + scrollY),
+    ];
+    await expect(gallery).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const initial = await top();
+    for (const step of await poster.locator("button[aria-pressed]").all()) {
+      await step.click();
+      await expect(step).toHaveAttribute("aria-pressed", "true");
+      expect(await top()).toEqual(initial);
+    }
+  });
+}

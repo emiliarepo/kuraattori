@@ -1,6 +1,7 @@
 export type BrowseState = "current" | "upcoming";
 
 export interface BrowseFilters {
+  readonly on?: string;
   readonly search: string | null;
   readonly city: string | null;
   readonly museumIds: readonly number[];
@@ -46,16 +47,26 @@ export function parseBrowseFilters(
   };
 
   const endingWithinDays = Number(get("ending"));
+  const on = get("on");
+  const validDay =
+    on &&
+    /^\d{4}-\d{2}-\d{2}$/.test(on) &&
+    Number.isFinite(Date.parse(on)) &&
+    new Date(on).toISOString().slice(0, 10) === on
+      ? on
+      : undefined;
   const page = Number(get("page"));
   return {
+    on: validDay,
     search: nullIfBlank(get("q")?.trim()),
     city: get("city") ?? null,
     museumIds: parseIds(get("museum")),
     categoryIds: parseIds(get("category")),
     museumCardOnly: get("card") === "1",
-    state: get("state") === "upcoming" ? "upcoming" : DEFAULT_STATE,
+    state:
+      !validDay && get("state") === "upcoming" ? "upcoming" : DEFAULT_STATE,
     endingWithinDays:
-      Number.isInteger(endingWithinDays) && endingWithinDays > 0
+      !validDay && Number.isInteger(endingWithinDays) && endingWithinDays > 0
         ? endingWithinDays
         : null,
     page:
@@ -68,6 +79,7 @@ export function parseBrowseFilters(
 /** The query string for a filter set, omitting anything already at its default. */
 export function browseFiltersToParams(filters: BrowseFilters): URLSearchParams {
   const params = new URLSearchParams();
+  if (filters.on) params.set("on", filters.on);
   if (filters.search) params.set("q", filters.search);
   if (filters.city) params.set("city", filters.city);
   if (filters.museumIds.length)
@@ -85,6 +97,7 @@ export function browseFiltersToParams(filters: BrowseFilters): URLSearchParams {
 /** The corresponding input for `exhibition.list`. */
 export function browseFiltersToListInput(filters: BrowseFilters) {
   return {
+    on: filters.on,
     search: filters.search ?? undefined,
     city: filters.city ?? undefined,
     museumIds: filters.museumIds.length ? [...filters.museumIds] : undefined,

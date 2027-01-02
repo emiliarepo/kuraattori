@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: t.app.name,
     icons: {
       icon: [
-        { url: "/favicon.ico", sizes: "32x32" },
+        { url: "/favicon.ico", sizes: "48x48" },
         { url: "/icon.svg", type: "image/svg+xml" },
       ],
       apple: "/apple-touch-icon.png",
@@ -35,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   viewportFit: "cover",
-  themeColor: "#2332e8",
+  themeColor: "#241725",
 };
 
 export default async function RootLayout({

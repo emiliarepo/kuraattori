@@ -11,7 +11,7 @@ export async function SignInPrompt({
 }) {
   const { t } = await getI18n();
   return (
-    <p className="text-muted font-serif text-lg italic">
+    <p className="text-muted flex flex-wrap items-center gap-x-4 gap-y-3 text-base">
       {message}{" "}
       <Link
         href={
@@ -19,7 +19,7 @@ export async function SignInPrompt({
             ? `/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`
             : "/sign-in"
         }
-        className="text-fg hover:text-signal font-sans text-sm font-semibold not-italic underline underline-offset-4"
+        className="btn btn-primary"
       >
         {t.pages.signIn.cta}
       </Link>

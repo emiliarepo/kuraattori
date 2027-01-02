@@ -9,6 +9,7 @@ export const t = {
     name: "Kuraattori",
   },
   time: {
+    untilDate: (date: string) => `${date} asti`,
     endsToday: "Päättyy tänään",
     daysRemainingOne: "1 päivä jäljellä",
     daysRemaining: (days: number) => `${days} päivää jäljellä`,
@@ -176,12 +177,13 @@ export const t = {
   pages: {
     signIn: {
       cta: "Kirjaudu sisään",
-      home: "Kirjaudu sisään nähdäksesi sinulle poimitut näyttelyt.",
+      home: "Selaa näyttelyitä ilman tiliä. Kirjaudu sisään, kun haluat tallentaa suosikkeja ja saada omia suosituksia.",
       status: "Kirjaudu sisään merkitäksesi tämän näyttelyn.",
       my: "Kirjaudu sisään nähdäksesi omat näyttelysi.",
     },
     home: {
       featured: "Näyttelypoiminnat",
+      intro: "Löydä seuraava museokäyntisi",
       openExhibition: "Näyttelyyn",
       previousExhibition: "Edellinen näyttely",
       nextExhibition: "Seuraava näyttely",
@@ -213,6 +215,10 @@ export const t = {
       search: "Hae",
       searchPlaceholder: "Näyttely, museo tai kaupunki",
       state: "Tila",
+      pickDay: "Valitse päivä",
+      allDays: "Näytä kaikki",
+      knownHours:
+        "Vain museot, joiden aukioloajat tiedetään. Tarkista poikkeukset museolta.",
       stateCurrent: "Käynnissä",
       stateUpcoming: "Tulossa",
       city: "Kaupunki",
@@ -307,6 +313,13 @@ export const t = {
       cutShort: (close: string) => `Museo sulkeutuu klo ${close}`,
     },
     detail: {
+      logVisit: "Kirjaa käynti",
+      logged: "Käynti kirjattu",
+      clearAll: "Poista kaikki käynnit",
+      undoLog: "Poista käyntimerkintä",
+      changeDay: "Muuta päivää",
+      yourRating: "Oma arvio",
+      notePrompt: "Mitä jäi mieleen?",
       visitInfo: "Käyntitiedot",
       planWith: "Suunnittele käynti",
       breadcrumb: "Murupolku",
@@ -474,7 +487,7 @@ export const t = {
       saveHint:
         "Tallenna näyttely sydämestä, niin voit suunnitella museopäivän omalta listaltasi.",
       visitHint:
-        "Etsi näyttely ja valitse Käyty. Voit lisätä käyntipäivän ja muistiinpanon.",
+        "Etsi näyttely ja valitse Kirjaa käynti. Voit lisätä käyntipäivän ja muistiinpanon.",
       findVisited: "Etsi käymäsi näyttely",
       seePassport: "Katso museopassisi",
       emptyVisited: "Ei käytyjä näyttelyitä vielä.",
@@ -540,7 +553,7 @@ export const t = {
     metaTitle: "Kuraattori · Suomen museoiden näyttelyt",
     metaDescription:
       "Suomen museoiden näyttelyt yhdessä paikassa: mitä on auki, milloin se päättyy ja mikä sopii juuri sinulle.",
-    hero: "Suomen museoiden näyttelyt, poimittuna sinulle.",
+    hero: "Mitä Suomessa on nyt esillä?",
     pitch:
       "Näet mitä on auki ja milloin se päättyy. Kuraattori muistuttaa ennen kuin myöhästyt.",
     browse: "Selaa näyttelyitä",

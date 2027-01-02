@@ -29,7 +29,7 @@ test("rate a visit on the detail page, then change and clear it in Käydyt", asy
       response.url().includes("userExhibition.setStatus"),
     ),
     page
-      .getByRole("button", { name: t.ui.status.visited, exact: true })
+      .getByRole("button", { name: t.pages.detail.logVisit, exact: true })
       .click(),
   ]);
 

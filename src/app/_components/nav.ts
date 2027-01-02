@@ -2,7 +2,7 @@ export const NAV_ITEMS = [
   { key: "home", icon: "home", href: "/" },
   { key: "browse", icon: "search", href: "/exhibitions" },
   { key: "trip", icon: "pin", href: "/trip" },
-  { key: "mine", icon: "heart", href: "/my" },
+  { key: "mine", icon: "bookmark", href: "/my" },
   { key: "profile", icon: "settings", href: "/settings" },
 ] as const;
 

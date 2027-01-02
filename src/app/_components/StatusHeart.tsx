@@ -14,13 +14,11 @@ export function StatusHeart({
   title,
   status,
   className = "",
-  poster = false,
 }: {
   exhibitionId: number;
   title: string;
   status: ExhibitionStatus | null;
   className?: string;
-  poster?: boolean;
 }) {
   const { t } = useI18n();
   const [current, setCurrent] = useOptimistic(status);
@@ -61,16 +59,12 @@ export function StatusHeart({
         aria-pressed={current === "interested"}
         aria-label={t.ui.status.heartLabel(title)}
         disabled={pending || current === "visited"}
-        className={`inline-flex shrink-0 items-center justify-center rounded-full transition-colors duration-150 aria-pressed:[&_svg]:fill-current ${
-          poster
-            ? "poster-heart"
-            : "bg-bg text-fg hover:bg-orange hover:text-ink size-11"
-        } ${className}`}
+        className={`bg-bg text-fg hover:bg-orange hover:text-ink inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-150 aria-pressed:[&_svg]:fill-current ${className}`}
       >
         {current === "visited" ? (
           <span aria-hidden>✓</span>
         ) : (
-          <Icon name="heart" />
+          <Icon name="bookmark" />
         )}
       </button>
       <p aria-live="polite" className="sr-only">

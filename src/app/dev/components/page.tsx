@@ -1,9 +1,8 @@
 import { posterSlide } from "~/app/_lib/poster";
-import { i18nFor } from "~/i18n";
+
 import { type Metadata } from "next";
 
 import { CategoryList, type Category } from "~/app/_components/CategoryList";
-import { DaysNumeral } from "~/app/_components/DaysNumeral";
 import { ExhibitionRow } from "~/app/_components/ExhibitionRow";
 import { ImageFallback } from "~/app/_components/ImageFallback";
 import { LeadStory } from "~/app/_components/LeadStory";
@@ -89,10 +88,6 @@ function timeBarProps(startIso: string, endIso: string | null): TimeBarProps {
         : `${remainingDays} pv`;
 
   return { progress, startLabel, endLabel, remainingLabel, urgent };
-}
-
-function dayCaption(days: number) {
-  return days === 1 ? "päivä" : "päivää";
 }
 
 // Hand-picked from fixtures/museot/listing-all.html (27.9.2026 snapshot).
@@ -249,6 +244,7 @@ function toView(
     city: exhibition.city,
     imageSources: exhibition.imageUrl ? [exhibition.imageUrl] : [],
     imageAlt: `${exhibition.title}, ${exhibition.museum}`,
+    ticketDate: exhibition.end ?? exhibition.start,
     categories: exhibition.categories,
     timeBar: timeBarProps(exhibition.start, exhibition.end),
     status: index === 0 ? "interested" : index === 3 ? "visited" : null,
@@ -271,16 +267,7 @@ export default function ComponentLibraryPage() {
       </p>
 
       <Section title="LeadStory">
-        <LeadStory
-          slides={[
-            posterSlide(
-              toView(LEAD, 2),
-              { startDate: LEAD.start, endDate: LEAD.end },
-              "2026-09-27",
-              i18nFor("fi"),
-            ),
-          ]}
-        />
+        <LeadStory slides={[posterSlide(toView(LEAD, 2))]} />
       </Section>
 
       <Rail
@@ -294,21 +281,13 @@ export default function ComponentLibraryPage() {
       />
 
       <Rail
-        title="Rail, DaysNumeral (Päättyy pian)"
+        grid
+        title="Rail (Päättyy pian)"
         emptyMessage="Ei näyttelyitä."
         signedIn
-        items={ENDING_SOON.map((exhibition, index) => {
-          const remaining = daysBetween(
-            TODAY,
-            new Date(`${exhibition.end}T00:00:00`),
-          );
-          return {
-            view: toView(exhibition, index),
-            lead: (
-              <DaysNumeral days={remaining} caption={dayCaption(remaining)} />
-            ),
-          };
-        })}
+        items={ENDING_SOON.map((exhibition, index) => ({
+          view: toView(exhibition, index),
+        }))}
       />
 
       <Section title="Stamp (Museopassi)">
@@ -342,14 +321,6 @@ export default function ComponentLibraryPage() {
         <div className="flex flex-wrap gap-2">
           <UrgencyLabel label="3 päivää jäljellä" />
           <UrgencyLabel label="Päättyy tänään" />
-        </div>
-      </Section>
-
-      <Section title="DaysNumeral">
-        <div className="flex flex-wrap gap-8">
-          <DaysNumeral days={3} caption={dayCaption(3)} />
-          <DaysNumeral days={1} caption={dayCaption(1)} />
-          <DaysNumeral days={0} caption={dayCaption(0)} />
         </div>
       </Section>
 
@@ -394,13 +365,12 @@ export default function ComponentLibraryPage() {
         </div>
       </Section>
 
-      <Section title="ExhibitionRow (TimeBar, CategoryList, ImageFallback yhdessä)">
+      <Section title="ExhibitionRow (käyntipäiväkirja)">
         <ul>
           {EXHIBITIONS.map((exhibition, index) => (
             <ExhibitionRow
               key={exhibition.slug}
               {...toView(exhibition, index)}
-              signedIn
             />
           ))}
         </ul>

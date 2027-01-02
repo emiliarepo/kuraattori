@@ -1,3 +1,4 @@
+import { weekdayIndex } from "~/domain/opening-hours";
 import {
   and,
   asc,
@@ -38,6 +39,7 @@ const NEW_WITHIN_DAYS = 30;
 const ids = z.array(z.number().int().positive()).max(40);
 const regions = z.array(z.string().min(1)).max(40);
 const listInput = z.object({
+  on: z.string().date().optional(),
   regions: regions.optional(),
   city: z.string().min(1).optional(),
   museumIds: ids.optional(),
@@ -234,12 +236,19 @@ async function listExhibitions(ctx: ApiContext, input: ListInput) {
     filters.push(inArray(museums.id, input.museumIds));
   if (input.museumCardOnly)
     filters.push(eq(exhibitions.museumCardEligible, true));
-  if (input.state === "upcoming")
+  if (!input.on && input.state === "upcoming")
     filters.push(gt(exhibitions.startDate, today));
   // One combined lower bound: SQLite seeks `exhibition_kind_end_idx` by a
   // single range term, and a cursor's `or` can't be used for the seek.
   const endLowerBounds: string[] = [];
-  if (input.state === "current") {
+  if (input.on) {
+    const path = "$.days[" + weekdayIndex(input.on) + "]";
+    filters.push(
+      lte(exhibitions.startDate, input.on),
+      sql`json_type(${museums.openingHours}, ${path}) = 'object'`,
+    );
+    endLowerBounds.push(input.on);
+  } else if (input.state === "current") {
     filters.push(lte(exhibitions.startDate, today));
     endLowerBounds.push(today);
   }

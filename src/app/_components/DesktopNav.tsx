@@ -36,7 +36,7 @@ export function DesktopNav({
             }`}
           >
             {item.key === "mine" && (
-              <Icon name="heart" className="hidden size-5 lg:block" />
+              <Icon name="bookmark" className="hidden size-5 lg:block" />
             )}
             {t.ui.nav[item.key]}
             {showDot && (

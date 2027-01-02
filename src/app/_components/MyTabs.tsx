@@ -32,11 +32,8 @@ export function MyTabs() {
   const [shownSort, setShownSort] = useOptimistic(sort);
 
   return (
-    <div className="border-rule-soft flex flex-col border-b lg:flex-row lg:items-center lg:justify-between">
-      <nav
-        aria-label={t.ui.nav.mine}
-        className="-mb-px flex [scrollbar-width:none] justify-between gap-3 overflow-x-auto overflow-y-hidden overscroll-x-contain sm:justify-start sm:gap-0"
-      >
+    <div className="collection-controls">
+      <nav aria-label={t.ui.nav.mine} className="collection-tabs">
         {TABS.map((tab) => {
           const active = (target ?? pathname).startsWith(tab.href);
           return (
@@ -45,11 +42,7 @@ export function MyTabs() {
               href={tab.href}
               onClick={onClick}
               aria-current={active ? "page" : undefined}
-              className={`border-b-2 py-3.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-4 sm:first:pl-0 ${
-                active
-                  ? "border-b-orange text-fg"
-                  : "text-muted hover:text-fg border-b-transparent"
-              }`}
+              className="collection-tab"
             >
               {tab.label}
             </Link>
@@ -57,11 +50,11 @@ export function MyTabs() {
         })}
       </nav>
       {status && status in MY_SORTS && sort && (
-        <div className="flex items-center gap-3 self-end py-2 lg:self-auto lg:py-0">
+        <div className="collection-sort flex items-center justify-end gap-3">
           <span role="status" className="text-muted font-sans text-xs">
             {pending ? t.ui.updating : ""}
           </span>
-          <label className="text-kicker flex items-center gap-2">
+          <label className="flex items-center gap-2 text-sm">
             {t.pages.my.sortLabel}
             <select
               value={shownSort ?? undefined}
@@ -78,7 +71,7 @@ export function MyTabs() {
                   });
                 });
               }}
-              className="border-rule-soft bg-bg text-fg focus:border-fg h-11 border px-2 text-sm font-normal tracking-normal normal-case lg:h-9"
+              className="border-rule-soft bg-bg text-fg focus:border-fg h-11 rounded-full border px-3 text-sm"
             >
               {MY_SORTS[status].map((option) => (
                 <option key={option} value={option}>

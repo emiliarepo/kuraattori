@@ -7,6 +7,7 @@ export const t = {
     name: "Kuraattori",
   },
   time: {
+    untilDate: (date: string) => `Till ${date}`,
     endsToday: "Slutar i dag",
     daysRemainingOne: "1 dag kvar",
     daysRemaining: (days: number) => `${days} dagar kvar`,
@@ -175,12 +176,13 @@ export const t = {
   pages: {
     signIn: {
       cta: "Logga in",
-      home: "Logga in för att se utställningar utvalda för dig.",
+      home: "Bläddra utan konto. Logga in för att spara utställningar och få personliga tips.",
       status: "Logga in för att markera den här utställningen.",
       my: "Logga in för att se dina utställningar.",
     },
     home: {
       featured: "Utvalda utställningar",
+      intro: "Hitta ditt nästa museibesök",
       openExhibition: "Till utställningen",
       previousExhibition: "Föregående utställning",
       nextExhibition: "Nästa utställning",
@@ -213,6 +215,10 @@ export const t = {
       search: "Sök",
       searchPlaceholder: "Utställning, museum eller stad",
       state: "Status",
+      pickDay: "Välj dag",
+      allDays: "Visa alla",
+      knownHours:
+        "Endast museer med kända öppettider. Kontrollera undantag med museet.",
       stateCurrent: "Pågår",
       stateUpcoming: "Kommande",
       city: "Stad",
@@ -307,6 +313,13 @@ export const t = {
       cutShort: (close: string) => `Museet stänger kl. ${close}`,
     },
     detail: {
+      logVisit: "Registrera besök",
+      logged: "Besök registrerat",
+      clearAll: "Ta bort alla besök",
+      undoLog: "Ta bort besöksmarkering",
+      changeDay: "Ändra datum",
+      yourRating: "Ditt betyg",
+      notePrompt: "Vad minns du?",
       visitInfo: "Besöksinformation",
       planWith: "Planera ett besök",
       breadcrumb: "Sökväg",
@@ -472,7 +485,7 @@ export const t = {
       saveHint:
         "Spara en utställning med hjärtat och planera en museidag från din lista.",
       visitHint:
-        "Hitta en utställning och välj Besökt. Du kan lägga till besöksdag och en anteckning.",
+        "Hitta en utställning och välj Registrera besök. Du kan lägga till besöksdag och en anteckning.",
       findVisited: "Hitta en utställning du besökt",
       seePassport: "Visa ditt museipass",
       emptyVisited: "Inga besökta utställningar än.",
@@ -538,7 +551,7 @@ export const t = {
     metaTitle: "Kuraattori · Utställningar i Finlands museer",
     metaDescription:
       "Utställningar i Finlands museer på ett ställe: vad som visas, när det slutar och vad som passar dig.",
-    hero: "Utställningar i Finlands museer, utvalda för dig.",
+    hero: "Vad visas i Finland just nu?",
     pitch:
       "Se vad som visas och när det slutar. Kuraattori påminner dig innan du missar det.",
     browse: "Bläddra bland utställningar",

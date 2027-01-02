@@ -97,7 +97,11 @@ export function PersonalLead({
         signedIn
         label={t.pages.home.forYou}
       />
-      {canSort(picks) && <LocationButton />}
+      {canSort(picks) && (
+        <div className="text-center">
+          <LocationButton />
+        </div>
+      )}
     </>
   );
 }

@@ -147,10 +147,6 @@ export function tripWhyLabel(
   return null;
 }
 
-export function dayCaption(days: number, { t }: I18n): string {
-  return t.pages.days.caption(days);
-}
-
 export function excerpt(text: string, maxLength = 180): string {
   const trimmed = text.trim().replace(/\s+/g, " ");
   if (trimmed.length <= maxLength) return trimmed;

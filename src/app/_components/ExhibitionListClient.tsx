@@ -1,5 +1,6 @@
 "use client";
 
+import { formatHours, hoursOn } from "~/domain/opening-hours";
 import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useTransition } from "react";
 
@@ -20,12 +21,14 @@ let pendingRestore: { href: string; scrollY: number } | null = null;
  * the same set of loaded rows, instead of resetting to page 1.
  */
 export function ExhibitionListClient({
+  on,
   items,
   loadMoreHref,
   today,
   emptyMessage,
   signedIn = false,
 }: {
+  on?: string;
   items: readonly ExhibitionWithDetails[];
   loadMoreHref: string | null;
   today: string;
@@ -60,18 +63,22 @@ export function ExhibitionListClient({
 
   if (!items.length) return <EmptyState message={emptyMessage} />;
 
+  function card(item: ExhibitionWithDetails) {
+    const view = toRowView(item, today, i18n);
+    const hours = on && hoursOn(item.museum.openingHours?.days, on);
+    return hours
+      ? { ...view, whyLabel: t.pages.day.openOn(formatHours(hours)) }
+      : view;
+  }
   return (
     <div>
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-6">
-        {items.map((item, index) => (
-          <li
-            key={item.id}
-            className={`min-w-0 max-sm:first:col-span-2 ${index < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}
-          >
+      <ul className="ticket-grid">
+        {items.map((item) => (
+          <li key={item.id} className="min-w-0">
             <ExhibitionCard
-              item={toRowView(item, today, i18n)}
+              showCategories
+              item={card(item)}
               signedIn={signedIn}
-              gallery
             />
           </li>
         ))}

@@ -1,28 +1,9 @@
 "use client";
-
-import Link from "next/link";
 import { useRef, useState } from "react";
-
-import { HoverPrefetchLink } from "~/app/_components/HoverPrefetchLink";
-import { Icon } from "~/app/_components/Icon";
-import { ImageFallback } from "~/app/_components/ImageFallback";
-import { StatusHeart } from "~/app/_components/StatusHeart";
-import { type PosterSlide } from "~/app/_lib/poster";
+import { Icon } from "./Icon";
+import { Ticket } from "./Ticket";
+import type { PosterSlide } from "~/app/_lib/poster";
 import { useI18n } from "~/i18n/client";
-import styles from "./LeadStory.module.css";
-
-function numberLabel(value: number) {
-  return String(value).padStart(2, "0");
-}
-
-function headlineSize(headline: string) {
-  const words = headline.split(/\s+/);
-  const longest = Math.max(...words.map((word) => word.length));
-  const twoLines = words.length > 1 && headline.length > 8;
-  const maxWidth = twoLines ? 17 : 32;
-  return `max(2rem, min(${maxWidth}cqw, ${218 / longest}cqw, ${412 / headline.length}cqw))`;
-}
-
 export function LeadStory({
   slides,
   signedIn = false,
@@ -38,17 +19,13 @@ export function LeadStory({
   const start = useRef<React.Touch | null>(null);
   const slide = slides[index];
   if (!slide) return null;
-  const { title, headline, subtitle, city, museum, days, dayLabel } = slide;
-  const kicker =
-    label ??
-    (slide.phase === "upcoming" ? home.upcoming : t.pages.detail.exhibitions);
   const move = (step: number) =>
     setIndex((index + step + slides.length) % slides.length);
 
   return (
     <section
       aria-label={home.featured}
-      className={styles.poster}
+      className="deck"
       onTouchStart={(event) => {
         start.current = event.touches.length === 1 ? event.touches[0]! : null;
       }}
@@ -71,123 +48,80 @@ export function LeadStory({
         if (event.key === "ArrowLeft") move(-1);
       }}
     >
-      <div className={styles.copy}>
-        <p className={styles.kicker}>
-          {[kicker, city].filter(Boolean).join(" / ")}
-        </p>
-        <div className={styles.story} aria-live="polite" aria-atomic="true">
-          <h2
-            className={styles.headline}
-            lang={title.lang}
-            aria-label={title.text}
-            style={{ fontSize: headlineSize(headline) }}
-          >
-            {headline}
-          </h2>
-          {subtitle && (
-            <p lang={subtitle.lang} className={styles.subtitle}>
-              {subtitle.text}
-            </p>
-          )}
-          <p className="flex items-center gap-2.5">
-            <Icon name="pin" className="size-[1.15em] shrink-0" />
-            <span lang={museum.lang}>{museum.text}</span>
-          </p>
-          <p className="mt-1 flex items-center gap-2.5 tabular-nums">
-            <Icon name="calendar" className="size-[1.15em] shrink-0" />
-            {slide.date}
-          </p>
-          {slide.whyLabel && (
-            <p className="mt-2 text-sm font-medium">{slide.whyLabel}</p>
-          )}
-        </div>
-        <div className="flex items-center gap-2.5">
-          <HoverPrefetchLink
-            key={slide.href}
-            className="btn bg-cream text-cobalt hover:bg-orange hover:text-ink gap-5"
-            href={slide.href}
-          >
-            {home.openExhibition}
-            <Icon name="arrow" />
-          </HoverPrefetchLink>
-          {signedIn ? (
-            <StatusHeart
-              key={slide.exhibitionId}
-              exhibitionId={slide.exhibitionId}
-              title={title.text}
-              status={slide.status}
-              poster
-            />
-          ) : (
-            <Link
-              href={`/sign-in?callbackUrl=${encodeURIComponent(slide.href)}`}
-              prefetch={false}
-              aria-label={`${home.signInToSave}: ${title.text}`}
-              className="poster-heart"
+      <div className="deck-stage">
+        {[-1, 0, 1].map((step) => {
+          if (step && slides.length === 1) return null;
+          const card = slides[(index + step + slides.length) % slides.length]!;
+          return (
+            <div
+              key={slides.length > 2 ? card.exhibitionId : step}
+              className="deck-slot"
+              data-offset={step}
             >
-              <Icon name="heart" />
-            </Link>
-          )}
-        </div>
-        {slides.length > 1 && (
-          <div className={styles.pager}>
-            <span className="whitespace-nowrap tabular-nums">
-              {numberLabel(index + 1)} / {numberLabel(slides.length)}
-            </span>
-            <div className="flex flex-1 gap-1">
-              {slides.map(({ exhibitionId, title }, i) => (
-                <button
-                  key={exhibitionId}
-                  className={styles.segment}
-                  type="button"
-                  lang={title.lang}
-                  aria-label={title.text}
-                  aria-pressed={i === index}
-                  onClick={() => setIndex(i)}
+              <div aria-hidden={step !== 0}>
+                <Ticket
+                  item={card}
+                  featured
+                  preview={step !== 0}
+                  signedIn={signedIn}
                 />
-              ))}
-            </div>
-            <div className="-mr-2 flex gap-1 sm:gap-0">
-              {([-1, 1] as const).map((step) => (
+              </div>
+              {step !== 0 && (
                 <button
-                  key={step}
                   type="button"
-                  aria-label={
-                    step === 1 ? home.nextExhibition : home.previousExhibition
-                  }
-                  className="hover:bg-orange hover:text-ink grid size-11 place-items-center rounded-full"
+                  className="absolute inset-0"
+                  tabIndex={-1}
+                  aria-label={card.title.text}
                   onClick={() => move(step)}
-                >
-                  <Icon
-                    name="arrow"
-                    className={step === 1 ? "size-7" : "size-7 rotate-180"}
-                  />
-                </button>
-              ))}
+                />
+              )}
             </div>
-          </div>
-        )}
+          );
+        })}
       </div>
-      <HoverPrefetchLink
-        key={slide.href}
-        href={slide.href}
-        className={styles.art}
-        aria-label={title.text}
-      >
-        <ImageFallback
-          priority
-          sources={slide.imageSources}
-          alt={slide.imageAlt}
-          title={title.text}
-          aspectRatio="auto"
-        />
-      </HoverPrefetchLink>
-      {days !== null && (
-        <div className={styles.burst}>
+      <p className="sr-only" aria-live="polite">
+        {slide.title.text}
+      </p>
+      {slides.length > 1 && (
+        <div className="deck-controls">
+          <button aria-label={home.previousExhibition} onClick={() => move(-1)}>
+            <Icon name="arrow" className="size-[1.3125rem] rotate-180" />
+          </button>
+          <div className="flex flex-1">
+            {slides.map(({ exhibitionId, title }, i) => (
+              <button
+                key={exhibitionId}
+                lang={title.lang}
+                aria-label={title.text}
+                aria-pressed={i === index}
+                onClick={() => setIndex(i)}
+              />
+            ))}
+          </div>
           <span>
-            {days > 0 && <strong>{days}</strong>}
-            {dayLabel}
+            {index + 1} / {slides.length}
           </span>
+          <button aria-label={home.nextExhibition} onClick={() => move(1)}>
+            <Icon name="arrow" />
+          </button>
+        </div>
+      )}
+      {label && (
+        <div className="deck-reason grid">
+          {/* Stack explanations in one cell so the longest one sets the height. */}
+          {slides.map((item, i) => (
+            <p
+              key={item.exhibitionId}
+              className={
+                i === index
+                  ? "col-start-1 row-start-1"
+                  : "invisible col-start-1 row-start-1"
+              }
+            >
+              {label}
+              {item.whyLabel && " · " + item.whyLabel}
+            </p>
+          ))}
         </div>
       )}
     </section>

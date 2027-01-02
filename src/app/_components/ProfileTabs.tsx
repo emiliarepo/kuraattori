@@ -18,10 +18,7 @@ export function ProfileTabs() {
   const { target, onClick } = usePendingLink();
 
   return (
-    <nav
-      aria-label={t.ui.nav.profile}
-      className="flex [scrollbar-width:none] overflow-x-auto overflow-y-hidden overscroll-x-contain shadow-[inset_0_-1px_0_var(--rule-soft)]"
-    >
+    <nav aria-label={t.ui.nav.profile} className="collection-tabs">
       {TABS.map((tab) => {
         const active = (target ?? pathname).startsWith(tab.href);
         return (
@@ -30,11 +27,7 @@ export function ProfileTabs() {
             href={tab.href}
             onClick={onClick}
             aria-current={active ? "page" : undefined}
-            className={`border-b-2 px-3 py-3.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 first:pl-0 focus-visible:-outline-offset-2 sm:px-4 ${
-              active
-                ? "border-b-orange text-fg"
-                : "text-muted hover:text-fg border-b-transparent"
-            }`}
+            className="collection-tab"
           >
             {tab.label}
           </Link>

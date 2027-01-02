@@ -32,7 +32,7 @@ export function BottomTabBar({
               showDot ? t.ui.nav.omatEndingSoon(omatEndingSoonCount) : undefined
             }
             className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-2 text-center text-[clamp(0.625rem,3vw,0.75rem)] leading-tight transition-colors duration-150 focus-visible:-outline-offset-2 ${
-              active ? "bg-cream text-cobalt font-bold" : ""
+              active ? "text-orange font-bold" : ""
             }`}
           >
             <span className="relative">

@@ -98,11 +98,11 @@ for (const viewport of VIEWPORTS) {
     expect(detailHref).not.toBeNull();
     await page.goto(detailHref!);
     await page
-      .getByRole("button", { name: t.ui.status.visited, exact: true })
+      .getByRole("button", { name: t.pages.detail.logVisit, exact: true })
       .click();
     await expect(
-      page.getByRole("button", { name: t.ui.status.visited, exact: true }),
-    ).toHaveAttribute("aria-pressed", "true");
+      page.getByText(t.pages.detail.logged, { exact: true }),
+    ).toBeVisible();
 
     const year = Number(e2eToday().slice(0, 4));
     const paths = [
@@ -165,13 +165,17 @@ test("tab pages start their content 24 px below the tab rule", async ({
     .locator('main a[href^="/exhibitions/"]')
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
   for (const [href, status] of [
-    [hrefs[0]!, t.ui.status.visited],
+    [hrefs[0]!, t.pages.detail.logVisit],
     [hrefs.find((h) => h !== hrefs[0])!, t.ui.status.interested],
   ] as const) {
     await page.goto(href);
     const button = page.getByRole("button", { name: status, exact: true });
     await button.click();
-    await expect(button).toHaveAttribute("aria-pressed", "true");
+    if (status === t.pages.detail.logVisit)
+      await expect(
+        page.getByText(t.pages.detail.logged, { exact: true }),
+      ).toBeVisible();
+    else await expect(button).toHaveAttribute("aria-pressed", "true");
   }
 
   const year = Number(e2eToday().slice(0, 4));
@@ -180,6 +184,7 @@ test("tab pages start their content 24 px below the tab rule", async ({
   const rule = await page
     .getByRole("navigation", { name: t.ui.nav.mine })
     .evaluate((nav) => nav.parentElement!.getBoundingClientRect().bottom);
+  await expect(kicker).toBeVisible();
   const kickerTop = (await kicker.boundingBox())!.y;
   expect(Math.round(kickerTop - rule)).toBe(24);
 
