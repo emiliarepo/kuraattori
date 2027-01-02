@@ -101,7 +101,7 @@ describe("recommendation.forYou", () => {
     expect(result[0]!.score).toBeGreaterThan(result[1]!.score);
   });
 
-  it("ranks an exhibition like the user's 👍 visits above an equal match, with a 'Pidit' reason", async () => {
+  it("ranks an exhibition like the user's highly rated visits above an equal match, with a 'Pidit' reason", async () => {
     await db.insert(schema.museums).values([
       { id: 1, source: "test", sourceId: "m1", name: "Kiasma", slug: "kiasma" },
       {
@@ -162,7 +162,7 @@ describe("recommendation.forYou", () => {
         userId,
         exhibitionId,
         status: "visited" as const,
-        rating: "up" as const,
+        rating: "4" as const,
       })),
     );
     await db.insert(schema.userExhibitionVisits).values(

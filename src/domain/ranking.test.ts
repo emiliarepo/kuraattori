@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { getSinulleScore, isSinulleEligible } from "./ranking";
+import { compareSinulle, getSinulleScore, isSinulleEligible } from "./ranking";
 import type { RelevanceResult } from "./relevance";
 
 describe("isSinulleEligible", () => {
@@ -96,53 +96,47 @@ describe("isSinulleEligible", () => {
   });
 });
 
-describe("getSinulleScore", () => {
-  it("never lets urgency lift a weakly relevant, zero-category exhibition above a strongly relevant one", () => {
-    const weakButUrgent: RelevanceResult = {
-      score: 20,
-      reasons: [{ type: "region", points: 20 }],
-      hasExcludedMatch: false,
-    };
-    const stronglyRelevant: RelevanceResult = {
-      score: 70,
-      reasons: [
-        { type: "category", categoryId: 1, weight: 1, points: 40 },
-        { type: "category", categoryId: 2, weight: 1, points: 15 },
-        { type: "category", categoryId: 3, weight: 1, points: 15 },
-      ],
-      hasExcludedMatch: false,
-    };
-
-    const weakScore = getSinulleScore({
-      relevance: weakButUrgent,
-      urgency: 100,
+describe("Sinulle discovery", () => {
+  const score = (
+    startDate: string,
+    saved = false,
+    endDate: string | null = null,
+  ) =>
+    getSinulleScore({
+      relevance: { score: 100, reasons: [], hasExcludedMatch: false },
+      dates: { startDate, endDate },
+      saved,
+      today: "2027-01-02",
     });
-    const strongScore = getSinulleScore({
-      relevance: stronglyRelevant,
-      urgency: 0,
+  it("favours open discoveries while retaining future shows in date order", () => {
+    expect(score("2027-01-02")).toBeGreaterThan(score("2027-01-03"));
+    expect(score("2027-01-03")).toBeGreaterThan(score("2027-10-01"));
+  });
+  it("brings saves back for the last two weeks, once open", () => {
+    const today = "2027-01-02";
+    expect(score(today, true)).toBeLessThan(score(today));
+    expect(score(today, true, "2027-01-17")).toBeLessThan(score(today));
+    expect(score(today, true, "2027-01-16")).toBe(score(today));
+    expect(score("2027-01-03", true, "2027-01-16")).toBeLessThan(
+      score("2027-01-03"),
+    );
+  });
+  it("keeps older permanent displays behind equally relevant new ones", () => {
+    expect(score("2024-01-02")).toBeLessThan(score("2027-01-01"));
+  });
+  it("keeps an overridden exclusion below an equally strong clean match", () => {
+    const mixed = getSinulleScore({
+      relevance: { score: 100, reasons: [], hasExcludedMatch: true },
+      dates: { startDate: "2027-01-02", endDate: null },
+      saved: false,
+      today: "2027-01-02",
     });
-
-    expect(strongScore).toBeGreaterThan(weakScore);
+    expect(mixed).toBeLessThan(score("2027-01-02"));
   });
-
-  it("caps urgency's contribution at 15 points", () => {
-    const relevance: RelevanceResult = {
-      score: 40,
-      reasons: [],
-      hasExcludedMatch: false,
-    };
-    expect(getSinulleScore({ relevance, urgency: 100 })).toBe(55);
-    expect(getSinulleScore({ relevance, urgency: 1000 })).toBe(55);
-  });
-
-  it("never lets urgency boost an exhibition only included via the Ei kiinnosta override", () => {
-    const excludedButOverridden: RelevanceResult = {
-      score: 80,
-      reasons: [{ type: "category", categoryId: 2, weight: 2, points: 80 }],
-      hasExcludedMatch: true,
-    };
-    expect(
-      getSinulleScore({ relevance: excludedButOverridden, urgency: 100 }),
-    ).toBe(80);
+  it("only lets urgency break ties", () => {
+    const urgent = { score: 99, urgency: 100, exhibition: { id: 1 } };
+    const better = { score: 100, urgency: 0, exhibition: { id: 2 } };
+    expect(compareSinulle(urgent, better)).toBeGreaterThan(0);
+    expect(compareSinulle({ ...urgent, score: 100 }, better)).toBeLessThan(0);
   });
 });

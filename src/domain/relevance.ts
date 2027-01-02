@@ -3,20 +3,17 @@ import { NO_LEARNED_AFFINITY, type LearnedAffinity } from "./learned-affinity";
 
 const FIRST_CATEGORY_POINTS = 40;
 const ADDITIONAL_CATEGORY_POINTS = 15;
-const CATEGORY_CAP = 70;
 const REGION_POINTS = 20;
 const MUSEUM_POINTS = 15;
 const NEW_POINTS = 10;
 const NEW_WITHIN_DAYS = 14;
-/**
- * Learned from 👍/👎: each part approaches its maximum as net ratings grow
- * (`max * (1 - e^(-net / 3))`), and their sum is capped below a followed
- * museum, so it reorders close candidates but never outweighs a manual choice.
- */
-const LEARNED_CATEGORY_MAX = 8;
-const LEARNED_MUSEUM_MAX = 6;
-const LEARNED_CAP = 12;
-const LEARNED_SATURATION = 3;
+// In Sinulle, extra tags are supporting evidence. Three starred tags
+// should not outweigh a favourite museum and a history of good visits.
+const SINULLE_EXTRA_POINTS = 2;
+const LEARNED_CATEGORY_MAX = 20;
+const LEARNED_MUSEUM_MAX = 10;
+const LEARNED_CAP = 28;
+const LEARNED_SATURATION = 6;
 
 /** `1` = Kiinnostaa, `2` = Erityisesti. `-1` ("Ei kiinnosta") never scores; see `excludedCategoryIds`. */
 export type InterestWeight = 1 | 2;
@@ -33,7 +30,7 @@ export type RelevanceReason =
   | { readonly type: "new"; readonly points: number }
   | {
       readonly type: "learned";
-      /** Negative after 👎; such a reason lowers the score but is never shown. */
+      /** Negative after low ratings; such a reason lowers the score but is never shown. */
       readonly points: number;
       /** Whichever of the two contributed more. */
       readonly basis: "category" | "museum";
@@ -73,11 +70,15 @@ function learnedReason(
   exhibition: RelevanceExhibition,
   affinity: LearnedAffinity,
 ): RelevanceReason | null {
-  const categoryNet = [...new Set(exhibition.categoryIds)].reduce(
+  const tags = [...new Set(exhibition.categoryIds)];
+  const categoryNet = tags.reduce(
     (sum, categoryId) => sum + (affinity.categories.get(categoryId) ?? 0),
     0,
   );
-  const category = saturate(categoryNet, LEARNED_CATEGORY_MAX);
+  const category = saturate(
+    categoryNet / Math.sqrt(tags.length || 1),
+    LEARNED_CATEGORY_MAX,
+  );
   const museum = saturate(
     affinity.museums.get(exhibition.museumId) ?? 0,
     LEARNED_MUSEUM_MAX,
@@ -101,7 +102,8 @@ export function getRelevance(
 ): RelevanceResult {
   const reasons: RelevanceReason[] = [];
 
-  const matches = exhibition.categoryIds
+  const tags = [...new Set(exhibition.categoryIds)];
+  const matches = tags
     .map((categoryId) => ({
       categoryId,
       weight: preferences.interestWeights.get(categoryId),
@@ -112,14 +114,18 @@ export function getRelevance(
     )
     .sort((a, b) => b.weight - a.weight);
 
-  let equivalentTotal = 0;
-  matches.forEach(({ categoryId, weight }, index) => {
-    const nominal =
-      index === 0 ? FIRST_CATEGORY_POINTS : ADDITIONAL_CATEGORY_POINTS;
-    const cappedEquivalent = Math.min(CATEGORY_CAP, equivalentTotal + nominal);
-    const equivalentPoints = cappedEquivalent - equivalentTotal;
-    equivalentTotal = cappedEquivalent;
-    const points = equivalentPoints * weight;
+  const extra = preferences.learnedAffinity
+    ? SINULLE_EXTRA_POINTS
+    : ADDITIONAL_CATEGORY_POINTS;
+  // A catalogue entry tagged with most topics is a weak predictor of taste.
+  // Leave focused listings alone and soften the contribution of broader ones.
+  const specificity =
+    preferences.learnedAffinity && tags.length > 4
+      ? Math.sqrt(4 / tags.length)
+      : 1;
+  matches.slice(0, 3).forEach(({ categoryId, weight }, index) => {
+    const points =
+      (index === 0 ? FIRST_CATEGORY_POINTS : extra) * weight * specificity;
     if (points > 0)
       reasons.push({ type: "category", categoryId, weight, points });
   });

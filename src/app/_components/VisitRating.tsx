@@ -2,17 +2,9 @@
 
 import { useRef, useState } from "react";
 
-import { type VisitRating as Rating } from "~/domain/rating-nudges";
-import type { Messages } from "~/i18n";
+import { STARS, type VisitRating as Rating } from "~/domain/visit-rating";
 import { useI18n } from "~/i18n/client";
 import { api } from "~/trpc/react";
-
-const options = (
-  t: Messages,
-): readonly { value: Rating; glyph: string; label: string }[] => [
-  { value: "up", glyph: "👍", label: t.ui.rating.up },
-  { value: "down", glyph: "👎", label: t.ui.rating.down },
-];
 
 export function VisitRating({
   exhibitionId,
@@ -36,9 +28,7 @@ export function VisitRating({
     setFailed(false);
     setAnnouncement(
       next
-        ? t.ui.rating.announceSet(
-            options(t).find((option) => option.value === next)!.label,
-          )
+        ? t.ui.rating.announceSet(t.ui.rating.stars(next))
         : t.ui.rating.announceCleared,
     );
     mutation.mutate(
@@ -58,7 +48,7 @@ export function VisitRating({
   }
 
   return (
-    <div className="flex items-center gap-3 font-sans text-sm">
+    <div className="flex flex-wrap items-center gap-3 font-sans text-sm">
       <RatingButtons rating={rating} onChoose={handleClick} />
       {mutation.isPending ? (
         <span className="text-muted">{t.ui.updating}</span>
@@ -80,32 +70,50 @@ export function RatingButtons({
   onChoose: (value: Rating) => void;
 }) {
   const { t } = useI18n();
+  const [preview, setPreview] = useState<Rating | null>(null);
+  const filled = Number(preview ?? rating);
   return (
     <div
       role="group"
       aria-label={t.ui.rating.group}
-      className="border-rule flex border"
+      className="flex flex-wrap items-center gap-2"
     >
-      {options(t).map(({ value, glyph, label }, index) => {
-        const pressed = rating === value;
-        return (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={pressed}
-            aria-label={label}
-            title={label}
-            onClick={() => onChoose(value)}
-            className={`border-rule flex h-11 w-11 items-center justify-center text-lg transition-colors duration-150 ${
-              index > 0 ? "border-l" : ""
-            } ${pressed ? "bg-signal" : "hover:bg-surface"}`}
-          >
-            <span aria-hidden className="block translate-y-0.5 leading-none">
-              {glyph}
-            </span>
-          </button>
-        );
-      })}
+      <div
+        className="border-rule-soft inline-flex rounded-full border"
+        onMouseLeave={() => setPreview(null)}
+      >
+        {STARS.map((value) => {
+          const label = t.ui.rating.stars(value);
+          return (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={rating === value}
+              aria-label={label}
+              title={label}
+              onMouseEnter={() => setPreview(value)}
+              onClick={() => {
+                setPreview(null);
+                onChoose(value);
+              }}
+              className="text-fg hover:bg-surface flex h-11 w-11 items-center justify-center rounded-full"
+            >
+              <svg
+                aria-hidden="true"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+                fill={Number(value) <= filled ? "currentColor" : "none"}
+              >
+                <path d="m12 2 3 6.4 7 1-5 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5-5 7-1Z" />
+              </svg>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

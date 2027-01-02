@@ -1,7 +1,7 @@
 import { daysBetween } from "./dates";
-import type { VisitRating } from "./rating-nudges";
+import { ratingSignal, type VisitRating } from "./visit-rating";
 
-/** A rating's weight halves every year: tastes drift, and a recent 👍 says more than an old one. */
+/** A rating's weight halves every year: tastes drift, and a recent rating says more than an old one. */
 export const RATING_HALF_LIFE_DAYS = 365;
 
 export interface RatedVisit {
@@ -12,7 +12,7 @@ export interface RatedVisit {
   readonly visitedAt: string | null;
 }
 
-/** Decayed net ratings (👍 = +1, 👎 = −1) per category and per museum. */
+/** Decayed net ratings per category and per museum. */
 export interface LearnedAffinity {
   readonly categories: ReadonlyMap<number, number>;
   readonly museums: ReadonlyMap<number, number>;
@@ -38,10 +38,11 @@ export function learnAffinity(
         ? 0
         : Math.max(0, daysBetween(visit.visitedAt, today));
     const amount =
-      (visit.rating === "up" ? 1 : -1) *
-      0.5 ** (ageDays / RATING_HALF_LIFE_DAYS);
-    for (const categoryId of new Set(visit.categoryIds))
-      add(categories, categoryId, amount);
+      ratingSignal(visit.rating) * 0.5 ** (ageDays / RATING_HALF_LIFE_DAYS);
+    // Unit-length tag vectors keep one broad exhibition from voting once per tag.
+    const tags = new Set(visit.categoryIds);
+    for (const categoryId of tags)
+      add(categories, categoryId, amount / Math.sqrt(tags.size));
     add(museums, visit.museumId, amount);
   }
   return { categories, museums };

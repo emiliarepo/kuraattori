@@ -41,7 +41,7 @@ export default async function PrivacyPage() {
         </li>
         <li>
           Näyttelymerkintäsi (kiinnostaa, käyty, piilotettu), käyntipäivät,
-          muistiinpanot ja käyntien arviot (👍/👎).
+          muistiinpanot ja käyntien arviot.
         </li>
         <li>
           Tallentamasi matkat: paikka, päivämäärät, valitut näyttelyt ja

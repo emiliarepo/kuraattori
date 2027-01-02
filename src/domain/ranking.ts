@@ -1,7 +1,7 @@
+import { daysBetween, type ExhibitionDates } from "./dates";
+import { ENDING_SOON_DAYS } from "./urgency";
 import type { RelevanceResult } from "./relevance";
 import type { UserExhibitionStatus } from "./status";
-
-const URGENCY_WEIGHT = 0.15;
 
 export interface SinulleEligibilityInput {
   readonly relevance: RelevanceResult;
@@ -32,15 +32,43 @@ export function isSinulleEligible(input: SinulleEligibilityInput): boolean {
   return input.relevance.reasons.some((reason) => reason.type === "region");
 }
 
-/**
- * `relevance + min(urgency, 100) * 0.15` — urgency is a tiebreaker, worth at
- * most 15 points. An exhibition matching an "Ei kiinnosta" category (only
- * included via its "Erityisesti" override) never gets that boost.
- */
+/** Soft demotions keep a small catalogue useful. Saved shows rejoin
+ * discovery during their final fortnight, once open. */
 export function getSinulleScore(input: {
   readonly relevance: RelevanceResult;
-  readonly urgency: number;
+  readonly dates: ExhibitionDates;
+  readonly today: string;
+  readonly saved: boolean;
 }): number {
-  const urgency = input.relevance.hasExcludedMatch ? 0 : input.urgency;
-  return input.relevance.score + Math.min(urgency, 100) * URGENCY_WEIGHT;
+  const { dates, today, saved, relevance } = input;
+  const untilOpen = daysBetween(today, dates.startDate);
+  const closing =
+    untilOpen <= 0 &&
+    dates.endDate !== null &&
+    daysBetween(today, dates.endDate) <= ENDING_SOON_DAYS;
+  const upcomingPenalty = untilOpen > 0 ? 20 + Math.min(40, untilOpen / 2) : 0;
+  const savedPenalty = saved && !closing ? 32 : 0;
+  // Permanent displays remain available, but make room for fresh discoveries.
+  const permanentPenalty =
+    dates.endDate === null ? Math.min(12, Math.max(0, -untilOpen) / 60) : 0;
+  // A strong match may rescue a disliked topic, but the explicit dislike still counts.
+  const exclusionPenalty = relevance.hasExcludedMatch ? 20 : 0;
+  return (
+    relevance.score -
+    upcomingPenalty -
+    savedPenalty -
+    permanentPenalty -
+    exclusionPenalty
+  );
+}
+
+export function compareSinulle(
+  a: { score: number; urgency: number; exhibition: { id: number } },
+  b: { score: number; urgency: number; exhibition: { id: number } },
+) {
+  return (
+    b.score - a.score ||
+    b.urgency - a.urgency ||
+    a.exhibition.id - b.exhibition.id
+  );
 }

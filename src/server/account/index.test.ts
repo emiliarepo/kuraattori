@@ -55,7 +55,7 @@ async function seedUser(id: string) {
     userId: id,
     exhibitionId: 1,
     status: "visited",
-    rating: "up",
+    rating: "4",
   });
   await libsql.insert(schema.userExhibitionVisits).values({
     userId: id,
@@ -144,7 +144,7 @@ describe("account data", () => {
     expect(data.user?.email).toBe("kept@example.com");
     expect(data.regions).toEqual(["Uusimaa"]);
     expect(data.exhibitions).toMatchObject([
-      { exhibitionId: 1, status: "visited", rating: "up" },
+      { exhibitionId: 1, status: "visited", rating: "4" },
     ]);
     expect(data.visits).toMatchObject([
       { exhibitionId: 1, visitedOn: "2026-05-01", note: "Hieno" },

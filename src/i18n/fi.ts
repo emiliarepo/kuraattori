@@ -47,8 +47,7 @@ export const t = {
     },
     rating: {
       group: "Arvio",
-      up: "Pidin",
-      down: "En pitänyt",
+      stars: (value: string) => value + (value === "1" ? " tähti" : " tähteä"),
       announceSet: (label: string) => `Arvio: ${label}`,
       announceCleared: "Arvio poistettu",
       saveError: "Arvion tallennus epäonnistui.",
@@ -530,7 +529,7 @@ export const t = {
     signIn: "Kirjaudu Googlella",
     forYou: {
       title: "Poiminnat, joissa lukee miksi.",
-      body: "Painota aiheita, niin poiminnat kertovat syynsä. Käynnin jälkeinen 👍 tai 👎 tarkentaa seuraavia.",
+      body: "Painota aiheita, niin poiminnat kertovat syynsä. Käynnin jälkeinen tähtiarvio tarkentaa seuraavia.",
       weights: "Kiinnostukset",
       rating: "Kävitkö? Kerro, osuiko.",
     },
@@ -604,8 +603,6 @@ export const companionText = {
   visitedOn: "Käyntipäivä",
   rating: "Arvio",
   unchanged: "Ei muutosta",
-  up: "Pidin",
-  down: "En pitänyt",
   saved: "Käynti tallennettu",
   error: "Tallennus epäonnistui. Tarkista käyntipäivä.",
   invalid: "Valitse tämä päivä tai tuleva päivä.",

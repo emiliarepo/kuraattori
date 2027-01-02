@@ -4,7 +4,11 @@ import { z } from "zod";
 import { todayInHelsinki } from "~/domain/dates";
 import { learnAffinity, type RatedVisit } from "~/domain/learned-affinity";
 import { getRelevance, type RelevanceReason } from "~/domain/relevance";
-import { getSinulleScore, isSinulleEligible } from "~/domain/ranking";
+import {
+  compareSinulle,
+  getSinulleScore,
+  isSinulleEligible,
+} from "~/domain/ranking";
 import { getUrgency } from "~/domain/urgency";
 import { localized } from "~/domain/localized";
 import { i18nFor, type Messages } from "~/i18n";
@@ -46,7 +50,7 @@ function reasonLabel(
     case "new":
       return context.t.pages.home.whyNew;
     case "learned":
-      if (reason.points <= 0) return null;
+      if (reason.points < 3) return null;
       return reason.basis === "museum"
         ? context.t.pages.home.whyLikedMuseum(context.museumName)
         : context.t.pages.home.whyLikedSimilar;
@@ -217,7 +221,9 @@ export const recommendationRouter = createTRPCRouter({
             })
           )
             return [];
-          const urgency = getUrgency(exhibition, today);
+          const urgency = relevance.hasExcludedMatch
+            ? 0
+            : getUrgency(exhibition, today);
           const reasons = relevance.reasons
             .map((reason) =>
               reasonLabel(reason, {
@@ -237,11 +243,16 @@ export const recommendationRouter = createTRPCRouter({
               status,
               reasons,
               urgency,
-              score: getSinulleScore({ relevance, urgency }),
+              score: getSinulleScore({
+                relevance,
+                dates: exhibition,
+                today,
+                saved: status === "interested",
+              }),
             },
           ];
         })
-        .sort((a, b) => b.score - a.score || a.exhibition.id - b.exhibition.id)
+        .sort(compareSinulle)
         .slice(0, input?.limit ?? 20);
     }),
 });

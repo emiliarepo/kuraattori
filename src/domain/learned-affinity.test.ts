@@ -28,7 +28,7 @@ const candidate: RelevanceExhibition = {
 
 function visits(
   count: number,
-  rating: RatedVisit["rating"] = "up",
+  rating: RatedVisit["rating"] = "4",
   visitedAt: string | null = today,
 ): RatedVisit[] {
   return Array.from({ length: count }, () => ({
@@ -52,28 +52,68 @@ function learnedPoints(
 }
 
 describe("learned affinity from visit ratings", () => {
-  it("gives a single 👍 only a small effect", () => {
+  it("gives a single four-star rating only a small effect", () => {
     const points = learnedPoints(visits(1));
     expect(points).toBeGreaterThan(0);
     expect(points).toBeLessThan(5);
   });
 
-  it("saturates: each extra 👍 adds less than the one before", () => {
+  it("distinguishes all five stars with a neutral middle", () => {
+    const scores = (["1", "2", "3", "4", "5"] as const).map((rating) =>
+      learnedPoints(visits(1, rating)),
+    );
+    expect(scores[2]).toBe(0);
+    expect(new Set(scores).size).toBe(5);
+    expect(scores).toEqual([...scores].sort((a, b) => a - b));
+  });
+
+  it("counts a multi-tag visit only once even on a full match", () => {
+    const tags = [1, 2, 3, 4];
+    const broad = [{ ...visits(1)[0]!, categoryIds: tags }];
+    expect(
+      learnedPoints(broad, { ...candidate, categoryIds: tags }),
+    ).toBeCloseTo(learnedPoints(visits(1)));
+    expect(learnedPoints(broad)).toBeLessThan(learnedPoints(visits(1)));
+  });
+
+  it("saturates: each extra positive rating adds less than the one before", () => {
     const [one, two, three] = [1, 2, 3].map((n) => learnedPoints(visits(n)));
     expect(two! - one!).toBeLessThan(one!);
     expect(three! - two!).toBeLessThan(two! - one!);
   });
 
-  it("caps at 12, below one Kiinnostaa category, a region and a followed museum", () => {
+  it("caps at 28, below one Kiinnostaa category", () => {
     const points = learnedPoints(visits(100));
-    expect(points).toBe(12);
+    expect(points).toBe(28);
     const kiinnostaa = getRelevance(
       { ...candidate, museumId: 99 },
       { ...noPreferences, interestWeights: new Map([[NYKYTAIDE, 1]]) },
       today,
     ).score;
     expect(points).toBeLessThan(kiinnostaa);
-    expect(points).toBeLessThan(15);
+  });
+
+  it("prefers repeated strong matches over a pile of unrelated starred tags", () => {
+    const preferences: UserPreferences = {
+      ...noPreferences,
+      interestWeights: new Map([
+        [1, 2],
+        [2, 2],
+        [3, 2],
+        [4, 2],
+      ]),
+      learnedAffinity: learnAffinity(visits(4), today),
+    };
+    const score = (categoryIds: number[]) =>
+      getRelevance(
+        { ...candidate, museumId: 99, categoryIds },
+        preferences,
+        today,
+      ).score;
+    expect(score([1])).toBeGreaterThan(score([2, 3, 4]));
+    expect(score([1])).toBeGreaterThan(
+      score(Array.from({ length: 18 }, (_, i) => i + 1)),
+    );
   });
 
   it("reorders close candidates", () => {
@@ -94,17 +134,17 @@ describe("learned affinity from visit ratings", () => {
     expect(liked).toBeGreaterThan(other);
   });
 
-  it("lowers the score after 👎, symmetrically", () => {
-    expect(learnedPoints(visits(2, "down"))).toBeCloseTo(
+  it("lowers the score after negative ratings, symmetrically", () => {
+    expect(learnedPoints(visits(2, "2"))).toBeCloseTo(
       -learnedPoints(visits(2)),
     );
-    expect(learnedPoints(visits(100, "down"))).toBe(-12);
+    expect(learnedPoints(visits(100, "2"))).toBe(-28);
   });
 
   it("halves an old rating's weight per year", () => {
     const fresh = learnAffinity(visits(1), today).categories.get(NYKYTAIDE);
     const yearOld = learnAffinity(
-      visits(1, "up", "2025-09-27"),
+      visits(1, "4", "2025-09-27"),
       today,
     ).categories.get(NYKYTAIDE);
     expect(yearOld).toBeCloseTo(fresh! / 2, 2);

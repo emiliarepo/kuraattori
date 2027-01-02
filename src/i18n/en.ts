@@ -45,8 +45,7 @@ export const t = {
     },
     rating: {
       group: "Rating",
-      up: "Liked it",
-      down: "Didn't like it",
+      stars: (value: string) => value + (value === "1" ? " star" : " stars"),
       announceSet: (label: string) => `Rating: ${label}`,
       announceCleared: "Rating removed",
       saveError: "Couldn't save the rating.",
@@ -524,7 +523,7 @@ export const t = {
     signIn: "Sign in with Google",
     forYou: {
       title: "Picks that say why.",
-      body: "Weight the topics you like and every pick shows its reason. A 👍 or 👎 after a visit sharpens the next ones.",
+      body: "Weight the topics you like and every pick shows its reason. A star rating after a visit sharpens the next ones.",
       weights: "Interests",
       rating: "Been there? Say if it hit.",
     },

@@ -45,8 +45,8 @@ export const t = {
     },
     rating: {
       group: "Betyg",
-      up: "Gillade",
-      down: "Gillade inte",
+      stars: (value: string) =>
+        value + (value === "1" ? " stjärna" : " stjärnor"),
       announceSet: (label: string) => `Betyg: ${label}`,
       announceCleared: "Betyg borttaget",
       saveError: "Betyget kunde inte sparas.",
@@ -526,7 +526,7 @@ export const t = {
     signIn: "Logga in med Google",
     forYou: {
       title: "Tips som säger varför.",
-      body: "Vikta ämnen du gillar så visar varje tips sitt skäl. En 👍 eller 👎 efter besöket skärper nästa.",
+      body: "Vikta ämnen du gillar så visar varje tips sitt skäl. Ett stjärnbetyg efter besöket skärper nästa.",
       weights: "Intressen",
       rating: "Varit där? Säg om det träffade.",
     },

@@ -1,3 +1,4 @@
+import { STARS } from "../../domain/visit-rating";
 import { sql } from "drizzle-orm";
 import {
   index,
@@ -329,7 +330,7 @@ export const userExhibitions = createTable(
     // Drop these columns and the compatibility triggers together after the Worker rollout.
     visitedAt: d.integer({ mode: "timestamp" }),
     note: d.text(),
-    rating: d.text({ enum: ["up", "down"] }),
+    rating: d.text({ enum: STARS }),
     createdAt: d
       .integer({ mode: "timestamp" })
       .default(sql`(unixepoch())`)

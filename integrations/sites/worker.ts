@@ -79,7 +79,7 @@ const tools = [
     {
       exhibitionId: id,
       visitedOn: day,
-      rating: { type: "string", enum: ["up", "down"] },
+      rating: { type: "string", enum: ["1", "2", "3", "4", "5"] },
       note: { type: "string", minLength: 1, maxLength: 500 },
     },
     ["exhibitionId", "visitedOn"],
